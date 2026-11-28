@@ -225,7 +225,7 @@ html.tablett #alle-zeigen{display:none !important}
 #svg{top:0 !important; bottom:auto !important; height:calc(100% - 54px) !important}
 .zoom{left:0; right:0; bottom:0; top:auto; height:54px; flex-direction:row; justify-content:flex-end; align-items:center; gap:6px; padding:0 8px; border-top:1px solid var(--line); background:var(--panel)}
 .etagen{flex-direction:row; width:auto; margin:0}
-#z-erledigt{margin-right:auto}
+#z-andere{margin-right:auto}
 .etagen-knauf{left:3px; right:auto; top:3px; bottom:3px; width:calc(50% - 3px); height:auto; transform:translateX(100%)}
 .etagen[data-etage="aussen"] .etagen-knauf{transform:translateX(0)}
 .eb{width:44px; height:34px}
@@ -313,6 +313,7 @@ html.tablett #alle-zeigen{display:none !important}
         <button class="eb" id="e-halle" type="button" aria-pressed="true" title="Ebene UG">UG</button>
       </div>
       <button class="zb" id="z-erledigt" type="button" aria-pressed="false" aria-label="Erledigte Aufgaben anzeigen" title="Erledigte Aufgaben anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M9 12l2 2l4 -4" /></svg></button>
+      <button class="zb" id="z-andere" type="button" aria-pressed="false" aria-label="Aufgaben anderer Mitarbeiter anzeigen" title="Aufgaben anderer Mitarbeiter anzeigen" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.1a4 4 0 0 1 0 7.8" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.9" /></svg></button>
       <button class="zb" id="z-rein" type="button" aria-label="Näher heranzoomen" title="Näher heran">+</button>
       <button class="zb" id="z-raus" type="button" aria-label="Weiter weg zoomen" title="Weiter weg">−</button>
       <button class="zb klein" id="z-ganz" type="button" aria-label="Ganzen Plan zeigen" title="Ganzer Plan">Alles</button>
@@ -536,7 +537,8 @@ async function seiteStarten() {
   rechteAnwenden();
   /* Von Anfang an gefiltert: die eigenen Aufgaben und die für alle. "Alle zeigen" hebt das auf.
      Der Admin sieht von Anfang an alle Aufgaben, ebenso das Tablet, auch wenn dort jemand angemeldet ist. */
-  if (!TABLETT && !si.tablett && !si.istAdmin) S.nurPersonen = [si.name, OHNE];
+  if (si.bid && !si.tablett) S.nurPersonen = [si.name, OHNE];
+  $("z-andere").hidden = !(si.bid && !si.tablett);
   filterPersonenZeichnen();
   starteSync();
 }
@@ -692,6 +694,13 @@ function zoomKnopf(faktor) {
 }
 $("z-rein").addEventListener("click", () => zoomKnopf(1.6));
 $("z-raus").addEventListener("click", () => zoomKnopf(1 / 1.6));
+/* Standardansicht: die eigenen Aufgaben und die für alle. Der Knopf blendet die der anderen dazu ein. */
+const nurMeine = () => !!ICH?.bid && S.nurPersonen.length === 2 && S.nurPersonen.includes(ICH.name) && S.nurPersonen.includes(OHNE);
+$("z-andere").addEventListener("click", () => {
+  if (!ICH?.bid) return;
+  S.nurPersonen = nurMeine() ? [] : [ICH.name, OHNE];
+  filterAnwenden();
+});
 $("z-erledigt").addEventListener("click", () => {
   S.zeigeErledigt = !S.zeigeErledigt;
   $("z-erledigt").setAttribute("aria-pressed", String(S.zeigeErledigt));
@@ -1834,6 +1843,7 @@ function filterPersonenZeichnen() {
     ? "Es werden alle Einträge gezeigt."
     : `Gezeigt werden nur: ${gewaehlt.join(", ")}.`;
   $("filter-knopf").setAttribute("aria-pressed", String(S.nurPersonen.length > 0));
+  $("z-andere").setAttribute("aria-pressed", String(!nurMeine()));
   /* Überschrift der Liste und der Knopf "Alle anzeigen" folgen dem Filter. */
   $("listen-titel").textContent = listenTitel();
   $("alle-zeigen").disabled = S.nurPersonen.length === 0;

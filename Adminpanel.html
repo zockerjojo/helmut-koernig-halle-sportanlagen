@@ -447,7 +447,7 @@ const geraeteVon = (bid) => Object.values(geraete).filter((g) => g && g.benutzer
 const sortiert = () => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).sort((a, b) => (a.name || "").localeCompare(b.name || "", "de"));
 
 /* Kurze Namen für die Marken in der zugeklappten Zeile */
-const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", dienstplan: "Dienstplan bearbeiten", admin: "Admin" };
+const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", dienstplan: "Dienstplan bearbeiten", admin: "Admin" };
 function marken(b) {
   const bereiche = BEREICHE.map((f) => {
     /* Beim Dienstplan zeigt die Marke, ob jemand bearbeiten darf (ansehen darf jeder). */

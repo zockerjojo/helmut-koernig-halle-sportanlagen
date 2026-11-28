@@ -28,6 +28,7 @@ export const BEREICHE = [
   { id: "sportanlagen", name: "Einstellungen Sportanlagen", seite: "./Sportanlagen", zusatz: "Status der Anlagen und der Tribüne einstellen" },
   { id: "arbeitsplan", name: "Aufgaben und Arbeitsplan", seite: "./Arbeitsplan", zusatz: "Aufgaben und Pfeile auf dem Hallenplan" },
   { id: "veranstaltung", name: "Veranstaltung", seite: "./Veranstaltung", zusatz: "Aufgaben und Pfeile nur für Veranstaltungen, mit Vorlagen" },
+  { id: "nachrichten", name: "Nachrichten", seite: "./Nachrichten", zusatz: "Nachrichten an Mitarbeiter senden, auch an alle" },
   { id: "dienstplan", name: "Dienstplan", seite: "./Dienstplan", zusatz: "Ansehen und drucken kann jeder mit Code.", fuerAlle: true },
   { id: "admin", name: "Admin Panel", seite: "./Adminpanel", zusatz: "Benutzer, Codes, Rechte und Sicherungen" },
 ];
@@ -72,7 +73,7 @@ export const AP_RECHTE = [
 export const VA_RECHTE = [...AP_RECHTE, "vorlageSpeichern", "vorlageLaden", "vorlageBearbeiten", "vorlageLoeschen"];
 
 const ALLES_ERLAUBT = {
-  reinigung: true, sportanlagen: true, arbeitsplan: true, veranstaltung: true, dienstplan: true, admin: true,
+  reinigung: true, sportanlagen: true, arbeitsplan: true, veranstaltung: true, nachrichten: true, dienstplan: true, admin: true,
   veranstaltung_tun: Object.fromEntries(VA_RECHTE.map((r) => [r, true])),
   reinigung_tun: { vertreten: true, uebermalen: true },
   sportanlagen_tun: { aushang: true },

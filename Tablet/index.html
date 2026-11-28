@@ -83,6 +83,16 @@ body{overflow:hidden}
 .tafel .knopf{display:block; margin:18px auto 0; min-width:260px}
 .tafel .code-form{margin-top:6px; text-align:left}
 .tafel .code-form .knopf{min-width:0; width:100%}
+/* Willkommen nach dem Anmelden */
+#willkommen .tafel-karte{width:min(760px, 100%); padding:36px 32px 30px}
+#willkommen h2{font-size:calc(52px + var(--schrift-plus,0px)); text-transform:none; margin:0 0 14px}
+.w-satz{margin:10px 0 0; font-size:calc(26px + var(--schrift-plus,0px)); font-weight:500; line-height:1.3}
+.w-nachricht{margin:22px 0 0; text-align:left; border:2px solid var(--accent); border-radius:18px; padding:16px 18px; background:var(--bg)}
+.w-nachricht h3{margin:0 0 8px; font-family:var(--display); font-weight:600; font-size:calc(28px + var(--schrift-plus,0px)); line-height:1.1}
+.w-eine{padding:8px 0; border-top:1px solid var(--line)}
+.w-eine:first-of-type{border-top:0; padding-top:0}
+.w-eine .von{font-size:calc(15px + var(--schrift-plus,0px)); color:var(--ink-2)}
+.w-eine p{margin:2px 0 0; font-size:calc(24px + var(--schrift-plus,0px)); white-space:pre-wrap; overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -129,6 +139,19 @@ body{overflow:hidden}
   </form>
 </section>
 
+<div id="willkommen" class="tafel" role="dialog" aria-modal="true" aria-labelledby="willkommen-titel" hidden>
+  <div class="tafel-karte">
+    <h2 id="willkommen-titel"></h2>
+    <p class="w-satz" id="w-ap" hidden></p>
+    <p class="w-satz" id="w-va" hidden></p>
+    <div class="w-nachricht" id="w-nachricht" hidden>
+      <h3 id="w-nachricht-titel">Du hast eine neue Nachricht:</h3>
+      <div id="w-liste"></div>
+    </div>
+    <button type="button" class="knopf" id="w-gelesen" hidden>Gelesen</button>
+  </div>
+</div>
+
 <div id="anmelden-tafel" class="tafel" role="dialog" aria-modal="true" aria-labelledby="anmelden-titel" hidden>
   <div class="tafel-karte">
     <button type="button" class="tafel-zu" id="anmelden-zu" aria-label="Anmelden schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button>
@@ -148,9 +171,10 @@ body{overflow:hidden}
     </form>
   </div>
 </div>
-<script src="./js/qrcode.js?v=1795769336"></script>
+<script src="./js/qrcode.js?v=1795906730"></script>
 <script type="module">
-import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get } from "./js/zugang.js?v=1795769336";
+import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1795906730";
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const $ = (id) => document.getElementById(id);
 const SONNE = `<path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />`, MOND = `<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" />`;
 const SEITEN = ["Reinigungsplan", "Arbeitsplan", "Veranstaltung", "Dienstplan"];
@@ -183,7 +207,7 @@ function rahmen(name) {
   f.className = "rahmen weg";
   f.title = name;
   f.setAttribute("allow", "fullscreen; screen-wake-lock");
-  f.src = `./Tablet/${name}.html?v=1795769336`;
+  f.src = `./Tablet/${name}.html?v=1795906730`;
   f.addEventListener("load", () => themaSetzen(dunkel(), false));
   $("rahmen-box").appendChild(f);
   wache(f, 0);
@@ -281,6 +305,7 @@ async function neuAufbauen() {
   if (!s) { location.reload(); return; }
   Object.keys(RAHMEN).forEach((n) => { RAHMEN[n].remove(); delete RAHMEN[n]; });
   ausgemeldet = false;
+  willkommenZu();
   kontoZeigen(s);
   seite(decodeURIComponent(location.hash.slice(1)));
   vorladen();
@@ -293,6 +318,57 @@ function fristZeigen() {
   $("frist").textContent = `${min}:${String(sek).padStart(2, "0")}`;
 }
 setInterval(fristZeigen, 1000);
+
+/* Willkommen nach dem Anmelden: Name, offene Aufgaben in Arbeitsplan und Veranstaltung, neue Nachrichten.
+   Gibt es weder Aufgaben noch Nachrichten, schließt sich das Fenster nach 2 Sekunden. Sonst mit „Gelesen“. */
+let willkommenZeit = null, willkommenNr = 0;
+function willkommenZu() {
+  clearTimeout(willkommenZeit); willkommenZeit = null;
+  willkommenNr++;
+  $("willkommen").hidden = true;
+}
+const personenVon = (e) => (typeof e.personen === "string" ? e.personen.split("|").map((x) => x.trim()).filter(Boolean) : (typeof e.person === "string" && e.person ? [e.person] : []));
+async function offeneZaehlen(pfad, name) {
+  try {
+    const v = (await get(ref(db, pfad))).val() ?? {};
+    return Object.values(v).filter((e) => e && typeof e.text === "string" && e.art !== "pfeil" && e.status !== "erledigt" && personenVon(e).includes(name)).length;
+  } catch (err) { return 0; }
+}
+async function neueNachrichten(bid) {
+  try {
+    const v = (await get(ref(db, `nachrichten/${bid}`))).val() ?? {};
+    return Object.entries(v).filter(([, n]) => n && typeof n.text === "string" && !n.gelesen).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+  } catch (err) { return []; }
+}
+const aufgabenSatz = (n, wo) => `Du hast noch ${n} offene ${n === 1 ? "Aufgabe" : "Aufgaben"} im ${wo}.`;
+async function willkommenZeigen(p) {
+  willkommenZu();
+  const nr = willkommenNr;
+  const zeit = (ts) => ts ? `${new Date(ts).toLocaleDateString("de-DE")} um ${new Date(ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}` : "";
+  $("willkommen-titel").textContent = `${p.name}, du bist angemeldet.`;
+  ["w-ap", "w-va", "w-nachricht", "w-gelesen"].forEach((id) => { $(id).hidden = true; });
+  $("w-liste").textContent = "";
+  $("willkommen").hidden = false;
+  const [ap, va, nachr] = await Promise.all([offeneZaehlen("arbeitsplan/eintraege", p.name), offeneZaehlen("veranstaltung/eintraege", p.name), neueNachrichten(p.bid)]);
+  if (nr !== willkommenNr) return;   // inzwischen abgemeldet oder neu angemeldet
+  if (ap > 0) { $("w-ap").textContent = aufgabenSatz(ap, "Arbeitsplan"); $("w-ap").hidden = false; }
+  if (va > 0) { $("w-va").textContent = aufgabenSatz(va, "Veranstaltungsplan"); $("w-va").hidden = false; }
+  if (nachr.length) {
+    $("w-nachricht-titel").textContent = nachr.length === 1 ? "Du hast eine neue Nachricht:" : "Du hast neue Nachrichten:";
+    $("w-liste").innerHTML = nachr.map(([, n]) => `<div class="w-eine"><div class="von">${esc(n.von)} · ${esc(zeit(n.ts))}</div><p>${esc(n.text)}</p></div>`).join("");
+    $("w-nachricht").hidden = false;
+  }
+  if (ap > 0 || va > 0 || nachr.length) {
+    $("w-gelesen").hidden = false;
+    $("w-gelesen").onclick = () => {
+      if (nachr.length) update(ref(db), Object.fromEntries(nachr.map(([id]) => [`nachrichten/${p.bid}/${id}/gelesen`, Date.now()]))).catch((err) => console.error(err));
+      willkommenZu();
+    };
+    $("w-gelesen").focus();
+  } else {
+    willkommenZeit = setTimeout(willkommenZu, 2000);
+  }
+}
 
 /* Name und Farbe der Person oben, sonst nur der Knopf „Anmelden“ */
 function kontoZeigen(s) {
@@ -385,6 +461,7 @@ async function anmeldungFertig() {
     tafelZu();
     if (uid) await anfrageLoeschen(uid);
     await neuAufbauen();
+    if (person) willkommenZeigen(person);
   } finally { fertigLaeuft = false; }
 }
 
