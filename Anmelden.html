@@ -87,7 +87,7 @@ input{width:100%; font:inherit; font-size:18px; padding:12px 14px; border-radius
   </section>
 
   <section id="fehler" hidden>
-    <h1>Das hat nicht geklappt</h1>
+    <h1 id="fehler-titel">Das hat nicht geklappt</h1>
     <div class="karte">
       <p id="fehler-text">Tippe am Tablet noch einmal auf „Anmelden“ und scanne den Code neu.</p>
       <p class="detail" id="fehler-detail"></p>
@@ -152,8 +152,11 @@ async function uebertragen(si) {
       const u = auth.currentUser?.uid;
       if (u && (await get(ref(db, `tabletts/${u}`))).val()) code += " (dieses Gerät ist selbst als Tablet freigeschaltet)";
     } catch (e) {}
-    $("fehler-text").textContent = /PERMISSION_DENIED|permission/i.test(String(code) + String(err?.message))
-      ? "Das Tablet hat die Anfrage nicht mehr offen. Tippe am Tablet noch einmal auf „Anmelden“ und scanne den Code neu."
+    const abgelehnt = /PERMISSION_DENIED|permission/i.test(String(code) + String(err?.message));
+    /* Das Tablet hält seine Anfrage offen, solange niemand angemeldet ist. Wird sie abgelehnt, ist dort meist schon jemand angemeldet. */
+    $("fehler-titel").textContent = abgelehnt ? "Am Tablet ist schon jemand angemeldet" : "Das hat nicht geklappt";
+    $("fehler-text").textContent = abgelehnt
+      ? "Bitte erst am Tablet abmelden und dann noch einmal scannen. Ist dort niemand angemeldet, tippe am Tablet auf „Anmelden“ und scanne den Code neu."
       : "Die Anmeldung am Tablet hat nicht geklappt. Bitte noch einmal versuchen.";
     $("fehler-detail").textContent = "Fehler: " + code;
     zeige("fehler");
