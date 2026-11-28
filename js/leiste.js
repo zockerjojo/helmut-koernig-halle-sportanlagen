@@ -72,7 +72,7 @@ export function leisteStarten(sitz, aktiv = "") {
     document.head.appendChild(st);
   }
   /* Reihenfolge in der Leiste: Sportanlagen vor Hallenreinigung */
-  const REIHENFOLGE = ["sportanlagen", "reinigung", "arbeitsplan", "veranstaltung", "nachrichten", "dienstplan", "admin"];
+  const REIHENFOLGE = ["sportanlagen", "reinigung", "arbeitsplan", "veranstaltung", "dienstplan", "nachrichten", "admin"];
   const rang = (id) => { const i = REIHENFOLGE.indexOf(id); return i < 0 ? 99 : i; };
   const bereiche = BEREICHE.filter((f) => darf(sitz, f.id)).sort((x, y) => rang(x.id) - rang(y.id));
   const bezeichnung = (f) => (f.id === "admin" && !sitz.istAdmin ? "Animation beim Erledigen" : f.name);
