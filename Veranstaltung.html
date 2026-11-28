@@ -1877,7 +1877,10 @@ function filterPersonenZeichnen() {
   $("z-andere").setAttribute("aria-pressed", String(!nurMeine()));
   /* Überschrift der Liste und der Knopf "Alle anzeigen" folgen dem Filter. */
   $("listen-titel").textContent = listenTitel();
-  $("alle-zeigen").disabled = S.nurPersonen.length === 0;
+  /* Wer angemeldet ist, wechselt mit dem Knopf zwischen allen Aufgaben und nur den eigenen. */
+  const meinKonto = !!ICH?.bid && !ICH.tablett;
+  $("alle-zeigen").textContent = meinKonto && S.nurPersonen.length === 0 ? "Nur meine Aufgaben" : "Alle anzeigen";
+  $("alle-zeigen").disabled = !meinKonto && S.nurPersonen.length === 0;
 }
 function filterAnwenden() {
   filterPersonenZeichnen();
@@ -1927,8 +1930,12 @@ function listenTitel() {
 }
 /* "Alle anzeigen" wirkt nur, solange ein Filter aktiv ist. */
 $("alle-zeigen").addEventListener("click", () => {
-  if (S.nurPersonen.length === 0) return;
-  S.nurPersonen = [];
+  if (S.nurPersonen.length === 0) {
+    if (!ICH?.bid || ICH.tablett) return;
+    S.nurPersonen = [ICH.name, OHNE];   /* „Nur meine Aufgaben“ */
+  } else {
+    S.nurPersonen = [];
+  }
   filterAnwenden();
 });
 
