@@ -155,6 +155,12 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 .sr-intro-karte ol{margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px}
 .sr-intro-karte p{margin:0}
 body.kunde .hkh-kopf{pointer-events:none}
+.sr-felder{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:8px 16px}
+.sr-felder label{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:15px}
+.sr-zahlwahl{display:inline-flex; align-items:center; border:1px solid var(--line); border-radius:10px; overflow:hidden; flex:none}
+.sr-zahlwahl button{width:40px; height:40px; border:0; background:var(--panel); color:var(--ink); font-size:20px; font-weight:600; cursor:pointer}
+.sr-zahlwahl output{min-width:30px; text-align:center; font-weight:600}
+.sr-leiste .knopf[aria-pressed="true"]{border:2px solid var(--ink)}
 .sr-hinweis{font-size:14px; color:var(--ink-2); margin:0}
 .sr-stand{font-size:14px; color:var(--ink-2)}
 .sr-wahl .knopf[aria-pressed="true"]{border:2px solid var(--ink)}
@@ -210,6 +216,7 @@ body.kunde .hkh-kopf{pointer-events:none}
         <button class="knopf" id="link-sperren" type="button">Link sperren</button></div>
       </div>
       <span class="sr-hinweis" id="link-text"></span>
+      <span class="sr-hinweis" id="kunde-stand"></span>
     </div>
     <div class="sr-zeile" style="justify-content:space-between"><span class="sr-stand" id="stand" aria-live="polite"></span><button class="knopf" id="plan-loeschen" type="button" style="min-height:36px" hidden>Plan löschen</button></div>
   </section>
@@ -219,7 +226,24 @@ body.kunde .hkh-kopf{pointer-events:none}
       <button class="knopf" id="vorlagen-knopf" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4v4h-6v-4"/></svg>Vorlagen</button>
       <button class="knopf" id="neu-stuhl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z"/><path d="M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5"/></svg>Stuhl</button>
       <button class="knopf" id="neu-tisch" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="6" rx="1"/><path d="M6 14v5M18 14v5"/></svg>Tisch</button>
+      <button class="knopf" data-gruppe="tisch" type="button" aria-pressed="false">Tisch + Stühle</button>
+      <button class="knopf" data-gruppe="stuhlreihe" type="button" aria-pressed="false">Stuhlreihe</button>
+      <button class="knopf" data-gruppe="tischreihe" type="button" aria-pressed="false">Tischreihe</button>
+      <button class="knopf" id="neu-notiz" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg>Notiz</button>
       <span class="sr-zahl" id="zahl"></span>
+    </div>
+    <div class="sr-menue stapel" id="gruppe-menue" hidden style="gap:10px">
+      <div class="sr-menue-kopf" id="gruppe-titel"></div>
+      <div class="sr-felder">
+        <label data-fuer="tischreihe">Tische nebeneinander <span class="sr-zahlwahl" data-feld="tische" data-min="1" data-max="12" data-wert="4"><button type="button" data-minus aria-label="Weniger">−</button><output>4</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
+        <label data-fuer="tisch tischreihe">Stühle oben je Tisch <span class="sr-zahlwahl" data-feld="oben" data-min="0" data-max="3" data-wert="2"><button type="button" data-minus aria-label="Weniger">−</button><output>2</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
+        <label data-fuer="tisch tischreihe">Stühle unten je Tisch <span class="sr-zahlwahl" data-feld="unten" data-min="0" data-max="3" data-wert="2"><button type="button" data-minus aria-label="Weniger">−</button><output>2</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
+        <label data-fuer="tisch tischreihe">Stuhl an Stirnseite links <span class="sr-zahlwahl" data-feld="links" data-min="0" data-max="1" data-wert="0"><button type="button" data-minus aria-label="Weniger">−</button><output>0</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
+        <label data-fuer="tisch tischreihe">Stuhl an Stirnseite rechts <span class="sr-zahlwahl" data-feld="rechts" data-min="0" data-max="1" data-wert="0"><button type="button" data-minus aria-label="Weniger">−</button><output>0</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
+        <label data-fuer="stuhlreihe">Stühle nebeneinander <span class="sr-zahlwahl" data-feld="anzahl" data-min="1" data-max="30" data-wert="10"><button type="button" data-minus aria-label="Weniger">−</button><output>10</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
+        <label data-fuer="stuhlreihe">Reihen hintereinander <span class="sr-zahlwahl" data-feld="reihen" data-min="1" data-max="20" data-wert="1"><button type="button" data-minus aria-label="Weniger">−</button><output>1</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
+      </div>
+      <div class="sr-leiste"><button class="knopf primaer" id="gruppe-einfuegen" type="button">Einfügen</button></div>
     </div>
     <div class="sr-menue stapel" id="vorlagen-menue" hidden style="gap:8px">
       <div class="stapel" id="eigene-bereich" style="gap:8px">
@@ -250,19 +274,24 @@ body.kunde .hkh-kopf{pointer-events:none}
         </g>
         <g id="moebel"></g>
         <g id="tueren"></g>
+        <g id="punkte"></g>
       </g>
     </svg>
     <div class="sr-auswahl" id="auswahl-leiste" hidden>
       <span id="auswahl-text"></span>
       <button class="knopf" id="drehen" type="button">Drehen</button>
       <button class="knopf" id="kopieren" type="button">Kopieren</button>
+      <button class="knopf" id="loesen" type="button" hidden>Gruppe lösen</button>
+      <button class="knopf" id="text-aendern" type="button" hidden>Text ändern</button>
       <button class="knopf" id="entfernen" type="button">Entfernen</button>
     </div>
     <div class="sr-zoom">
       <button type="button" id="zoom-rein" aria-label="Vergrößern">+</button>
       <button type="button" id="zoom-raus" aria-label="Verkleinern">−</button>
       <button type="button" id="zoom-ganz" aria-label="Ganzen Saal zeigen" style="font-size:14px">Alles</button>
-      <button type="button" id="raster-knopf" aria-label="Gitter ein- oder ausschalten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16h-16z"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
+      <button type="button" id="einrasten-knopf" aria-label="Stühle an Tischen einrasten" title="Einrasten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-8a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v8a4 4 0 0 0 8 0v-8a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v8a8 8 0 0 1 -16 0"/><path d="M4 8h4M16 8h4"/></svg></button>
+      <button type="button" id="punkte-knopf" aria-label="Notizen ein- oder ausblenden" title="Notizen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg></button>
+      <button type="button" id="raster-knopf" title="Gitter" aria-label="Gitter ein- oder ausschalten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16h-16z"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
     </div>
   </div>
   <p class="sr-hinweis" id="hilfe" hidden></p>
@@ -280,10 +309,12 @@ body.kunde .hkh-kopf{pointer-events:none}
     <h2 id="intro-titel">Willkommen! So richtest du den Seminarraum ein</h2>
     <ol>
       <li><b>Vorlage wählen:</b> Tippe auf „Vorlagen“ und such dir eine Grundaufstellung aus, zum Beispiel Theater oder U-Form. Du kannst auch leer anfangen.</li>
-      <li><b>Hinzufügen:</b> Mit „Stuhl“ und „Tisch“ kommen neue Teile in die Mitte des Bildes.</li>
+      <li><b>Hinzufügen:</b> „Stuhl“ und „Tisch“ setzen einzelne Teile in die Mitte des Bildes. Mit „Tisch + Stühle“, „Stuhlreihe“ und „Tischreihe“ stellst du ein, wie viele Stühle wo stehen.</li>
+      <li><b>Einrasten:</b> Ziehst du einen Stuhl an einen Tisch, rastet er dort ein und wandert mit dem Tisch mit. Abschalten mit dem Magnet-Knopf rechts.</li>
       <li><b>Verschieben:</b> Ein Teil mit dem Finger oder der Maus an seinen Platz ziehen.</li>
       <li><b>Bearbeiten:</b> Ein Teil antippen, dann unten „Drehen“, „Kopieren“ oder „Entfernen“ wählen.</li>
       <li><b>Ansicht:</b> Mit „+“ und „−“ oder mit zwei Fingern zoomen, freie Fläche ziehen zum Bewegen. Ein Kästchen ist 1 × 1 m.</li>
+      <li><b>Notizen:</b> Mit „Notiz“ setzt du einen Hinweis an eine Stelle, zum Beispiel „Rednerpult hier“. Der Stecknadel-Knopf rechts blendet sie aus und ein.</li>
       <li><b>Wünsche:</b> Unten bei „Anmerkungen“ kannst du uns noch etwas mitteilen.</li>
     </ol>
     <p>Alles wird automatisch gespeichert. Wir sehen deine Planung sofort.</p>
@@ -346,7 +377,10 @@ const TUER = [
 const SAAL = { x: -12, y: -10, w: 184, h: 318 };
 const KUNDE = new URLSearchParams(location.search).get("k");
 let ICH = null, PLAENE = {}, EIGENE = {}, AKTIV = null, TOKEN = null, kundeAbo = null;
-let MOEBEL = [], TUEREN = {}, WAHL = null, ansicht = { ...SAAL };
+let MOEBEL = [], TUEREN = {}, PUNKTE = [], WAHL = null, PWAHL = null, ansicht = { ...SAAL };
+let EINRASTEN = true, ZEIGE_PUNKTE = true, letztePunkte = null;
+const moebelText = () => JSON.stringify(MOEBEL.map((m) => { const a = [m[0], Math.round(m[1] * 10) / 10, Math.round(m[2] * 10) / 10, m[3] % 360]; if (m[4]) a.push(m[4]); return a; }));
+const punkteText = () => JSON.stringify(PUNKTE.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y), t: String(p.t).slice(0, 80) })));
 let speicherZeit = null, letzterText = null;
 const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const geheim = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -373,7 +407,7 @@ async function starten() {
   ICH = s;
   leisteStarten(s, "seminarraum");
   zeigeBereich(true);
-  $("hilfe").textContent = "Ein Kästchen ist 1 × 1 m. Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Türen antippen: grau = egal, grün = auf, rot = zu. Alles wird automatisch gespeichert.";
+  $("hilfe").textContent = "Ein Kästchen ist 1 × 1 m. Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Türen antippen: grau = egal, grün = auf, rot = zu. Stühle rasten an Tischen ein (Magnet-Knopf). Alles wird automatisch gespeichert.";
   onValue(ref(db, "seminarraum/vorlagen"), (snap) => { EIGENE = snap.val() ?? {}; eigeneZeichnen(); }, (err) => console.error(err));
   onValue(ref(db, "seminarraum/plaene"), (snap) => {
     PLAENE = snap.val() ?? {};
@@ -464,6 +498,8 @@ function inhaltUebernehmen(v) {
     letzterText = text; WAHL = null;
   }
   try { TUEREN = JSON.parse(v.tueren || "{}") || {}; } catch (e) { TUEREN = {}; }
+  if ((v.punkte || "[]") !== letztePunkte) { letztePunkte = v.punkte || "[]"; try { PUNKTE = JSON.parse(letztePunkte).filter((q) => q && typeof q.t === "string"); } catch (e) { PUNKTE = []; } PWAHL = null; }
+  if (!KUNDE) $("kunde-stand").textContent = TOKEN && v.kundeTs ? `Zuletzt vom Kunden geändert: ${new Date(v.kundeTs).toLocaleDateString("de-DE")} um ${new Date(v.kundeTs).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr` : TOKEN ? "Der Kunde hat noch nichts geändert." : "";
   if (document.activeElement !== $("notiz")) $("notiz").value = v.notiz || "";
   zeichnen();
 }
@@ -476,12 +512,14 @@ function merken() {
 }
 async function jetztSpeichern() {
   clearTimeout(speicherZeit); speicherZeit = null;
-  const text = JSON.stringify(MOEBEL.map((m) => [m[0], Math.round(m[1] * 10) / 10, Math.round(m[2] * 10) / 10, m[3] % 360]));
-  const inhalt = { moebel: text, tueren: JSON.stringify(TUEREN), notiz: $("notiz").value.slice(0, 1000) };
+  const text = moebelText();
+  const inhalt = { moebel: text, tueren: JSON.stringify(TUEREN), notiz: $("notiz").value.slice(0, 1000), punkte: punkteText() };
+  letztePunkte = inhalt.punkte;
   const ts = Date.now(), w = {};
   letzterText = text;
   if (KUNDE) {
-    w[`seminarraum/kunden/${KUNDE}/moebel`] = inhalt.moebel; w[`seminarraum/kunden/${KUNDE}/notiz`] = inhalt.notiz; w[`seminarraum/kunden/${KUNDE}/ts`] = ts;
+    for (const k of ["moebel", "notiz", "punkte"]) w[`seminarraum/kunden/${KUNDE}/${k}`] = inhalt[k];
+    w[`seminarraum/kunden/${KUNDE}/ts`] = ts; w[`seminarraum/kunden/${KUNDE}/kundeTs`] = ts;
   } else {
     if (!AKTIV || !PLAENE[AKTIV]) return;
     const meta = { name: $("plan-name").value.trim().slice(0, 60) || PLAENE[AKTIV].name || "Plan", datum: $("plan-datum").value || "", datumBis: $("plan-bis").value || "", uhrVon: $("plan-uhr-von").value || "", uhrBis: $("plan-uhr-bis").value || "" };
@@ -532,7 +570,7 @@ $("link-machen").addEventListener("click", async () => {
   if (speicherZeit) await jetztSpeichern();
   const t = geheim(), p = PLAENE[AKTIV];
   const kopie = { plan: AKTIV, name: p.name || "Plan", datum: p.datum || "", datumBis: p.datumBis || "", uhrVon: p.uhrVon || "", uhrBis: p.uhrBis || "",
-    moebel: letzterText || "[]", tueren: JSON.stringify(TUEREN), notiz: $("notiz").value.slice(0, 1000), ts: Date.now() };
+    moebel: letzterText || "[]", tueren: JSON.stringify(TUEREN), notiz: $("notiz").value.slice(0, 1000), punkte: punkteText(), ts: Date.now() };
   try {
     await update(ref(db), { [`seminarraum/kunden/${t}`]: kopie, [`seminarraum/plaene/${AKTIV}/token`]: t });
     PLAENE[AKTIV].token = t; planWaehlen(AKTIV);
@@ -546,16 +584,26 @@ $("link-sperren").addEventListener("click", (e) => zweimal(e.currentTarget, asyn
   if (speicherZeit) await jetztSpeichern();
   const basis = `seminarraum/plaene/${AKTIV}`;
   try {
-    await update(ref(db), { [`seminarraum/kunden/${TOKEN}`]: null, [`${basis}/token`]: null, [`${basis}/moebel`]: letzterText || "[]", [`${basis}/tueren`]: JSON.stringify(TUEREN), [`${basis}/notiz`]: $("notiz").value.slice(0, 1000) });
-    Object.assign(PLAENE[AKTIV], { moebel: letzterText || "[]", tueren: JSON.stringify(TUEREN), notiz: $("notiz").value }); delete PLAENE[AKTIV].token;
+    await update(ref(db), { [`seminarraum/kunden/${TOKEN}`]: null, [`${basis}/token`]: null, [`${basis}/moebel`]: letzterText || "[]", [`${basis}/tueren`]: JSON.stringify(TUEREN), [`${basis}/notiz`]: $("notiz").value.slice(0, 1000), [`${basis}/punkte`]: punkteText() });
+    Object.assign(PLAENE[AKTIV], { moebel: letzterText || "[]", tueren: JSON.stringify(TUEREN), notiz: $("notiz").value, punkte: punkteText() }); delete PLAENE[AKTIV].token;
     planWaehlen(AKTIV);
   } catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("link-text").textContent = "Sperren hat nicht geklappt."; }
 }, "Wirklich sperren?"));
 
-/* ---------- Zeichnen ---------- */
+/* ---------- Zeichnen ----------
+   Ein Möbelstück: [art, x, y, drehung, gruppe?]. Teile mit gleicher Gruppe gehören zusammen
+   (Tisch mit Stühlen, Stuhlreihe, Tischreihe). Gehört ein Tisch dazu, nimmt der Tisch die Gruppe mit,
+   ein Stuhl lässt sich aber einzeln verschieben. Reine Stuhlreihen bewegen sich immer zusammen. */
+const gruppeHatTisch = (g) => MOEBEL.some((m) => m[4] === g && m[0] === "t");
+function auswahlVon(i) {
+  const m = MOEBEL[i]; if (!m) return [];
+  if (m[4] && (m[0] === "t" || !gruppeHatTisch(m[4]))) return MOEBEL.map((x, j) => (x[4] === m[4] ? j : -1)).filter((j) => j >= 0);
+  return [i];
+}
 function zeichnen() {
+  const gewaehlt = new Set(WAHL !== null ? auswahlVon(WAHL) : []);
   $("moebel").innerHTML = MOEBEL.map((m, i) => {
-    const d = MASS[m[0]], gew = i === WAHL, gw = Math.max(d.w, 9), gh = Math.max(d.h, 9);
+    const d = MASS[m[0]], gew = gewaehlt.has(i), gw = Math.max(d.w, 9), gh = Math.max(d.h, 9);
     return `<g data-i="${i}" transform="translate(${m[1]} ${m[2]}) rotate(${m[3]})" style="cursor:move">
       <rect x="${-gw / 2}" y="${-gh / 2}" width="${gw}" height="${gh}" fill="transparent"/>
       <rect x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${m[0] === "s" ? 1.2 : 0.6}" fill="${d.farbe}" fill-opacity="${m[0] === "s" ? 0.8 : 0.4}" stroke="${gew ? "#B3261E" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/>
@@ -572,11 +620,24 @@ function zeichnen() {
       <rect x="${mx - 5.5}" y="${my - 3}" width="11" height="6" rx="3" fill="${farbe}"/>
       <text x="${mx}" y="${my + 1.6}" text-anchor="middle" font-size="4.4" font-weight="600" fill="#fff" font-family="Barlow, sans-serif">${text}</text></g>`;
   }).join("");
+  $("punkte").style.display = ZEIGE_PUNKTE ? "" : "none";
+  $("punkte").innerHTML = PUNKTE.map((p, i) => {
+    const t = String(p.t || ""), b = Math.min(70, 4 + t.length * 2.25), gew = i === PWAHL;
+    return `<g data-p="${i}" transform="translate(${p.x} ${p.y})" style="cursor:move">
+      <rect x="-5" y="-5" width="${b + 12}" height="10" fill="transparent"/>
+      <circle r="3.2" fill="#E8A317" stroke="${gew ? "#B3261E" : "#fff"}" stroke-width="${gew ? 1.2 : 0.8}"/>
+      <text y="1.5" text-anchor="middle" font-size="4" font-weight="700" fill="#fff" font-family="Barlow, sans-serif">${i + 1}</text>
+      <rect x="4.5" y="-3.6" width="${b}" height="7.2" rx="2" fill="#FFF4D6" stroke="${gew ? "#B3261E" : "#E8A317"}" stroke-width="0.5"/>
+      <text x="6.5" y="1.5" font-size="4.2" fill="#3a2a00" font-family="Barlow, sans-serif">${esc(t.length > 30 ? t.slice(0, 29) + "…" : t)}</text></g>`;
+  }).join("");
   const z = (a) => MOEBEL.filter((m) => m[0] === a).length;
   $("zahl").textContent = `${z("s")} ${z("s") === 1 ? "Stuhl" : "Stühle"} · ${z("t")} ${z("t") === 1 ? "Tisch" : "Tische"}`;
-  const w = WAHL !== null && MOEBEL[WAHL];
-  $("auswahl-leiste").hidden = !w;
-  $("auswahl-text").textContent = w ? MASS[w[0]].name : "";
+  const w = WAHL !== null && MOEBEL[WAHL], n = w ? auswahlVon(WAHL).length : 0;
+  $("auswahl-leiste").hidden = !w && PWAHL === null;
+  $("auswahl-text").textContent = PWAHL !== null ? "Notiz" : !w ? "" : n > 1 ? `Gruppe (${n} Teile)` : MASS[w[0]].name;
+  ["drehen", "kopieren"].forEach((k) => zeige(k, !!w));
+  zeige("loesen", n > 1);
+  zeige("text-aendern", PWAHL !== null);
   ansichtSetzen();
 }
 function ansichtSetzen() { $("saal").setAttribute("viewBox", `${ansicht.x} ${ansicht.y} ${ansicht.w} ${ansicht.h}`); }
@@ -591,30 +652,149 @@ $("zoom-rein").onclick = () => zoomen(1 / 1.4);
 $("zoom-raus").onclick = () => zoomen(1.4);
 $("zoom-ganz").onclick = ganzerSaal;
 
-/* Gitter ein und aus, merkt sich das Gerät */
-let raster = true;
-try { raster = localStorage.getItem("hkh-seminar-raster") !== "aus"; } catch (e) {}
-function rasterSetzen() { $("raster-flaeche").setAttribute("fill", raster ? "url(#raster)" : "none"); $("raster-knopf").setAttribute("aria-pressed", String(raster)); }
-$("raster-knopf").onclick = () => { raster = !raster; try { localStorage.setItem("hkh-seminar-raster", raster ? "an" : "aus"); } catch (e) {} rasterSetzen(); };
-rasterSetzen();
-
-function hinzufuegen(art) {
-  const x = Math.round(ansicht.x + ansicht.w / 2), y = Math.round(ansicht.y + ansicht.h / 2);
-  MOEBEL.push([art, x, y, 0]); WAHL = MOEBEL.length - 1; zeichnen(); merken();
+/* Schalter am Plan (Gitter, Einrasten, Notizen). Das Gerät merkt sich die Einstellung. */
+function schalter(knopfId, schluessel, start, nachher) {
+  let an = start;
+  try { const v = localStorage.getItem(schluessel); if (v) an = v === "an"; } catch (e) {}
+  const setzen = () => { $(knopfId).setAttribute("aria-pressed", String(an)); nachher(an); };
+  $(knopfId).onclick = () => { an = !an; try { localStorage.setItem(schluessel, an ? "an" : "aus"); } catch (e) {} setzen(); };
+  setzen();
 }
-$("neu-stuhl").onclick = () => hinzufuegen("s");
-$("neu-tisch").onclick = () => hinzufuegen("t");
-$("drehen").onclick = () => { if (WAHL === null) return; MOEBEL[WAHL][3] = (MOEBEL[WAHL][3] + 45) % 360; zeichnen(); merken(); };
-$("kopieren").onclick = () => { if (WAHL === null) return; const m = MOEBEL[WAHL]; MOEBEL.push([m[0], m[1] + (m[0] === "t" ? 0 : 6), m[2] + (m[0] === "t" ? 10 : 0), m[3]]); WAHL = MOEBEL.length - 1; zeichnen(); merken(); };
-$("entfernen").onclick = () => { if (WAHL === null) return; MOEBEL.splice(WAHL, 1); WAHL = null; zeichnen(); merken(); };
+schalter("raster-knopf", "hkh-seminar-raster", true, (an) => $("raster-flaeche").setAttribute("fill", an ? "url(#raster)" : "none"));
+schalter("einrasten-knopf", "hkh-seminar-einrasten", true, (an) => { EINRASTEN = an; });
+schalter("punkte-knopf", "hkh-seminar-punkte", true, (an) => { ZEIGE_PUNKTE = an; if (!an) PWAHL = null; zeichnen(); });
+
+/* ---------- Einrasten: ein Stuhl in der Nähe eines Tisches setzt sich passend an dessen Kante ---------- */
+const drehe = (x, y, grad) => { const r = grad * Math.PI / 180; return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; };
+function einrastPlatz(x, y) {
+  let best = null;
+  MOEBEL.forEach((t, j) => {
+    if (t[0] !== "t") return;
+    const d = MASS.t, [lx, ly] = drehe(x - t[1], y - t[2], -t[3]);
+    if (Math.abs(lx) > d.w / 2 + 7 || Math.abs(ly) > d.h / 2 + 7) return;
+    let px, py, rot;
+    if (Math.abs(ly) - d.h / 2 >= Math.abs(lx) - d.w / 2) {
+      const s = ly < 0 ? -1 : 1;
+      px = Math.max(-(d.w / 2 - 2.5), Math.min(d.w / 2 - 2.5, Math.round(lx))); py = s * (d.h / 2 + 3); rot = s > 0 ? 0 : 180;
+    } else {
+      const s = lx < 0 ? -1 : 1;
+      px = s * (d.w / 2 + 3); py = 0; rot = s < 0 ? 90 : 270;
+    }
+    const [wx, wy] = drehe(px, py, t[3]);
+    const ab = Math.hypot(lx - px, ly - py);
+    if (!best || ab < best.ab) best = { ab, x: t[1] + wx, y: t[2] + wy, r: (rot + t[3]) % 360, tisch: j };
+  });
+  return best;
+}
+
+/* ---------- Hinzufügen ---------- */
+const neueGruppe = () => Math.random().toString(36).slice(2, 8);
+function mitte() { return [Math.round(ansicht.x + ansicht.w / 2), Math.round(ansicht.y + ansicht.h / 2)]; }
+function teileSetzen(teile) {
+  const [cx, cy] = mitte();
+  const xs = teile.map((m) => m[1]), ys = teile.map((m) => m[2]);
+  const ox = cx - (Math.min(...xs) + Math.max(...xs)) / 2, oy = cy - (Math.min(...ys) + Math.max(...ys)) / 2;
+  const start = MOEBEL.length;
+  teile.forEach((m) => MOEBEL.push([m[0], Math.round(m[1] + ox), Math.round(m[2] + oy), m[3], m[4]].filter((v, k) => k < 4 || v)));
+  PWAHL = null; WAHL = start; zeichnen(); merken();
+}
+$("neu-stuhl").onclick = () => teileSetzen([["s", 0, 0, 0]]);
+$("neu-tisch").onclick = () => teileSetzen([["t", 0, 0, 0]]);
+/* Stühle an einem Tisch: oben/unten je bis zu 3, an den Stirnseiten je einer */
+function stuehleAnTisch(x, y, oben, unten, links, rechts, g) {
+  const a = [], w = MASS.t.w, h = MASS.t.h;
+  const reihe = (n, yy, rot) => { for (let i = 0; i < n; i++) a.push(["s", x - w / 2 + w / n * (i + 0.5), yy, rot, g]); };
+  reihe(oben, y - h / 2 - 3, 180); reihe(unten, y + h / 2 + 3, 0);
+  if (links) a.push(["s", x - w / 2 - 3, y, 90, g]);
+  if (rechts) a.push(["s", x + w / 2 + 3, y, 270, g]);
+  return a;
+}
+const WERT = {};
+document.querySelectorAll(".sr-zahlwahl").forEach((el) => {
+  const f = el.dataset.feld, min = +el.dataset.min, max = +el.dataset.max;
+  WERT[f] = +el.dataset.wert;
+  const out = el.querySelector("output");
+  const setzen = (v) => { WERT[f] = Math.max(min, Math.min(max, v)); out.textContent = WERT[f]; };
+  el.querySelector("[data-minus]").onclick = () => setzen(WERT[f] - 1);
+  el.querySelector("[data-plus]").onclick = () => setzen(WERT[f] + 1);
+  setzen(WERT[f]);
+});
+let GRUPPE_ART = null;
+document.querySelectorAll("[data-gruppe]").forEach((b) => b.addEventListener("click", () => {
+  const art = b.dataset.gruppe, auf = GRUPPE_ART !== art;
+  GRUPPE_ART = auf ? art : null;
+  $("gruppe-menue").hidden = !auf;
+  document.querySelectorAll("[data-gruppe]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.gruppe === GRUPPE_ART)));
+  document.querySelectorAll("[data-fuer]").forEach((x) => { x.hidden = !x.dataset.fuer.split(" ").includes(art); });
+  $("gruppe-titel").textContent = { tisch: "Tisch mit Stühlen", stuhlreihe: "Stuhlreihe", tischreihe: "Tischreihe" }[art] || "";
+}));
+$("gruppe-einfuegen").onclick = () => {
+  const g = neueGruppe(), a = [];
+  if (GRUPPE_ART === "tisch") { a.push(["t", 0, 0, 0, g]); a.push(...stuehleAnTisch(0, 0, WERT.oben, WERT.unten, WERT.links, WERT.rechts, g)); }
+  if (GRUPPE_ART === "stuhlreihe") { for (let r = 0; r < WERT.reihen; r++) for (let i = 0; i < WERT.anzahl; i++) a.push(["s", i * 6, r * 9, 0, g]); }
+  if (GRUPPE_ART === "tischreihe") {
+    for (let i = 0; i < WERT.tische; i++) {
+      const x = i * MASS.t.w;
+      a.push(["t", x, 0, 0, g]);
+      a.push(...stuehleAnTisch(x, 0, WERT.oben, WERT.unten, i === 0 ? WERT.links : 0, i === WERT.tische - 1 ? WERT.rechts : 0, g));
+    }
+  }
+  if (!a.length) return;
+  teileSetzen(a);
+  $("gruppe-menue").hidden = true; GRUPPE_ART = null;
+  document.querySelectorAll("[data-gruppe]").forEach((x) => x.setAttribute("aria-pressed", "false"));
+};
+$("neu-notiz").onclick = () => {
+  const t = (prompt("Text der Notiz, z. B. „Rednerpult hier“:") || "").trim().slice(0, 80);
+  if (!t) return;
+  const [x, y] = mitte();
+  PUNKTE.push({ x, y, t }); PWAHL = PUNKTE.length - 1; WAHL = null;
+  if (!ZEIGE_PUNKTE) $("punkte-knopf").click();
+  zeichnen(); merken();
+};
+
+/* ---------- Bearbeiten der Auswahl ---------- */
+$("drehen").onclick = () => {
+  if (WAHL === null) return;
+  const ids = auswahlVon(WAHL);
+  if (ids.length === 1) MOEBEL[WAHL][3] = (MOEBEL[WAHL][3] + 45) % 360;
+  else {
+    const cx = ids.reduce((s, j) => s + MOEBEL[j][1], 0) / ids.length, cy = ids.reduce((s, j) => s + MOEBEL[j][2], 0) / ids.length;
+    ids.forEach((j) => { const m = MOEBEL[j], [dx, dy] = drehe(m[1] - cx, m[2] - cy, 45); m[1] = Math.round((cx + dx) * 10) / 10; m[2] = Math.round((cy + dy) * 10) / 10; m[3] = (m[3] + 45) % 360; });
+  }
+  zeichnen(); merken();
+};
+$("kopieren").onclick = () => {
+  if (WAHL === null) return;
+  const ids = auswahlVon(WAHL);
+  if (ids.length === 1) { const m = MOEBEL[WAHL]; MOEBEL.push([m[0], m[1] + (m[0] === "t" ? 0 : 6), m[2] + (m[0] === "t" ? 10 : 0), m[3]]); WAHL = MOEBEL.length - 1; }
+  else {
+    const ys = ids.map((j) => MOEBEL[j][2]), dy = Math.max(...ys) - Math.min(...ys) + 10, g = neueGruppe(), start = MOEBEL.length;
+    ids.forEach((j) => { const m = MOEBEL[j]; MOEBEL.push([m[0], m[1], m[2] + dy, m[3], g]); });
+    WAHL = start + Math.max(0, ids.findIndex((j) => MOEBEL[j][0] === "t"));
+  }
+  zeichnen(); merken();
+};
+$("loesen").onclick = () => { if (WAHL === null) return; const g = MOEBEL[WAHL][4]; MOEBEL.forEach((m) => { if (m[4] === g) m.length = 4; }); zeichnen(); merken(); };
+$("text-aendern").onclick = () => {
+  if (PWAHL === null) return;
+  const t = (prompt("Text der Notiz:", PUNKTE[PWAHL].t) || "").trim().slice(0, 80);
+  if (t) { PUNKTE[PWAHL].t = t; zeichnen(); merken(); }
+};
+$("entfernen").onclick = () => {
+  if (PWAHL !== null) { PUNKTE.splice(PWAHL, 1); PWAHL = null; zeichnen(); merken(); return; }
+  if (WAHL === null) return;
+  const weg = new Set(auswahlVon(WAHL));
+  MOEBEL = MOEBEL.filter((m, j) => !weg.has(j)); WAHL = null; zeichnen(); merken();
+};
 
 /* ---------- Vorlagen: Standard und eigene ---------- */
 const STANDARD = {
   leer: () => [],
   theater: () => { const a = []; for (let y = 25; y <= 160; y += 9) for (let x = 27; x <= 152; x += 6) { if (x > 80 && x < 92) continue; a.push(["s", x, y, 0]); } return a; },
-  parlament: () => { const a = []; for (let y = 30; y <= 160; y += 18) for (const x of [36, 54, 108, 126]) { a.push(["t", x, y, 0]); a.push(["s", x - 4, y + 7, 0]); a.push(["s", x + 4, y + 7, 0]); } return a; },
-  u: () => { const a = []; for (let y = 40; y <= 136; y += 16) { a.push(["t", 42, y, 90]); a.push(["s", 34, y - 4, 270]); a.push(["s", 34, y + 4, 270]); a.push(["t", 132, y, 90]); a.push(["s", 140, y - 4, 90]); a.push(["s", 140, y + 4, 90]); } for (let x = 55; x <= 120; x += 16) { a.push(["t", x, 148, 0]); a.push(["s", x - 4, 155, 0]); a.push(["s", x + 4, 155, 0]); } return a; },
-  tafel: () => { const a = []; for (let r = 0; r < 3; r++) { const x = 45 + r * 36; for (let y = 30; y <= 158; y += 16) { a.push(["t", x, y, 90]); for (const dy of [-4, 4]) { a.push(["s", x - 8, y + dy, 270]); a.push(["s", x + 8, y + dy, 90]); } } } return a; },
+  parlament: () => { const a = []; for (let y = 30; y <= 160; y += 18) for (const x of [36, 54, 108, 126]) { const g = neueGruppe(); a.push(["t", x, y, 0, g]); a.push(...stuehleAnTisch(x, y, 0, 2, 0, 0, g)); } return a; },
+  u: () => { const a = []; for (let y = 40; y <= 136; y += 16) { for (const [x, s] of [[42, -1], [132, 1]]) { const g = neueGruppe(); a.push(["t", x, y, 90, g]); a.push(["s", x + s * 7, y - 4, s < 0 ? 90 : 270, g]); a.push(["s", x + s * 7, y + 4, s < 0 ? 90 : 270, g]); } } for (let x = 55; x <= 120; x += 16) { const g = neueGruppe(); a.push(["t", x, 148, 0, g]); a.push(...stuehleAnTisch(x, 148, 0, 2, 0, 0, g)); } return a; },
+  tafel: () => { const a = []; for (let r = 0; r < 3; r++) { const x = 45 + r * 36, g = neueGruppe(); for (let y = 30; y <= 158; y += 16) { a.push(["t", x, y, 90, g]); for (const dy of [-4, 4]) { a.push(["s", x - 7, y + dy, 90, g]); a.push(["s", x + 7, y + dy, 270, g]); } } } return a; },
 };
 function moebelSetzen(liste) { MOEBEL = liste.filter((m) => MASS[m[0]]); WAHL = null; $("vorlagen-menue").hidden = true; $("vorlagen-knopf").setAttribute("aria-expanded", "false"); zeichnen(); merken(); }
 function laden(knopf, liste) { if (MOEBEL.length) zweimal(knopf, () => moebelSetzen(liste), "Ersetzen?"); else moebelSetzen(liste); }
@@ -639,13 +819,13 @@ $("eigene-liste").addEventListener("click", async (e) => {
   const schreiben = async (w) => { try { await update(ref(db), w); } catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Vorlage konnte nicht gespeichert werden."; } };
   if (b.dataset.eLaden) { let liste = []; try { liste = JSON.parse(v.moebel); } catch (x) {} laden(b, liste); }
   if (b.dataset.eName) { const n = (prompt("Neuer Name der Vorlage:", v.name) || "").trim().slice(0, 60); if (n) schreiben({ [`${pfad}/name`]: n, [`${pfad}/ts`]: Date.now() }); }
-  if (b.dataset.eUeber) zweimal(b, () => schreiben({ [`${pfad}/moebel`]: JSON.stringify(MOEBEL), [`${pfad}/ts`]: Date.now() }), "Sicher?");
+  if (b.dataset.eUeber) zweimal(b, () => schreiben({ [`${pfad}/moebel`]: moebelText(), [`${pfad}/ts`]: Date.now() }), "Sicher?");
   if (b.dataset.eWeg) zweimal(b, () => schreiben({ [pfad]: null }), "Wirklich?");
 });
 $("vorlage-speichern").addEventListener("click", async () => {
   const n = (prompt("Name der Vorlage:", PLAENE[AKTIV]?.name || "") || "").trim().slice(0, 60);
   if (!n) return;
-  try { await update(ref(db, `seminarraum/vorlagen/${neueId()}`), { name: n, moebel: JSON.stringify(MOEBEL), ts: Date.now() }); $("stand").textContent = `Vorlage „${n}“ gespeichert`; }
+  try { await update(ref(db, `seminarraum/vorlagen/${neueId()}`), { name: n, moebel: moebelText(), ts: Date.now() }); $("stand").textContent = `Vorlage „${n}“ gespeichert`; }
   catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Vorlage konnte nicht gespeichert werden."; }
 });
 
@@ -660,8 +840,15 @@ svg.addEventListener("pointerdown", (e) => {
   if (finger.size === 2) {
     const [a, b] = [...finger.values()];
     pinch = { abstand: Math.hypot(a.x - b.x, a.y - b.y), w: ansicht.w };
-    if (zug?.teil && zug.bewegt) merken();
+    if (zug?.bewegt) merken();
     zug = null; return;
+  }
+  const p = punkt(e);
+  const np = e.target.closest("g[data-p]");
+  if (np && ZEIGE_PUNKTE) {
+    const i = +np.dataset.p; PWAHL = i; WAHL = null;
+    zug = { art: "punkt", i, dx: PUNKTE[i].x - p.x, dy: PUNKTE[i].y - p.y, bewegt: false };
+    zeichnen(); return;
   }
   const tuer = e.target.closest("g[data-tuer]");
   if (tuer && !KUNDE) {
@@ -670,13 +857,13 @@ svg.addEventListener("pointerdown", (e) => {
     zeichnen(); merken(); zug = null; return;
   }
   const g = e.target.closest("g[data-i]");
-  const p = punkt(e);
   if (g) {
-    const i = +g.dataset.i; WAHL = i;
-    zug = { teil: true, i, dx: MOEBEL[i][1] - p.x, dy: MOEBEL[i][2] - p.y, bewegt: false };
+    const i = +g.dataset.i; WAHL = i; PWAHL = null;
+    const ids = auswahlVon(i);
+    zug = { art: "teil", i, ids, start: ids.map((j) => [MOEBEL[j][1], MOEBEL[j][2], MOEBEL[j][3]]), px: p.x, py: p.y, bewegt: false, platz: null };
     zeichnen();
   } else {
-    zug = { teil: false, sx: e.clientX, sy: e.clientY, ax: ansicht.x, ay: ansicht.y, bewegt: false };
+    zug = { art: "flaeche", sx: e.clientX, sy: e.clientY, ax: ansicht.x, ay: ansicht.y, bewegt: false };
   }
 });
 svg.addEventListener("pointermove", (e) => {
@@ -690,12 +877,21 @@ svg.addEventListener("pointermove", (e) => {
     return;
   }
   if (!zug) return;
-  if (zug.teil) {
-    const p = punkt(e);
-    MOEBEL[zug.i][1] = Math.round(p.x + zug.dx); MOEBEL[zug.i][2] = Math.round(p.y + zug.dy);
-    zug.bewegt = true;
-    const g = $("moebel").querySelector(`g[data-i="${zug.i}"]`);
-    if (g) g.setAttribute("transform", `translate(${MOEBEL[zug.i][1]} ${MOEBEL[zug.i][2]}) rotate(${MOEBEL[zug.i][3]})`);
+  if (zug.art === "punkt") {
+    const p = punkt(e); const q = PUNKTE[zug.i];
+    q.x = Math.round(p.x + zug.dx); q.y = Math.round(p.y + zug.dy); zug.bewegt = true;
+    const g = $("punkte").querySelector(`g[data-p="${zug.i}"]`); if (g) g.setAttribute("transform", `translate(${q.x} ${q.y})`);
+  } else if (zug.art === "teil") {
+    const p = punkt(e), dx = p.x - zug.px, dy = p.y - zug.py;
+    if (Math.abs(dx) + Math.abs(dy) > 0.5) zug.bewegt = true;
+    zug.ids.forEach((j, k) => { MOEBEL[j][1] = Math.round(zug.start[k][0] + dx); MOEBEL[j][2] = Math.round(zug.start[k][1] + dy); MOEBEL[j][3] = zug.start[k][2]; });
+    zug.platz = null;
+    const m = MOEBEL[zug.i];
+    if (EINRASTEN && zug.ids.length === 1 && m[0] === "s") {
+      const pl = einrastPlatz(zug.start[0][0] + dx, zug.start[0][1] + dy);
+      if (pl) { m[1] = Math.round(pl.x * 10) / 10; m[2] = Math.round(pl.y * 10) / 10; m[3] = pl.r; zug.platz = pl; }
+    }
+    zug.ids.forEach((j) => { const g = $("moebel").querySelector(`g[data-i="${j}"]`); if (g) g.setAttribute("transform", `translate(${MOEBEL[j][1]} ${MOEBEL[j][2]}) rotate(${MOEBEL[j][3]})`); });
   } else {
     const r = svg.getBoundingClientRect(), k = Math.max(ansicht.w / r.width, ansicht.h / r.height);
     if (Math.abs(e.clientX - zug.sx) + Math.abs(e.clientY - zug.sy) > 4) zug.bewegt = true;
@@ -708,15 +904,26 @@ function loslassen(e) {
   finger.delete(e.pointerId);
   if (finger.size < 2) pinch = null;
   if (!zug) return;
-  if (zug.teil && zug.bewegt) merken();
-  if (!zug.teil && !zug.bewegt && WAHL !== null) { WAHL = null; zeichnen(); }
+  if (zug.art === "teil" && zug.bewegt) {
+    const m = MOEBEL[zug.i];
+    if (zug.ids.length === 1 && m[0] === "s") {
+      if (zug.platz) {   /* eingerastet: gehört jetzt zu diesem Tisch und wandert mit ihm */
+        const t = MOEBEL[zug.platz.tisch];
+        if (!t[4]) t[4] = neueGruppe();
+        m[4] = t[4];
+      } else if (m[4] && gruppeHatTisch(m[4])) m.length = 4;   /* vom Tisch weggezogen */
+    }
+    zeichnen();
+  }
+  if (zug.bewegt && zug.art !== "flaeche") merken();
+  if (zug.art === "flaeche" && !zug.bewegt && (WAHL !== null || PWAHL !== null)) { WAHL = null; PWAHL = null; zeichnen(); }
   zug = null;
 }
 svg.addEventListener("pointerup", loslassen);
 svg.addEventListener("pointercancel", loslassen);
 svg.addEventListener("wheel", (e) => { e.preventDefault(); const p = punkt(e); zoomen(e.deltaY > 0 ? 1.15 : 1 / 1.15, p.x, p.y); }, { passive: false });
 window.addEventListener("keydown", (e) => {
-  if (WAHL === null || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if ((WAHL === null && PWAHL === null) || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); $("entfernen").click(); }
   if (e.key === "r" || e.key === "R") $("drehen").click();
 });

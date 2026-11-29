@@ -865,7 +865,7 @@
             ".validate": "newData.isNumber()"
           },
           "moebel": {
-            ".validate": "newData.isString() && newData.val().length <= 30000"
+            ".validate": "newData.isString() && newData.val().length <= 60000"
           },
           "datumBis": {
             ".validate": "newData.isString() && newData.val().length <= 10"
@@ -885,6 +885,9 @@
           "token": {
             ".validate": "newData.isString() && newData.val().length <= 40"
           },
+          "punkte": {
+            ".validate": "newData.isString() && newData.val().length <= 6000"
+          },
           "$anderes": {
             ".validate": false
           }
@@ -898,7 +901,7 @@
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
           },
           "moebel": {
-            ".validate": "newData.isString() && newData.val().length <= 30000"
+            ".validate": "newData.isString() && newData.val().length <= 60000"
           },
           "ts": {
             ".validate": "newData.isNumber()"
@@ -932,7 +935,7 @@
             ".validate": "newData.isString() && newData.val().length <= 5"
           },
           "moebel": {
-            ".validate": "newData.isString() && newData.val().length <= 30000"
+            ".validate": "newData.isString() && newData.val().length <= 60000"
           },
           "tueren": {
             ".validate": "newData.isString() && newData.val().length <= 500"
@@ -941,6 +944,12 @@
             ".validate": "newData.isString() && newData.val().length <= 1000"
           },
           "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "punkte": {
+            ".validate": "newData.isString() && newData.val().length <= 6000"
+          },
+          "kundeTs": {
             ".validate": "newData.isNumber()"
           },
           "$anderes": {
