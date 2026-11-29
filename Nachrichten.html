@@ -184,6 +184,7 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
     <div class="karte-kopf"><h2>Meine Nachrichten</h2></div>
     <div class="stapel" id="posteingang" style="gap:10px"></div>
     <p class="muted" id="posteingang-leer" hidden>Du hast keine Nachrichten.</p>
+    <div class="werkzeuge"><button class="knopf" id="alle-loeschen" type="button" hidden>Alle Nachrichten löschen</button></div>
   </section>
 </section>
 
@@ -241,7 +242,7 @@ async function starten() {
   leisteStarten(s, "nachrichten");
   let liste = {};
   try { liste = await namen(); } catch (err) { console.error(err); }
-  PERSONEN = Object.entries(liste).map(([bid, n]) => ({ bid, n: n.name, c: n.farbe })).filter((p) => p.bid !== s.bid).sort((x, y) => x.n.localeCompare(y.n, "de"));
+  PERSONEN = Object.entries(liste).map(([bid, n]) => ({ bid, n: n.name, c: n.farbe })).sort((x, y) => x.n.localeCompare(y.n, "de"));
   zeigeBereich(true);
   anZeichnen();
   $("posteingang-karte").hidden = !s.bid;
@@ -252,7 +253,7 @@ function anZeichnen() {
   $("senden-karte").hidden = false;
   $("an-wahl").innerHTML =
     `<button class="chip" type="button" data-alle="1" aria-pressed="${ALLE}">Alle Mitarbeiter</button>` +
-    PERSONEN.map((p) => `<button class="chip" type="button" data-bid="${esc(p.bid)}" aria-pressed="${ALLE || AN.has(p.bid)}"><span class="farbe" style="background:${esc(p.c)}"></span>${esc(p.n)}</button>`).join("");
+    PERSONEN.map((p) => `<button class="chip" type="button" data-bid="${esc(p.bid)}" aria-pressed="${AN.has(p.bid) || (ALLE && p.bid !== ICH?.bid)}"><span class="farbe" style="background:${esc(p.c)}"></span>${esc(p.n)}${p.bid === ICH?.bid ? " (ich)" : ""}</button>`).join("");
 }
 $("an-wahl").addEventListener("click", (e) => {
   const k = e.target.closest("button");
@@ -266,7 +267,7 @@ $("senden").addEventListener("click", async () => {
   const m = $("senden-meldung");
   m.classList.remove("fehler");
   const text = $("text-feld").value.trim().slice(0, 400);
-  const empf = ALLE ? PERSONEN.map((p) => p.bid) : [...AN];
+  const empf = ALLE ? PERSONEN.map((p) => p.bid).filter((b) => b !== ICH.bid) : [...AN];   /* „Alle Mitarbeiter“ sind die anderen; sich selbst wählt man einzeln */
   if (!empf.length) { m.classList.add("fehler"); m.textContent = "Bitte wähle, an wen die Nachricht geht."; return; }
   if (!text) { m.classList.add("fehler"); m.textContent = "Bitte eine Nachricht eingeben."; return; }
   $("senden").disabled = true;
@@ -291,17 +292,43 @@ function posteingangHoeren() {
 function posteingangZeichnen() {
   const ids = Object.keys(eingang ?? {}).sort((a, b) => (eingang[b].ts || 0) - (eingang[a].ts || 0)).slice(0, 30);
   $("posteingang-leer").hidden = ids.length > 0;
+  $("alle-loeschen").hidden = Object.keys(eingang ?? {}).length === 0;
   $("posteingang").innerHTML = ids.map((id) => {
     const n = eingang[id], neu = !n.gelesen;
-    return `<div class="nachricht${neu ? " neu" : ""}"><span class="wer"><strong>${esc(n.von)}</strong> · ${esc(zeit(n.ts))}${neu ? " · neu" : ""}</span><p>${esc(n.text)}</p>${neu ? `<button class="knopf" type="button" data-gelesen="${esc(id)}">Gelesen</button>` : ""}</div>`;
+    return `<div class="nachricht${neu ? " neu" : ""}"><span class="wer"><strong>${esc(n.von)}</strong> · ${esc(zeit(n.ts))}${neu ? " · neu" : ""}</span><p>${esc(n.text)}</p><div class="werkzeuge">${neu ? `<button class="knopf" type="button" data-gelesen="${esc(id)}">Gelesen</button>` : ""}<button class="knopf" type="button" data-loeschen="${esc(id)}">Löschen</button></div></div>`;
   }).join("");
 }
 $("posteingang").addEventListener("click", async (e) => {
+  const l = e.target.closest("[data-loeschen]");
+  if (l && ICH?.bid) {
+    l.disabled = true;
+    try { await update(ref(db), { [`nachrichten/${ICH.bid}/${l.dataset.loeschen}`]: null }); }
+    catch (err) { console.error(err); l.disabled = false; }
+    return;
+  }
   const k = e.target.closest("[data-gelesen]");
   if (!k || !ICH?.bid) return;
   k.disabled = true;
   try { await update(ref(db), { [`nachrichten/${ICH.bid}/${k.dataset.gelesen}/gelesen`]: Date.now() }); }
   catch (err) { console.error(err); k.disabled = false; }
+});
+
+/* Alle löschen: erst nachfragen. Der Knopf fragt beim ersten Tippen, beim zweiten löscht er. */
+let loeschFrage = null;
+$("alle-loeschen").addEventListener("click", async (e) => {
+  const k = e.currentTarget;
+  if (!ICH?.bid) return;
+  if (!loeschFrage) {
+    k.textContent = "Wirklich alle löschen?";
+    loeschFrage = setTimeout(() => { loeschFrage = null; k.textContent = "Alle Nachrichten löschen"; }, 6000);
+    return;
+  }
+  clearTimeout(loeschFrage); loeschFrage = null;
+  k.textContent = "Alle Nachrichten löschen";
+  k.disabled = true;
+  try { await update(ref(db), Object.fromEntries(Object.keys(eingang ?? {}).map((id) => [`nachrichten/${ICH.bid}/${id}`, null]))); }   /* jede einzeln: die Regeln erlauben das Löschen je Nachricht */
+  catch (err) { console.error(err); }
+  k.disabled = false;
 });
 
 starten();
