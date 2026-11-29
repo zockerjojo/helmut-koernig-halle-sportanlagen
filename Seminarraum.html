@@ -171,7 +171,7 @@ body.kunde .hkh-kopf{pointer-events:none}
 .sr-max input{width:104px}
 html.nur-ansehen #plan-neu, html.nur-ansehen #plan-daten, html.nur-ansehen #link-bereich, html.nur-ansehen #plan-loeschen,
 html.nur-ansehen #werkzeug, html.nur-ansehen #auswahl-leiste, html.nur-ansehen #rueckgaengig, html.nur-ansehen #wiederholen,
-html.nur-ansehen #einrasten-knopf, html.nur-ansehen #plan-auswahl, html.nur-ansehen #stand, html.nur-ansehen #notiz-karte.leer{display:none !important}
+html.nur-ansehen #einrasten-knopf, html.nur-ansehen #gruppen-knopf, html.nur-ansehen #plan-auswahl, html.nur-ansehen #stand, html.nur-ansehen #notiz-karte.leer{display:none !important}
 html.nur-ansehen #saal{height:min(78vh, 900px)}
 #moebel g.kollidiert rect:not([fill="transparent"]), #moebel g.kollidiert circle{fill:#E53935 !important; stroke:#B71C1C !important; fill-opacity:.75 !important}
 .sr-massstab{margin:-6px 4px 0 0; text-align:right; font-size:14px; color:var(--ink-2)}
@@ -327,6 +327,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
       <button type="button" id="zoom-raus" aria-label="Verkleinern">−</button>
       <button type="button" id="zoom-ganz" aria-label="Ganzen Saal zeigen" title="Ganzen Saal zeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg></button>
       <button type="button" id="einrasten-knopf" aria-label="Stühle an Tischen einrasten" title="Einrasten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-8a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v8a4 4 0 0 0 8 0v-8a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v8a8 8 0 0 1 -16 0"/><path d="M4 8h4M16 8h4"/></svg></button>
+      <button type="button" id="gruppen-knopf" aria-label="Nur Gruppen bewegen" title="Nur Gruppen bewegen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8v-3a1 1 0 0 1 1 -1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1 -1 1h-3M8 20h-3a1 1 0 0 1 -1 -1v-3"/><rect x="7.5" y="7.5" width="4" height="4" rx=".7"/><rect x="12.5" y="12.5" width="4" height="4" rx=".7"/><path d="M11.5 11.5l1 1"/></svg></button>
       <button type="button" id="punkte-knopf" aria-label="Notizen ein- oder ausblenden" title="Notizen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg></button>
       <button type="button" id="raster-knopf" title="Gitter" aria-label="Gitter ein- oder ausschalten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16h-16z"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
     </div>
@@ -437,7 +438,7 @@ const KUNDE = new URLSearchParams(location.search).get("k");
 let NUR = false;   /* Tablet ohne Anmeldung: nur ansehen */
 let ICH = null, PLAENE = {}, EIGENE = {}, AKTIV = null, TOKEN = null, kundeAbo = null;
 let MOEBEL = [], TUEREN = {}, PUNKTE = [], WAHL = null, PWAHL = null, ansicht = { ...SAAL };
-let EINRASTEN = true, ZEIGE_PUNKTE = true, letztePunkte = null, KDATEN = null, grenzeZeit = null, punkteNah = null;
+let GRUPPEN_FEST = false, EINRASTEN = true, ZEIGE_PUNKTE = true, letztePunkte = null, KDATEN = null, grenzeZeit = null, punkteNah = null;
 const feldZahl = (id) => Math.max(0, Math.min(999, parseInt($(id).value, 10) || 0));
 /* Maximalzahlen für Stühle und Tische, festgelegt vom Personal (0 = beliebig). Bildschirme: immer maximal 2. */
 function grenze() {
@@ -546,6 +547,7 @@ const TOUR = [
   { ziel: ["#rueckgaengig", "#wiederholen"], titel: "Rückgängig und Wiederherstellen", text: "Mit dem oberen Pfeil machen Sie den letzten Schritt rückgängig, zum Beispiel wenn versehentlich etwas verschoben oder gelöscht wurde. Mit dem Pfeil darunter stellen Sie ihn wieder her." },
   { ziel: ["#zoom-rein", "#zoom-raus", "#zoom-ganz"], titel: "Vergrößern und verkleinern", text: "Mit „+“ und „−“ vergrößern oder verkleinern Sie das Bild. Auf dem Handy geht das auch mit zwei Fingern. Der dritte Knopf zeigt wieder den ganzen Raum." },
   { ziel: ["#einrasten-knopf"], titel: "Einrasten", text: "Ist dieser Magnet-Knopf eingeschaltet, setzt sich ein Stuhl automatisch ordentlich an die Tischkante, sobald Sie ihn in die Nähe eines Tisches ziehen. Danach wandert der Stuhl mit, wenn Sie den Tisch verschieben. Ausgeschaltet können Sie Stühle frei hinstellen." },
+  { ziel: ["#gruppen-knopf"], titel: "Nur Gruppen bewegen", text: "Ist dieser Knopf eingeschaltet, lassen sich Stühle, die zu einem Tisch, einer Reihe oder einer Tischinsel gehören, nicht mehr einzeln verschieben. Egal welches Teil Sie anfassen, die ganze Gruppe bewegt sich mit. So verrutscht beim Umstellen nichts aus Versehen." },
   { ziel: ["#punkte-knopf"], titel: "Notizen anzeigen", text: "Dieser Knopf blendet alle Notiz-Stecknadeln aus und wieder ein. So sehen Sie die Aufstellung auch ohne Hinweise." },
   { ziel: ["#raster-knopf"], titel: "Gitter", text: "Dieser Knopf schaltet die Kästchen im Raum aus und wieder ein. Mit Kästchen lassen sich Abstände leichter abschätzen." },
   { ziel: ["#link-bereich"], nur: "personal", titel: "Kunden-Link", text: "Hier erstellen Sie einen Link, mit dem der Kunde diesen Plan selbst einrichten kann, auch die Türen. Seine Änderungen sehen Sie hier sofort. Mit „Link sperren“ beenden Sie den Zugang." },
@@ -805,7 +807,7 @@ $("link-sperren").addEventListener("click", (e) => zweimal(e.currentTarget, asyn
 const gruppeHatTisch = (g) => MOEBEL.some((m) => m[4] === g && m[0] === "t");
 function auswahlVon(i) {
   const m = MOEBEL[i]; if (!m) return [];
-  if (m[4] && (m[0] === "t" || !gruppeHatTisch(m[4]))) return MOEBEL.map((x, j) => (x[4] === m[4] ? j : -1)).filter((j) => j >= 0);
+  if (m[4] && (GRUPPEN_FEST || m[0] === "t" || !gruppeHatTisch(m[4]))) return MOEBEL.map((x, j) => (x[4] === m[4] ? j : -1)).filter((j) => j >= 0);
   return [i];
 }
 /* Welche Teile stehen übereinander oder im Fluchtweg? */
@@ -917,6 +919,8 @@ function schalter(knopfId, schluessel, start, nachher) {
 }
 schalter("raster-knopf", "hkh-seminar-raster", true, (an) => document.querySelectorAll(".raster-teil").forEach((e) => e.setAttribute("fill", an ? "url(#raster)" : "none")));
 schalter("einrasten-knopf", "hkh-seminar-einrasten", true, (an) => { EINRASTEN = an; });
+/* Nur Gruppen bewegen: jeder Stuhl einer Gruppe nimmt die ganze Gruppe mit */
+schalter("gruppen-knopf", "hkh-seminar-gruppen", false, (an) => { GRUPPEN_FEST = an; if (typeof zeichnen === "function" && MOEBEL) zeichnen(); });
 schalter("punkte-knopf", "hkh-seminar-punkte", true, (an) => { ZEIGE_PUNKTE = an; if (!an) PWAHL = null; zeichnen(); });
 
 /* ---------- Einrasten: ein Stuhl in der Nähe eines Tisches setzt sich passend an dessen Kante ---------- */
