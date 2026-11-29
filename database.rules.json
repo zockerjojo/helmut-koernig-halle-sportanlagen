@@ -867,6 +867,82 @@
           "moebel": {
             ".validate": "newData.isString() && newData.val().length <= 30000"
           },
+          "datumBis": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "uhrVon": {
+            ".validate": "newData.isString() && newData.val().length <= 5"
+          },
+          "uhrBis": {
+            ".validate": "newData.isString() && newData.val().length <= 5"
+          },
+          "tueren": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "notiz": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "token": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "$anderes": {
+            ".validate": false
+          }
+        }
+      },
+      "vorlagen": {
+        "$vid": {
+          ".write": "((auth != null && root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val()) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('seminarraum').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true)))",
+          ".validate": "newData.hasChildren(['name','moebel','ts'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "moebel": {
+            ".validate": "newData.isString() && newData.val().length <= 30000"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "$anderes": {
+            ".validate": false
+          }
+        }
+      },
+      "kunden": {
+        "$tok": {
+          ".read": "auth != null && $tok.length >= 20",
+          ".write": "(auth != null && data.exists() && newData.exists() && newData.child('plan').val() === data.child('plan').val() && newData.child('name').val() === data.child('name').val() && newData.child('datum').val() === data.child('datum').val() && newData.child('datumBis').val() === data.child('datumBis').val() && newData.child('uhrVon').val() === data.child('uhrVon').val() && newData.child('uhrBis').val() === data.child('uhrBis').val() && newData.child('tueren').val() === data.child('tueren').val()) || (((auth != null && root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val()) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('seminarraum').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true))))",
+          ".validate": "$tok.length >= 20 && newData.hasChildren(['plan','moebel'])",
+          "plan": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "datum": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "datumBis": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "uhrVon": {
+            ".validate": "newData.isString() && newData.val().length <= 5"
+          },
+          "uhrBis": {
+            ".validate": "newData.isString() && newData.val().length <= 5"
+          },
+          "moebel": {
+            ".validate": "newData.isString() && newData.val().length <= 30000"
+          },
+          "tueren": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "notiz": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
           "$anderes": {
             ".validate": false
           }

@@ -136,6 +136,25 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 .sr-auswahl{position:absolute; left:10px; right:64px; bottom:10px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
 .sr-auswahl .knopf{min-height:40px; padding:4px 12px}
 .sr-auswahl span{font-size:14px; font-weight:600; padding:0 4px}
+.sr-zeile input[type=time]{flex:0 0 110px; min-width:0}
+.sr-lab{flex:0 0 32px; font-weight:600}
+.sr-kopf{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.sr-kundeninfo{font-size:16px}
+.sr-kundeninfo b{font-size:19px}
+.sr-menue{border-top:1px solid var(--line); padding-top:10px}
+.sr-menue-kopf{font-weight:600; font-size:15px}
+.sr-vorlage{display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 0; border-bottom:1px solid var(--line)}
+.sr-vorlage .name{flex:1 1 140px; min-width:0; overflow-wrap:anywhere}
+.sr-vorlage .knopf{min-height:36px; padding:2px 10px; font-size:14px}
+.sr-zoom button svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; vertical-align:middle}
+.sr-zoom button[aria-pressed="false"]{opacity:.55}
+#notiz{width:100%; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font:inherit; padding:10px}
+.sr-intro{position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px}
+.sr-intro-karte{max-width:480px; max-height:90vh; overflow:auto; background:var(--panel); border-radius:16px; padding:20px; gap:10px}
+.sr-intro-karte h2{margin:0; font-size:22px}
+.sr-intro-karte ol{margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px}
+.sr-intro-karte p{margin:0}
+body.kunde .hkh-kopf{pointer-events:none}
 .sr-hinweis{font-size:14px; color:var(--ink-2); margin:0}
 .sr-stand{font-size:14px; color:var(--ink-2)}
 .sr-wahl .knopf[aria-pressed="true"]{border:2px solid var(--ink)}
@@ -170,49 +189,67 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 </section>
 
 <section id="panel" class="stapel" hidden>
-  <div class="kopfzeile"><h1>Seminarraum</h1></div>
+  <div class="kopfzeile sr-kopf"><h1 id="titel">Seminarraum</h1><button class="knopf" id="hilfe-knopf" type="button" hidden>Anleitung</button></div>
 
-  <section class="karte stapel" style="gap:10px">
-    <div class="sr-zeile">
+  <section class="karte stapel" id="plan-karte" style="gap:10px">
+    <div class="sr-zeile" id="plan-auswahl">
       <select id="plan-wahl" aria-label="Plan auswählen"></select>
       <button class="knopf primaer" id="plan-neu" type="button">+ Neu</button>
     </div>
-    <div class="sr-zeile" id="plan-daten" hidden>
-      <input type="text" id="plan-name" maxlength="60" placeholder="Name des Plans" aria-label="Name des Plans">
-      <input type="date" id="plan-datum" aria-label="Datum">
+    <div class="stapel" id="plan-daten" hidden style="gap:8px">
+      <div class="sr-zeile"><input type="text" id="plan-name" maxlength="60" placeholder="Name des Plans" aria-label="Name des Plans"></div>
+      <div class="sr-zeile"><span class="sr-lab">Von</span><input type="date" id="plan-datum" aria-label="Datum von"><input type="time" id="plan-uhr-von" aria-label="Uhrzeit von"></div>
+      <div class="sr-zeile"><span class="sr-lab">Bis</span><input type="date" id="plan-bis" aria-label="Datum bis"><input type="time" id="plan-uhr-bis" aria-label="Uhrzeit bis"></div>
     </div>
-    <div class="sr-zeile" style="justify-content:space-between"><span class="sr-stand" id="stand" aria-live="polite"></span><button class="knopf" id="plan-loeschen" type="button" style="min-height:36px">Plan löschen</button></div>
+    <div class="sr-kundeninfo" id="kunde-info" hidden></div>
+    <div class="stapel" id="link-bereich" hidden style="gap:8px">
+      <button class="knopf" id="link-machen" type="button">Kunden-Link erstellen</button>
+      <div class="stapel" id="link-da" hidden style="gap:8px">
+        <div class="sr-zeile"><input type="text" id="link-feld" readonly aria-label="Kunden-Link"></div>
+        <div class="sr-zeile"><button class="knopf primaer" id="link-kopieren" type="button">Link kopieren</button>
+        <button class="knopf" id="link-sperren" type="button">Link sperren</button></div>
+      </div>
+      <span class="sr-hinweis" id="link-text"></span>
+    </div>
+    <div class="sr-zeile" style="justify-content:space-between"><span class="sr-stand" id="stand" aria-live="polite"></span><button class="knopf" id="plan-loeschen" type="button" style="min-height:36px" hidden>Plan löschen</button></div>
   </section>
 
   <section class="karte stapel" id="werkzeug" hidden style="gap:10px">
-    <div class="sr-leiste" aria-label="Vorlage laden">
-      <span class="sr-hinweis" style="align-self:center">Vorlage:</span>
-      <button class="knopf" data-vorlage="theater" type="button">Theater</button>
-      <button class="knopf" data-vorlage="parlament" type="button">Parlament</button>
-      <button class="knopf" data-vorlage="u" type="button">U-Form</button>
-      <button class="knopf" data-vorlage="tafel" type="button">Tafel</button>
-      <button class="knopf" data-vorlage="leer" type="button">Leer</button>
-    </div>
     <div class="sr-leiste">
+      <button class="knopf" id="vorlagen-knopf" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4v4h-6v-4"/></svg>Vorlagen</button>
       <button class="knopf" id="neu-stuhl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z"/><path d="M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5"/></svg>Stuhl</button>
       <button class="knopf" id="neu-tisch" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="6" rx="1"/><path d="M6 14v5M18 14v5"/></svg>Tisch</button>
       <span class="sr-zahl" id="zahl"></span>
     </div>
+    <div class="sr-menue stapel" id="vorlagen-menue" hidden style="gap:8px">
+      <div class="stapel" id="eigene-bereich" style="gap:8px">
+        <div class="sr-menue-kopf">Eigene Vorlagen</div>
+        <div class="stapel" id="eigene-liste" style="gap:6px"></div>
+        <div class="sr-leiste"><button class="knopf" id="vorlage-speichern" type="button">Aktuellen Plan als Vorlage speichern</button></div>
+      </div>
+      <div class="sr-menue-kopf">Standard</div>
+      <div class="sr-leiste">
+        <button class="knopf" data-vorlage="theater" type="button">Theater</button>
+        <button class="knopf" data-vorlage="parlament" type="button">Parlament</button>
+        <button class="knopf" data-vorlage="u" type="button">U-Form</button>
+        <button class="knopf" data-vorlage="tafel" type="button">Tafel</button>
+        <button class="knopf" data-vorlage="leer" type="button">Leer</button>
+      </div>
+    </div>
   </section>
 
   <div class="sr-karte" id="saal-karte" hidden>
-    <svg id="saal" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan des Seminarraums mit Tischen und Stühlen">
+    <svg id="saal" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan des Seminarraums mit Tischen, Stühlen und Türen">
       <defs><pattern id="raster" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="var(--line)" stroke-width="0.4"/></pattern></defs>
       <g id="welt">
         <polygon points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="#fffff0" stroke="none"/>
-        <polygon points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
-        <g stroke="#1B7F3B" stroke-width="3"><line x1="32" y1="0" x2="57" y2="0"/><line x1="6.5" y1="55" x2="8.6" y2="73"/><line x1="13" y1="115" x2="15.5" y2="137"/><line x1="18.8" y1="186" x2="17.6" y2="208"/><line x1="16.4" y1="226" x2="15" y2="247"/><line x1="45" y1="290.3" x2="70" y2="290.3"/></g>
+        <polygon id="raster-flaeche" points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
         <g font-size="5" fill="#757575" font-family="Barlow, sans-serif" text-anchor="middle">
-          <text x="80" y="-3">Foyer</text><text x="80" y="298">Ausgang Vorbereich</text>
-          <text x="-6" y="150" transform="rotate(-90 -6 150)">Tribüne</text>
-          <text x="166" y="90" transform="rotate(90 166 90)">Außen</text>
+          <text x="80" y="-4">Foyer</text><text x="57" y="300">Außen (Vorbereich)</text>
+          <text x="-7" y="150" transform="rotate(-90 -7 150)">Tribüne / Halle</text>
         </g>
         <g id="moebel"></g>
+        <g id="tueren"></g>
       </g>
     </svg>
     <div class="sr-auswahl" id="auswahl-leiste" hidden>
@@ -221,17 +258,44 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
       <button class="knopf" id="kopieren" type="button">Kopieren</button>
       <button class="knopf" id="entfernen" type="button">Entfernen</button>
     </div>
-    <div class="sr-zoom"><button type="button" id="zoom-rein" aria-label="Vergrößern">+</button><button type="button" id="zoom-raus" aria-label="Verkleinern">−</button><button type="button" id="zoom-ganz" aria-label="Ganzen Saal zeigen" style="font-size:14px">Alles</button></div>
+    <div class="sr-zoom">
+      <button type="button" id="zoom-rein" aria-label="Vergrößern">+</button>
+      <button type="button" id="zoom-raus" aria-label="Verkleinern">−</button>
+      <button type="button" id="zoom-ganz" aria-label="Ganzen Saal zeigen" style="font-size:14px">Alles</button>
+      <button type="button" id="raster-knopf" aria-label="Gitter ein- oder ausschalten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16h-16z"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
+    </div>
   </div>
-  <p class="sr-hinweis" id="hilfe" hidden>Ein Kästchen ist 1 × 1 m. Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben, freie Fläche ziehen zum Bewegen, mit zwei Fingern zoomen. Alles wird automatisch gespeichert.</p>
-  <p class="muted" id="keine-plaene" hidden>Noch kein Plan angelegt. Tippe auf „Neuer Plan“.</p>
+  <p class="sr-hinweis" id="hilfe" hidden></p>
+
+  <section class="karte stapel" id="notiz-karte" hidden style="gap:6px">
+    <label class="feld" for="notiz">Anmerkungen</label>
+    <textarea id="notiz" rows="3" maxlength="1000" placeholder="Zum Beispiel Technik, Getränke, Ablauf"></textarea>
+  </section>
+  <p class="muted" id="keine-plaene" hidden>Noch kein Plan angelegt. Tippe auf „+ Neu“.</p>
+  <p class="meldung fehler" id="kunde-fehler" hidden></p>
 </section>
+
+<div class="sr-intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="intro-titel">
+  <div class="sr-intro-karte stapel">
+    <h2 id="intro-titel">Willkommen! So richtest du den Seminarraum ein</h2>
+    <ol>
+      <li><b>Vorlage wählen:</b> Tippe auf „Vorlagen“ und such dir eine Grundaufstellung aus, zum Beispiel Theater oder U-Form. Du kannst auch leer anfangen.</li>
+      <li><b>Hinzufügen:</b> Mit „Stuhl“ und „Tisch“ kommen neue Teile in die Mitte des Bildes.</li>
+      <li><b>Verschieben:</b> Ein Teil mit dem Finger oder der Maus an seinen Platz ziehen.</li>
+      <li><b>Bearbeiten:</b> Ein Teil antippen, dann unten „Drehen“, „Kopieren“ oder „Entfernen“ wählen.</li>
+      <li><b>Ansicht:</b> Mit „+“ und „−“ oder mit zwei Fingern zoomen, freie Fläche ziehen zum Bewegen. Ein Kästchen ist 1 × 1 m.</li>
+      <li><b>Wünsche:</b> Unten bei „Anmerkungen“ kannst du uns noch etwas mitteilen.</li>
+    </ol>
+    <p>Alles wird automatisch gespeichert. Wir sehen deine Planung sofort.</p>
+    <button class="knopf primaer" id="intro-zu" type="button">Los geht's</button>
+  </div>
+</div>
 
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
 import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js";
@@ -264,17 +328,40 @@ function zeigeBereich(angemeldet) {
 }
 
 
-/* ---------- Seminarraum: Pläne mit Tischen und Stühlen ----------
+/* ---------- Seminarraum: Pläne mit Tischen, Stühlen und Türen ----------
    Maße in Dezimetern (1 Einheit = 10 cm), der Saal ist rund 16 × 29 m groß.
-   Ein Plan speichert seine Möbel als Text: [[art, x, y, drehung], …], art "s" = Stuhl, "t" = Tisch. */
+   Möbel als Text: [[art, x, y, drehung], …], art "s" = Stuhl, "t" = Tisch. Türen als {id: "auf"|"zu"}.
+   Hat ein Plan einen Kunden-Link, liegen Möbel, Türen und Anmerkungen unter seminarraum/kunden/<link>,
+   damit der Kunde ohne Zugangscode nur diesen einen Plan bearbeiten kann. */
 const MASS = { s: { w: 5, h: 5, farbe: "#378ADD", name: "Stuhl" }, t: { w: 16, h: 8, farbe: "#BA7517", name: "Tisch" } };
-const SAAL = { x: -10, y: -10, w: 182, h: 312 };
-let ICH = null, PLAENE = {}, AKTIV = null, MOEBEL = [], WAHL = null, ansicht = { ...SAAL };
-let speicherZeit = null, letzterText = "";
+const TUER = [
+  { id: "f1", name: "Foyer links", a: [15, 0, 40, 0], n: [0, 1] },
+  { id: "f2", name: "Foyer Mitte", a: [104, 0, 129, 0], n: [0, 1] },
+  { id: "t1", name: "Tribüne 1", a: [6.5, 55, 8.6, 73], n: [1, 0] },
+  { id: "t2", name: "Tribüne 2", a: [13, 115, 15.5, 137], n: [1, 0] },
+  { id: "t3", name: "Tribüne 3", a: [18.8, 186, 17.6, 208], n: [1, 0] },
+  { id: "t4", name: "Tribüne 4", a: [16.4, 226, 15, 247], n: [1, 0] },
+  { id: "a1", name: "Außen", a: [49, 290.3, 74, 290.3], n: [0, -1] },
+];
+const SAAL = { x: -12, y: -10, w: 184, h: 318 };
+const KUNDE = new URLSearchParams(location.search).get("k");
+let ICH = null, PLAENE = {}, EIGENE = {}, AKTIV = null, TOKEN = null, kundeAbo = null;
+let MOEBEL = [], TUEREN = {}, WAHL = null, ansicht = { ...SAAL };
+let speicherZeit = null, letzterText = null;
 const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const geheim = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 const heute = () => new Date().toISOString().slice(0, 10);
+const zeige = (id, an) => { $(id).hidden = !an; };
+
+/* Zweimal tippen statt Bestätigungsfenster: erst „Wirklich?“, dann ausführen */
+function zweimal(knopf, fn, frage = "Wirklich?") {
+  if (knopf.dataset.bereit) { clearTimeout(+knopf.dataset.bereit); delete knopf.dataset.bereit; knopf.textContent = knopf.dataset.text; fn(); return; }
+  knopf.dataset.text = knopf.textContent; knopf.textContent = frage;
+  knopf.dataset.bereit = setTimeout(() => { knopf.textContent = knopf.dataset.text; delete knopf.dataset.bereit; }, 5000);
+}
 
 async function starten() {
+  if (KUNDE) return kundeStarten();
   let s = null;
   try { s = await sitzung(); } catch (err) { console.error(err); }
   if (!s) { zeigeBereich(false); return; }
@@ -286,41 +373,98 @@ async function starten() {
   ICH = s;
   leisteStarten(s, "seminarraum");
   zeigeBereich(true);
+  $("hilfe").textContent = "Ein Kästchen ist 1 × 1 m. Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Türen antippen: grau = egal, grün = auf, rot = zu. Alles wird automatisch gespeichert.";
+  onValue(ref(db, "seminarraum/vorlagen"), (snap) => { EIGENE = snap.val() ?? {}; eigeneZeichnen(); }, (err) => console.error(err));
   onValue(ref(db, "seminarraum/plaene"), (snap) => {
     PLAENE = snap.val() ?? {};
     if (AKTIV && !PLAENE[AKTIV]) AKTIV = null;
     if (!AKTIV) {
       let gemerkt = null; try { gemerkt = localStorage.getItem("hkh-seminar-plan"); } catch (e) {}
-      AKTIV = PLAENE[gemerkt] ? gemerkt : (sortiert()[0]?.[0] ?? null);
-      if (AKTIV) planLaden();
-    } else if (!speicherZeit && PLAENE[AKTIV].moebel !== letzterText) planLaden();   /* jemand anderes hat geändert */
+      const id = PLAENE[gemerkt] ? gemerkt : (sortiert()[0]?.[0] ?? null);
+      if (id) planWaehlen(id);
+    } else if ((PLAENE[AKTIV].token || null) !== TOKEN) planWaehlen(AKTIV);
+    else if (!TOKEN) inhaltUebernehmen(PLAENE[AKTIV]);
     listeZeichnen();
   }, async (err) => { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Pläne konnten nicht geladen werden."; });
 }
 
+/* Kunde: kommt nur über den Link, ohne Zugangscode */
+async function kundeStarten() {
+  document.body.classList.add("kunde");
+  zeigeBereich(true);
+  ["plan-auswahl", "plan-daten", "link-bereich", "plan-loeschen", "eigene-bereich"].forEach((k) => zeige(k, false));
+  zeige("hilfe-knopf", true);
+  $("titel").textContent = "Seminarraum planen";
+  try { if (!auth.currentUser) await signInAnonymously(auth); }
+  catch (err) { console.error(err); return kundeFehler("Keine Verbindung zum Server. Bitte später noch einmal versuchen."); }
+  let erstes = true;
+  onValue(ref(db, `seminarraum/kunden/${KUNDE}`), (snap) => {
+    const v = snap.val();
+    if (!v) return kundeFehler("Dieser Link ist nicht mehr gültig. Bitte wende dich an die Helmut-Körnig-Halle.");
+    $("kunde-info").innerHTML = `<b>${esc(v.name || "Seminarraum")}</b><br>${esc(zeitraumText(v))}`;
+    ["kunde-info", "werkzeug", "saal-karte", "notiz-karte"].forEach((k) => zeige(k, true));
+    $("hilfe").hidden = false;
+    $("hilfe").textContent = "Grüne Türen sind geöffnet, rote bleiben geschlossen. Das legt unser Team fest.";
+    inhaltUebernehmen(v);
+    if (erstes) {
+      erstes = false; ganzerSaal();
+      let gesehen = null; try { gesehen = localStorage.getItem("hkh-seminar-intro-" + KUNDE); } catch (e) {}
+      if (!gesehen) $("intro").hidden = false;
+    }
+  }, (err) => { console.error(err); kundeFehler("Dieser Link ist nicht mehr gültig. Bitte wende dich an die Helmut-Körnig-Halle."); });
+}
+function kundeFehler(text) {
+  ["kunde-info", "werkzeug", "saal-karte", "notiz-karte", "hilfe", "plan-karte"].forEach((k) => zeige(k, false));
+  $("kunde-fehler").textContent = text; $("kunde-fehler").hidden = false;
+}
+$("intro-zu").onclick = () => { $("intro").hidden = true; try { localStorage.setItem("hkh-seminar-intro-" + KUNDE, "1"); } catch (e) {} };
+$("hilfe-knopf").onclick = () => { $("intro").hidden = false; };
+
 const sortiert = () => Object.entries(PLAENE).sort(([, a], [, b]) => String(b.datum || "").localeCompare(String(a.datum || "")) || (b.ts || 0) - (a.ts || 0));
-const datumText = (d) => d ? new Date(d + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }) : "ohne Datum";
+const tag = (d) => new Date(d + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
+function zeitraumText(p) {
+  if (!p.datum) return "ohne Datum";
+  let t = tag(p.datum) + (p.uhrVon ? ` ${p.uhrVon} Uhr` : "");
+  if ((p.datumBis && p.datumBis !== p.datum) || p.uhrBis) t += " bis " + (p.datumBis && p.datumBis !== p.datum ? tag(p.datumBis) + " " : "") + (p.uhrBis ? `${p.uhrBis} Uhr` : "");
+  return t.trim();
+}
 
 function listeZeichnen() {
   const l = sortiert();
-  $("plan-wahl").innerHTML = l.map(([id, p]) => `<option value="${esc(id)}"${id === AKTIV ? " selected" : ""}>${esc(p.name)} · ${esc(datumText(p.datum))}</option>`).join("");
+  $("plan-wahl").innerHTML = l.map(([id, p]) => `<option value="${esc(id)}"${id === AKTIV ? " selected" : ""}>${esc(p.name)} · ${esc(zeitraumText(p))}${p.token ? " · Kunden-Link" : ""}</option>`).join("");
   $("plan-wahl").hidden = !l.length;
   const da = !!AKTIV;
-  ["plan-daten", "werkzeug", "saal-karte", "hilfe", "plan-loeschen"].forEach((k) => { $(k).hidden = !da; });
+  ["plan-daten", "werkzeug", "saal-karte", "hilfe", "plan-loeschen", "link-bereich", "notiz-karte"].forEach((k) => zeige(k, da));
   $("keine-plaene").hidden = da;
-  if (da) {
-    const p = PLAENE[AKTIV];
-    if (document.activeElement !== $("plan-name")) $("plan-name").value = p.name || "";
-    if (document.activeElement !== $("plan-datum")) $("plan-datum").value = p.datum || "";
-  }
+  if (!da) return;
+  const p = PLAENE[AKTIV];
+  const felder = { "plan-name": p.name || "", "plan-datum": p.datum || "", "plan-bis": p.datumBis || "", "plan-uhr-von": p.uhrVon || "", "plan-uhr-bis": p.uhrBis || "" };
+  for (const [k, v] of Object.entries(felder)) if (document.activeElement !== $(k) && !speicherZeit) $(k).value = v;
+  zeige("link-machen", !TOKEN); zeige("link-da", !!TOKEN);
+  if (TOKEN) $("link-feld").value = kundenLink(TOKEN);
+  $("link-text").textContent = TOKEN ? "Schick diesen Link an den Kunden. Er kann damit nur diesen Plan einrichten. Zeitraum und Türen legt ihr fest." : "";
+}
+const kundenLink = (t) => `${location.origin}${location.pathname}?k=${t}`;
+
+function planWaehlen(id) {
+  AKTIV = id; TOKEN = PLAENE[id]?.token || null; letzterText = null;
+  if (kundeAbo) { kundeAbo(); kundeAbo = null; }
+  try { localStorage.setItem("hkh-seminar-plan", id); } catch (e) {}
+  if (TOKEN) kundeAbo = onValue(ref(db, `seminarraum/kunden/${TOKEN}`), (snap) => inhaltUebernehmen(snap.val() ?? PLAENE[AKTIV] ?? {}), (err) => console.error(err));
+  else inhaltUebernehmen(PLAENE[id] ?? {});
+  listeZeichnen();
 }
 
-function planLaden() {
-  const p = PLAENE[AKTIV];
-  try { localStorage.setItem("hkh-seminar-plan", AKTIV); } catch (e) {}
-  try { MOEBEL = JSON.parse(p?.moebel || "[]").filter((m) => MASS[m[0]]); } catch (e) { MOEBEL = []; }
-  letzterText = p?.moebel || "[]";
-  WAHL = null;
+/* Übernimmt gespeicherte Daten, solange hier nichts Ungespeichertes wartet */
+function inhaltUebernehmen(v) {
+  if (speicherZeit) return;
+  const text = v.moebel || "[]";
+  if (text !== letzterText) {
+    try { MOEBEL = JSON.parse(text).filter((m) => MASS[m[0]]); } catch (e) { MOEBEL = []; }
+    letzterText = text; WAHL = null;
+  }
+  try { TUEREN = JSON.parse(v.tueren || "{}") || {}; } catch (e) { TUEREN = {}; }
+  if (document.activeElement !== $("notiz")) $("notiz").value = v.notiz || "";
   zeichnen();
 }
 
@@ -332,57 +476,104 @@ function merken() {
 }
 async function jetztSpeichern() {
   clearTimeout(speicherZeit); speicherZeit = null;
-  if (!AKTIV || !PLAENE[AKTIV]) return;
   const text = JSON.stringify(MOEBEL.map((m) => [m[0], Math.round(m[1] * 10) / 10, Math.round(m[2] * 10) / 10, m[3] % 360]));
-  const name = $("plan-name").value.trim().slice(0, 60) || PLAENE[AKTIV].name || "Plan";
+  const inhalt = { moebel: text, tueren: JSON.stringify(TUEREN), notiz: $("notiz").value.slice(0, 1000) };
+  const ts = Date.now(), w = {};
   letzterText = text;
+  if (KUNDE) {
+    w[`seminarraum/kunden/${KUNDE}/moebel`] = inhalt.moebel; w[`seminarraum/kunden/${KUNDE}/notiz`] = inhalt.notiz; w[`seminarraum/kunden/${KUNDE}/ts`] = ts;
+  } else {
+    if (!AKTIV || !PLAENE[AKTIV]) return;
+    const meta = { name: $("plan-name").value.trim().slice(0, 60) || PLAENE[AKTIV].name || "Plan", datum: $("plan-datum").value || "", datumBis: $("plan-bis").value || "", uhrVon: $("plan-uhr-von").value || "", uhrBis: $("plan-uhr-bis").value || "" };
+    const basis = `seminarraum/plaene/${AKTIV}`, ziel = TOKEN ? `seminarraum/kunden/${TOKEN}` : basis;
+    for (const [k, v] of Object.entries(meta)) { w[`${basis}/${k}`] = v; if (TOKEN) w[`${ziel}/${k}`] = v; }
+    w[`${basis}/ts`] = ts; w[`${basis}/von`] = String(ICH.name || "Admin").slice(0, 40);
+    if (!PLAENE[AKTIV].moebel) w[`${basis}/moebel`] = "[]";
+    for (const [k, v] of Object.entries(inhalt)) w[`${ziel}/${k}`] = v;
+    if (TOKEN) w[`${ziel}/ts`] = ts;
+    Object.assign(PLAENE[AKTIV], meta);
+  }
   try {
-    await update(ref(db, `seminarraum/plaene/${AKTIV}`), { moebel: text, name, datum: $("plan-datum").value || "", ts: Date.now(), von: String(ICH.name || "Admin").slice(0, 40) });
-    $("stand").textContent = "Gespeichert";
+    await update(ref(db), w);
+    $("stand").textContent = KUNDE ? "Gespeichert. Wir sehen deine Planung." : "Gespeichert";
   } catch (err) {
     console.error(err);
-    if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Speichern hat nicht geklappt. Bitte Verbindung prüfen.";
+    if (KUNDE) $("stand").textContent = "Speichern hat nicht geklappt. Bitte Verbindung prüfen.";
+    else if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Speichern hat nicht geklappt. Bitte Verbindung prüfen.";
   }
 }
 
-$("plan-wahl").addEventListener("change", async () => { if (speicherZeit) await jetztSpeichern(); AKTIV = $("plan-wahl").value; planLaden(); listeZeichnen(); ganzerSaal(); });
+$("plan-wahl").addEventListener("change", async () => { if (speicherZeit) await jetztSpeichern(); planWaehlen($("plan-wahl").value); ganzerSaal(); });
 $("plan-neu").addEventListener("click", async () => {
   if (speicherZeit) await jetztSpeichern();
   const id = neueId();
   const p = { name: "Neuer Plan", datum: heute(), moebel: "[]", ts: Date.now(), von: String(ICH.name || "Admin").slice(0, 40) };
   try {
     await update(ref(db, `seminarraum/plaene/${id}`), p);
-    AKTIV = id; PLAENE[id] = p; planLaden(); listeZeichnen(); ganzerSaal();
+    PLAENE[id] = p; planWaehlen(id); ganzerSaal();
     $("plan-name").focus(); $("plan-name").select();
   } catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Plan konnte nicht angelegt werden."; }
 });
-$("plan-name").addEventListener("input", merken);
-$("plan-datum").addEventListener("change", merken);
-let loeschBereit = null;
-$("plan-loeschen").addEventListener("click", async () => {
-  const k = $("plan-loeschen");
-  if (!loeschBereit) { k.textContent = "Wirklich löschen?"; loeschBereit = setTimeout(() => { k.textContent = "Plan löschen"; loeschBereit = null; }, 6000); return; }
-  clearTimeout(loeschBereit); loeschBereit = null; k.textContent = "Plan löschen";
+["plan-name", "notiz"].forEach((k) => $(k).addEventListener("input", merken));
+["plan-datum", "plan-bis", "plan-uhr-von", "plan-uhr-bis"].forEach((k) => $(k).addEventListener("change", () => {
+  if (k === "plan-datum" && $("plan-bis").value && $("plan-bis").value < $("plan-datum").value) $("plan-bis").value = $("plan-datum").value;
+  merken();
+}));
+$("plan-loeschen").addEventListener("click", (e) => zweimal(e.currentTarget, async () => {
   clearTimeout(speicherZeit); speicherZeit = null;
-  try { await update(ref(db), { [`seminarraum/plaene/${AKTIV}`]: null }); AKTIV = null; }
+  const w = { [`seminarraum/plaene/${AKTIV}`]: null };
+  if (TOKEN) w[`seminarraum/kunden/${TOKEN}`] = null;
+  try { await update(ref(db), w); if (kundeAbo) { kundeAbo(); kundeAbo = null; } delete PLAENE[AKTIV]; AKTIV = null; TOKEN = null; listeZeichnen(); }
   catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Löschen hat nicht geklappt."; }
+}, "Wirklich löschen?"));
+
+/* Kunden-Link: legt eine eigene Kopie für den Kunden an, die nur über den geheimen Link erreichbar ist */
+$("link-machen").addEventListener("click", async () => {
+  if (speicherZeit) await jetztSpeichern();
+  const t = geheim(), p = PLAENE[AKTIV];
+  const kopie = { plan: AKTIV, name: p.name || "Plan", datum: p.datum || "", datumBis: p.datumBis || "", uhrVon: p.uhrVon || "", uhrBis: p.uhrBis || "",
+    moebel: letzterText || "[]", tueren: JSON.stringify(TUEREN), notiz: $("notiz").value.slice(0, 1000), ts: Date.now() };
+  try {
+    await update(ref(db), { [`seminarraum/kunden/${t}`]: kopie, [`seminarraum/plaene/${AKTIV}/token`]: t });
+    PLAENE[AKTIV].token = t; planWaehlen(AKTIV);
+  } catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("link-text").textContent = "Link konnte nicht erstellt werden. Sind die neuen Datenbank-Regeln schon veröffentlicht?"; }
 });
+$("link-kopieren").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("link-feld").value); $("link-text").textContent = "Link kopiert."; }
+  catch (e) { $("link-feld").select(); document.execCommand?.("copy"); $("link-text").textContent = "Link markiert, bitte kopieren."; }
+});
+$("link-sperren").addEventListener("click", (e) => zweimal(e.currentTarget, async () => {
+  if (speicherZeit) await jetztSpeichern();
+  const basis = `seminarraum/plaene/${AKTIV}`;
+  try {
+    await update(ref(db), { [`seminarraum/kunden/${TOKEN}`]: null, [`${basis}/token`]: null, [`${basis}/moebel`]: letzterText || "[]", [`${basis}/tueren`]: JSON.stringify(TUEREN), [`${basis}/notiz`]: $("notiz").value.slice(0, 1000) });
+    Object.assign(PLAENE[AKTIV], { moebel: letzterText || "[]", tueren: JSON.stringify(TUEREN), notiz: $("notiz").value }); delete PLAENE[AKTIV].token;
+    planWaehlen(AKTIV);
+  } catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("link-text").textContent = "Sperren hat nicht geklappt."; }
+}, "Wirklich sperren?"));
 
 /* ---------- Zeichnen ---------- */
-const NS = "http://www.w3.org/2000/svg";
 function zeichnen() {
-  const g = $("moebel");
-  g.innerHTML = MOEBEL.map((m, i) => {
-    const d = MASS[m[0]], gew = i === WAHL;
-    const greif = Math.max(d.w, 9), greifH = Math.max(d.h, 9);
+  $("moebel").innerHTML = MOEBEL.map((m, i) => {
+    const d = MASS[m[0]], gew = i === WAHL, gw = Math.max(d.w, 9), gh = Math.max(d.h, 9);
     return `<g data-i="${i}" transform="translate(${m[1]} ${m[2]}) rotate(${m[3]})" style="cursor:move">
-      <rect x="${-greif / 2}" y="${-greifH / 2}" width="${greif}" height="${greifH}" fill="transparent"/>
+      <rect x="${-gw / 2}" y="${-gh / 2}" width="${gw}" height="${gh}" fill="transparent"/>
       <rect x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${m[0] === "s" ? 1.2 : 0.6}" fill="${d.farbe}" fill-opacity="${m[0] === "s" ? 0.8 : 0.4}" stroke="${gew ? "#B3261E" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/>
       ${m[0] === "s" ? `<rect x="-2.5" y="1.6" width="5" height="0.9" fill="${d.farbe}"/>` : ""}
     </g>`;
   }).join("");
+  $("tueren").innerHTML = TUER.filter((t) => !KUNDE || TUEREN[t.id]).map((t) => {
+    const z = TUEREN[t.id], farbe = z === "auf" ? "#1B7F3B" : z === "zu" ? "#B3261E" : "#9E9E9E";
+    const [x1, y1, x2, y2] = t.a, mx = (x1 + x2) / 2 + t.n[0] * 7, my = (y1 + y2) / 2 + t.n[1] * 6;
+    const text = z === "auf" ? "auf" : z === "zu" ? "zu" : "?";
+    return `<g data-tuer="${t.id}" style="cursor:${KUNDE ? "default" : "pointer"}"><title>${t.name}: ${z === "auf" ? "auf" : z === "zu" ? "zu" : "nicht festgelegt"}</title>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="14"/>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${farbe}" stroke-width="3.4" stroke-linecap="round"/>
+      <rect x="${mx - 5.5}" y="${my - 3}" width="11" height="6" rx="3" fill="${farbe}"/>
+      <text x="${mx}" y="${my + 1.6}" text-anchor="middle" font-size="4.4" font-weight="600" fill="#fff" font-family="Barlow, sans-serif">${text}</text></g>`;
+  }).join("");
   const z = (a) => MOEBEL.filter((m) => m[0] === a).length;
-  $("zahl").textContent = `${z("s")} Stühle · ${z("t")} Tische`;
+  $("zahl").textContent = `${z("s")} ${z("s") === 1 ? "Stuhl" : "Stühle"} · ${z("t")} ${z("t") === 1 ? "Tisch" : "Tische"}`;
   const w = WAHL !== null && MOEBEL[WAHL];
   $("auswahl-leiste").hidden = !w;
   $("auswahl-text").textContent = w ? MASS[w[0]].name : "";
@@ -400,7 +591,13 @@ $("zoom-rein").onclick = () => zoomen(1 / 1.4);
 $("zoom-raus").onclick = () => zoomen(1.4);
 $("zoom-ganz").onclick = ganzerSaal;
 
-/* Neue Teile erscheinen in der Mitte der aktuellen Ansicht */
+/* Gitter ein und aus, merkt sich das Gerät */
+let raster = true;
+try { raster = localStorage.getItem("hkh-seminar-raster") !== "aus"; } catch (e) {}
+function rasterSetzen() { $("raster-flaeche").setAttribute("fill", raster ? "url(#raster)" : "none"); $("raster-knopf").setAttribute("aria-pressed", String(raster)); }
+$("raster-knopf").onclick = () => { raster = !raster; try { localStorage.setItem("hkh-seminar-raster", raster ? "an" : "aus"); } catch (e) {} rasterSetzen(); };
+rasterSetzen();
+
 function hinzufuegen(art) {
   const x = Math.round(ansicht.x + ansicht.w / 2), y = Math.round(ansicht.y + ansicht.h / 2);
   MOEBEL.push([art, x, y, 0]); WAHL = MOEBEL.length - 1; zeichnen(); merken();
@@ -411,29 +608,48 @@ $("drehen").onclick = () => { if (WAHL === null) return; MOEBEL[WAHL][3] = (MOEB
 $("kopieren").onclick = () => { if (WAHL === null) return; const m = MOEBEL[WAHL]; MOEBEL.push([m[0], m[1] + (m[0] === "t" ? 0 : 6), m[2] + (m[0] === "t" ? 10 : 0), m[3]]); WAHL = MOEBEL.length - 1; zeichnen(); merken(); };
 $("entfernen").onclick = () => { if (WAHL === null) return; MOEBEL.splice(WAHL, 1); WAHL = null; zeichnen(); merken(); };
 
-/* Vorlagen: ersetzen die Möbel des Plans. Vorher einmal nachfragen, wenn schon etwas drinsteht. */
-const VORLAGEN = {
+/* ---------- Vorlagen: Standard und eigene ---------- */
+const STANDARD = {
   leer: () => [],
   theater: () => { const a = []; for (let y = 25; y <= 160; y += 9) for (let x = 27; x <= 152; x += 6) { if (x > 80 && x < 92) continue; a.push(["s", x, y, 0]); } return a; },
   parlament: () => { const a = []; for (let y = 30; y <= 160; y += 18) for (const x of [36, 54, 108, 126]) { a.push(["t", x, y, 0]); a.push(["s", x - 4, y + 7, 0]); a.push(["s", x + 4, y + 7, 0]); } return a; },
   u: () => { const a = []; for (let y = 40; y <= 136; y += 16) { a.push(["t", 42, y, 90]); a.push(["s", 34, y - 4, 270]); a.push(["s", 34, y + 4, 270]); a.push(["t", 132, y, 90]); a.push(["s", 140, y - 4, 90]); a.push(["s", 140, y + 4, 90]); } for (let x = 55; x <= 120; x += 16) { a.push(["t", x, 148, 0]); a.push(["s", x - 4, 155, 0]); a.push(["s", x + 4, 155, 0]); } return a; },
   tafel: () => { const a = []; for (let r = 0; r < 3; r++) { const x = 45 + r * 36; for (let y = 30; y <= 158; y += 16) { a.push(["t", x, y, 90]); for (const dy of [-4, 4]) { a.push(["s", x - 8, y + dy, 270]); a.push(["s", x + 8, y + dy, 90]); } } } return a; },
 };
-let vorlageBereit = null;
-document.querySelectorAll("[data-vorlage]").forEach((b) => b.addEventListener("click", () => {
-  const v = b.dataset.vorlage;
-  if (MOEBEL.length && vorlageBereit !== v) {
-    document.querySelectorAll("[data-vorlage]").forEach((x) => { x.textContent = x.dataset.text || x.textContent; });
-    b.dataset.text = b.dataset.text || b.textContent; b.textContent = "Ersetzen?"; vorlageBereit = v;
-    setTimeout(() => { if (vorlageBereit === v) { b.textContent = b.dataset.text; vorlageBereit = null; } }, 5000);
-    return;
-  }
-  if (b.dataset.text) b.textContent = b.dataset.text;
-  vorlageBereit = null;
-  MOEBEL = VORLAGEN[v](); WAHL = null; zeichnen(); merken();
-}));
+function moebelSetzen(liste) { MOEBEL = liste.filter((m) => MASS[m[0]]); WAHL = null; $("vorlagen-menue").hidden = true; $("vorlagen-knopf").setAttribute("aria-expanded", "false"); zeichnen(); merken(); }
+function laden(knopf, liste) { if (MOEBEL.length) zweimal(knopf, () => moebelSetzen(liste), "Ersetzen?"); else moebelSetzen(liste); }
+document.querySelectorAll("[data-vorlage]").forEach((b) => b.addEventListener("click", () => laden(b, STANDARD[b.dataset.vorlage]())));
+$("vorlagen-knopf").onclick = () => { const auf = $("vorlagen-menue").hidden; $("vorlagen-menue").hidden = !auf; $("vorlagen-knopf").setAttribute("aria-expanded", String(auf)); };
 
-/* ---------- Bedienen: Teil ziehen, Fläche schieben, mit zwei Fingern zoomen ---------- */
+function eigeneZeichnen() {
+  const l = Object.entries(EIGENE).sort(([, a], [, b]) => String(a.name).localeCompare(String(b.name), "de"));
+  $("eigene-liste").innerHTML = l.length ? l.map(([id, v]) => {
+    let n = 0; try { n = JSON.parse(v.moebel).length; } catch (e) {}
+    return `<div class="sr-vorlage"><span class="name">${esc(v.name)} <span class="muted">(${n} Teile)</span></span>
+      <button class="knopf" type="button" data-e-laden="${esc(id)}">Laden</button>
+      <button class="knopf" type="button" data-e-name="${esc(id)}">Umbenennen</button>
+      <button class="knopf" type="button" data-e-ueber="${esc(id)}">Überschreiben</button>
+      <button class="knopf" type="button" data-e-weg="${esc(id)}">Löschen</button></div>`;
+  }).join("") : `<span class="muted">Noch keine eigenen Vorlagen.</span>`;
+}
+$("eigene-liste").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = b.dataset.eLaden || b.dataset.eName || b.dataset.eUeber || b.dataset.eWeg, v = EIGENE[id]; if (!v) return;
+  const pfad = `seminarraum/vorlagen/${id}`;
+  const schreiben = async (w) => { try { await update(ref(db), w); } catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Vorlage konnte nicht gespeichert werden."; } };
+  if (b.dataset.eLaden) { let liste = []; try { liste = JSON.parse(v.moebel); } catch (x) {} laden(b, liste); }
+  if (b.dataset.eName) { const n = (prompt("Neuer Name der Vorlage:", v.name) || "").trim().slice(0, 60); if (n) schreiben({ [`${pfad}/name`]: n, [`${pfad}/ts`]: Date.now() }); }
+  if (b.dataset.eUeber) zweimal(b, () => schreiben({ [`${pfad}/moebel`]: JSON.stringify(MOEBEL), [`${pfad}/ts`]: Date.now() }), "Sicher?");
+  if (b.dataset.eWeg) zweimal(b, () => schreiben({ [pfad]: null }), "Wirklich?");
+});
+$("vorlage-speichern").addEventListener("click", async () => {
+  const n = (prompt("Name der Vorlage:", PLAENE[AKTIV]?.name || "") || "").trim().slice(0, 60);
+  if (!n) return;
+  try { await update(ref(db, `seminarraum/vorlagen/${neueId()}`), { name: n, moebel: JSON.stringify(MOEBEL), ts: Date.now() }); $("stand").textContent = `Vorlage „${n}“ gespeichert`; }
+  catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Vorlage konnte nicht gespeichert werden."; }
+});
+
+/* ---------- Bedienen: Teil ziehen, Tür umschalten, Fläche schieben, mit zwei Fingern zoomen ---------- */
 const svg = $("saal");
 const punkt = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform($("welt").getScreenCTM().inverse()); };
 const finger = new Map();
@@ -446,6 +662,12 @@ svg.addEventListener("pointerdown", (e) => {
     pinch = { abstand: Math.hypot(a.x - b.x, a.y - b.y), w: ansicht.w };
     if (zug?.teil && zug.bewegt) merken();
     zug = null; return;
+  }
+  const tuer = e.target.closest("g[data-tuer]");
+  if (tuer && !KUNDE) {
+    const id = tuer.dataset.tuer, z = TUEREN[id];
+    if (!z) TUEREN[id] = "auf"; else if (z === "auf") TUEREN[id] = "zu"; else delete TUEREN[id];
+    zeichnen(); merken(); zug = null; return;
   }
   const g = e.target.closest("g[data-i]");
   const p = punkt(e);
@@ -475,10 +697,10 @@ svg.addEventListener("pointermove", (e) => {
     const g = $("moebel").querySelector(`g[data-i="${zug.i}"]`);
     if (g) g.setAttribute("transform", `translate(${MOEBEL[zug.i][1]} ${MOEBEL[zug.i][2]}) rotate(${MOEBEL[zug.i][3]})`);
   } else {
-    const r = svg.getBoundingClientRect(), k = ansicht.w / r.width;
+    const r = svg.getBoundingClientRect(), k = Math.max(ansicht.w / r.width, ansicht.h / r.height);
     if (Math.abs(e.clientX - zug.sx) + Math.abs(e.clientY - zug.sy) > 4) zug.bewegt = true;
-    ansicht.x = zug.ax - (e.clientX - zug.sx) * Math.max(k, ansicht.h / r.height);
-    ansicht.y = zug.ay - (e.clientY - zug.sy) * Math.max(k, ansicht.h / r.height);
+    ansicht.x = zug.ax - (e.clientX - zug.sx) * k;
+    ansicht.y = zug.ay - (e.clientY - zug.sy) * k;
     ansichtSetzen();
   }
 });
