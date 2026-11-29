@@ -127,7 +127,7 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 .sr-zeile .knopf{min-height:44px; padding:4px 14px; flex:none}
 .sr-leiste{display:flex; flex-wrap:wrap; gap:6px}
 .sr-leiste .knopf{min-height:40px; padding:4px 11px; font-size:15px}
-.sr-leiste .knopf svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; margin-right:4px}
+.sr-leiste .knopf svg:not(.sr-ic){width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; margin-right:4px}
 .sr-zahl{font-size:14px; color:var(--ink-2); margin-left:auto; align-self:center}
 .sr-karte{position:relative; border:1px solid var(--line); border-radius:14px; background:var(--panel); overflow:hidden}
 #saal{display:block; width:100%; height:min(72vh, 760px); touch-action:none; user-select:none; -webkit-user-select:none}
@@ -165,6 +165,12 @@ body.kunde .hkh-kopf{pointer-events:none}
 .sr-leiste .knopf[aria-pressed="true"]{border:2px solid var(--ink)}
 .sr-vorschau{overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fffff0; padding:8px; text-align:center}
 .sr-vorschau svg{display:inline-block; touch-action:manipulation}
+.sr-ic{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; margin-right:5px; flex:none}
+.sr-max{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+.sr-max input{width:104px}
+.sr-massstab{margin:-6px 4px 0 0; text-align:right; font-size:14px; color:var(--ink-2)}
+.sr-grenze{font-size:14px; font-weight:600; color:var(--fehler)}
+.sr-zahl.voll{color:var(--fehler); font-weight:600}
 .sr-hinweis{font-size:14px; color:var(--ink-2); margin:0}
 .sr-stand{font-size:14px; color:var(--ink-2)}
 .sr-wahl .knopf[aria-pressed="true"]{border:2px solid var(--ink)}
@@ -199,30 +205,33 @@ body.kunde .hkh-kopf{pointer-events:none}
 </section>
 
 <section id="panel" class="stapel" hidden>
-  <div class="kopfzeile sr-kopf"><h1 id="titel">Seminarraum</h1><button class="knopf" id="hilfe-knopf" type="button" hidden>Anleitung</button></div>
+  <div class="kopfzeile sr-kopf"><h1 id="titel">Seminarraum</h1><button class="knopf" id="hilfe-knopf" type="button" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg>Anleitung</button></div>
 
   <section class="karte stapel" id="plan-karte" style="gap:10px">
     <div class="sr-zeile" id="plan-auswahl">
       <select id="plan-wahl" aria-label="Plan auswählen"></select>
-      <button class="knopf primaer" id="plan-neu" type="button">+ Neu</button>
+      <button class="knopf primaer" id="plan-neu" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neu</button>
     </div>
     <div class="stapel" id="plan-daten" hidden style="gap:8px">
       <div class="sr-zeile"><input type="text" id="plan-name" maxlength="60" placeholder="Name des Plans" aria-label="Name des Plans"></div>
       <div class="sr-zeile"><span class="sr-lab">Von</span><input type="date" id="plan-datum" aria-label="Datum von"><input type="time" id="plan-uhr-von" aria-label="Uhrzeit von"></div>
       <div class="sr-zeile"><span class="sr-lab">Bis</span><input type="date" id="plan-bis" aria-label="Datum bis"><input type="time" id="plan-uhr-bis" aria-label="Uhrzeit bis"></div>
+      <div class="sr-zeile"><span style="font-weight:600">Höchstens</span>
+        <span class="sr-max"><input type="number" id="plan-max-s" min="0" max="999" inputmode="numeric" placeholder="beliebig" aria-label="Höchstens Stühle"> Stühle</span>
+        <span class="sr-max"><input type="number" id="plan-max-t" min="0" max="999" inputmode="numeric" placeholder="beliebig" aria-label="Höchstens Tische"> Tische</span></div>
     </div>
     <div class="sr-kundeninfo" id="kunde-info" hidden></div>
     <div class="stapel" id="link-bereich" hidden style="gap:8px">
-      <button class="knopf" id="link-machen" type="button">Kunden-Link erstellen</button>
+      <button class="knopf" id="link-machen" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/></svg>Kunden-Link erstellen</button>
       <div class="stapel" id="link-da" hidden style="gap:8px">
         <div class="sr-zeile"><input type="text" id="link-feld" readonly aria-label="Kunden-Link"></div>
-        <div class="sr-zeile"><button class="knopf primaer" id="link-kopieren" type="button">Link kopieren</button>
-        <button class="knopf" id="link-sperren" type="button">Link sperren</button></div>
+        <div class="sr-zeile"><button class="knopf primaer" id="link-kopieren" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg>Link kopieren</button>
+        <button class="knopf" id="link-sperren" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></svg>Link sperren</button></div>
       </div>
       <span class="sr-hinweis" id="link-text"></span>
       <span class="sr-hinweis" id="kunde-stand"></span>
     </div>
-    <div class="sr-zeile" style="justify-content:space-between"><span class="sr-stand" id="stand" aria-live="polite"></span><button class="knopf" id="plan-loeschen" type="button" style="min-height:36px" hidden>Plan löschen</button></div>
+    <div class="sr-zeile" style="justify-content:space-between"><span class="sr-stand" id="stand" aria-live="polite"></span><button class="knopf" id="plan-loeschen" type="button" style="min-height:36px" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg>Plan löschen</button></div>
   </section>
 
   <section class="karte stapel" id="werkzeug" hidden style="gap:10px">
@@ -230,12 +239,13 @@ body.kunde .hkh-kopf{pointer-events:none}
       <button class="knopf" id="vorlagen-knopf" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4v4h-6v-4"/></svg>Vorlagen</button>
       <button class="knopf" id="neu-stuhl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z"/><path d="M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5"/></svg>Stuhl</button>
       <button class="knopf" id="neu-tisch" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="6" rx="1"/><path d="M6 14v5M18 14v5"/></svg>Tisch</button>
-      <button class="knopf" data-gruppe="tisch" type="button" aria-pressed="false">Tisch + Stühle</button>
-      <button class="knopf" data-gruppe="stuhlreihe" type="button" aria-pressed="false">Stuhlreihe</button>
-      <button class="knopf" data-gruppe="tischreihe" type="button" aria-pressed="false">Tischreihe</button>
+      <button class="knopf" data-gruppe="tisch" type="button" aria-pressed="false"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="9.5" width="14" height="5" rx="1"/><rect x="6.5" y="3.5" width="4" height="4" rx="1"/><rect x="13.5" y="3.5" width="4" height="4" rx="1"/><rect x="6.5" y="16.5" width="4" height="4" rx="1"/><rect x="13.5" y="16.5" width="4" height="4" rx="1"/></svg>Tisch + Stühle</button>
+      <button class="knopf" data-gruppe="stuhlreihe" type="button" aria-pressed="false"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="6" width="4.5" height="4.5" rx="1"/><rect x="17" y="6" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="13.5" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="13.5" width="4.5" height="4.5" rx="1"/><rect x="17" y="13.5" width="4.5" height="4.5" rx="1"/></svg>Stuhlreihe</button>
+      <button class="knopf" data-gruppe="tischreihe" type="button" aria-pressed="false"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9.5" width="20" height="5" rx="1"/><path d="M8.7 9.5v5M15.3 9.5v5"/><rect x="3.5" y="3.5" width="3.5" height="3.5" rx=".8"/><rect x="10.25" y="3.5" width="3.5" height="3.5" rx=".8"/><rect x="17" y="3.5" width="3.5" height="3.5" rx=".8"/><rect x="3.5" y="17" width="3.5" height="3.5" rx=".8"/><rect x="10.25" y="17" width="3.5" height="3.5" rx=".8"/><rect x="17" y="17" width="3.5" height="3.5" rx=".8"/></svg>Tischreihe</button>
       <button class="knopf" id="neu-notiz" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg>Notiz</button>
       <span class="sr-zahl" id="zahl"></span>
     </div>
+    <span class="sr-grenze" id="grenze-text" role="alert" hidden></span>
     <div class="sr-menue stapel" id="gruppe-menue" hidden style="gap:10px">
       <div class="sr-menue-kopf" id="gruppe-titel"></div>
       <div class="sr-felder">
@@ -244,9 +254,9 @@ body.kunde .hkh-kopf{pointer-events:none}
         <label data-fuer="stuhlreihe">Stühle nebeneinander <span class="sr-zahlwahl" data-feld="anzahl" data-min="1" data-max="30" data-wert="8"><button type="button" data-minus aria-label="Weniger">−</button><output>8</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
         <label data-fuer="stuhlreihe">Reihen hintereinander <span class="sr-zahlwahl" data-feld="reihen" data-min="1" data-max="20" data-wert="2"><button type="button" data-minus aria-label="Weniger">−</button><output>2</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
       </div>
-      <p class="sr-hinweis">Tippe die Stühle an, die du nicht brauchst. Sie werden rot und kommen nicht mit.</p>
+      <p class="sr-hinweis">Tippen Sie die Stühle an, die nicht gebraucht werden. Sie werden rot und kommen nicht mit.</p>
       <div class="sr-vorschau" id="vorschau-rahmen"><svg id="vorschau" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorschau zum Auswählen der Stühle"></svg></div>
-      <div class="sr-leiste"><button class="knopf" id="gruppe-alle" type="button">Alle Stühle an</button><button class="knopf primaer" id="gruppe-einfuegen" type="button">Einfügen</button><span class="sr-zahl" id="gruppe-zahl"></span></div>
+      <div class="sr-leiste"><button class="knopf" id="gruppe-alle" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><span id="gruppe-alle-text">Alle Stühle an</span></button><button class="knopf primaer" id="gruppe-einfuegen" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Einfügen</button><span class="sr-zahl" id="gruppe-zahl"></span></div>
     </div>
     <div class="sr-menue stapel" id="vorlagen-menue" hidden style="gap:8px">
       <div class="stapel" id="eigene-bereich" style="gap:8px">
@@ -282,21 +292,22 @@ body.kunde .hkh-kopf{pointer-events:none}
     </svg>
     <div class="sr-auswahl" id="auswahl-leiste" hidden>
       <span id="auswahl-text"></span>
-      <button class="knopf" id="drehen" type="button">Drehen</button>
-      <button class="knopf" id="kopieren" type="button">Kopieren</button>
-      <button class="knopf" id="loesen" type="button" hidden>Gruppe lösen</button>
-      <button class="knopf" id="text-aendern" type="button" hidden>Text ändern</button>
-      <button class="knopf" id="entfernen" type="button">Entfernen</button>
+      <button class="knopf" id="drehen" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5"/></svg>Drehen</button>
+      <button class="knopf" id="kopieren" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg>Kopieren</button>
+      <button class="knopf" id="loesen" type="button" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .463"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/><path d="M20 17h2M2 7h2M7 2v2M17 20v2"/></svg>Gruppe lösen</button>
+      <button class="knopf" id="text-aendern" type="button" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>Text ändern</button>
+      <button class="knopf" id="entfernen" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg>Entfernen</button>
     </div>
     <div class="sr-zoom">
       <button type="button" id="zoom-rein" aria-label="Vergrößern">+</button>
       <button type="button" id="zoom-raus" aria-label="Verkleinern">−</button>
-      <button type="button" id="zoom-ganz" aria-label="Ganzen Saal zeigen" style="font-size:14px">Alles</button>
+      <button type="button" id="zoom-ganz" aria-label="Ganzen Saal zeigen" title="Ganzen Saal zeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg></button>
       <button type="button" id="einrasten-knopf" aria-label="Stühle an Tischen einrasten" title="Einrasten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-8a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v8a4 4 0 0 0 8 0v-8a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v8a8 8 0 0 1 -16 0"/><path d="M4 8h4M16 8h4"/></svg></button>
       <button type="button" id="punkte-knopf" aria-label="Notizen ein- oder ausblenden" title="Notizen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg></button>
       <button type="button" id="raster-knopf" title="Gitter" aria-label="Gitter ein- oder ausschalten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16h-16z"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
     </div>
   </div>
+  <p class="sr-massstab" id="massstab" hidden>Ein Kästchen entspricht 1 × 1 m</p>
   <p class="sr-hinweis" id="hilfe" hidden></p>
 
   <section class="karte stapel" id="notiz-karte" hidden style="gap:6px">
@@ -366,11 +377,31 @@ const TUER = [
   { id: "t4", name: "Tribüne 4", a: [16.4, 226, 15, 247], n: [1, 0] },
   { id: "a1", name: "Außen", a: [49, 290.3, 74, 290.3], n: [0, -1] },
 ];
+/* Abstand Stuhlmitte zur Tischkante: halber Stuhl (25 cm) + 15 cm Luft */
+const LUFT = 4;
 const SAAL = { x: -12, y: -10, w: 184, h: 318 };
 const KUNDE = new URLSearchParams(location.search).get("k");
 let ICH = null, PLAENE = {}, EIGENE = {}, AKTIV = null, TOKEN = null, kundeAbo = null;
 let MOEBEL = [], TUEREN = {}, PUNKTE = [], WAHL = null, PWAHL = null, ansicht = { ...SAAL };
-let EINRASTEN = true, ZEIGE_PUNKTE = true, letztePunkte = null;
+let EINRASTEN = true, ZEIGE_PUNKTE = true, letztePunkte = null, KDATEN = null, grenzeZeit = null, punkteNah = null;
+const feldZahl = (id) => Math.max(0, Math.min(999, parseInt($(id).value, 10) || 0));
+/* Höchstzahlen für Stühle und Tische, festgelegt vom Personal (0 = beliebig) */
+function grenze() {
+  if (KUNDE) return { s: +(KDATEN?.maxStuehle || 0), t: +(KDATEN?.maxTische || 0) };
+  return { s: feldZahl("plan-max-s"), t: feldZahl("plan-max-t") };
+}
+function passt(neu, ersetzen = false) {
+  const g = grenze(), alt = ersetzen ? [] : MOEBEL;
+  const n = (a) => alt.filter((m) => m[0] === a).length + neu.filter((m) => m[0] === a).length;
+  const zuviel = [];
+  if (g.s && n("s") > g.s) zuviel.push(`${g.s} Stühle`);
+  if (g.t && n("t") > g.t) zuviel.push(`${g.t} Tische`);
+  if (!zuviel.length) return true;
+  $("grenze-text").textContent = `Das geht leider nicht: In diesem Plan sind höchstens ${zuviel.join(" und ")} erlaubt.`;
+  $("grenze-text").hidden = false;
+  clearTimeout(grenzeZeit); grenzeZeit = setTimeout(() => { $("grenze-text").hidden = true; }, 6000);
+  return false;
+}
 const moebelText = () => JSON.stringify(MOEBEL.map((m) => { const a = [m[0], Math.round(m[1] * 10) / 10, Math.round(m[2] * 10) / 10, m[3] % 360]; if (m[4]) a.push(m[4]); return a; }));
 const punkteText = () => JSON.stringify(PUNKTE.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y), t: String(p.t).slice(0, 80) })));
 let speicherZeit = null, letzterText = null;
@@ -381,9 +412,9 @@ const zeige = (id, an) => { $(id).hidden = !an; };
 
 /* Zweimal tippen statt Bestätigungsfenster: erst „Wirklich?“, dann ausführen */
 function zweimal(knopf, fn, frage = "Wirklich?") {
-  if (knopf.dataset.bereit) { clearTimeout(+knopf.dataset.bereit); delete knopf.dataset.bereit; knopf.textContent = knopf.dataset.text; fn(); return; }
-  knopf.dataset.text = knopf.textContent; knopf.textContent = frage;
-  knopf.dataset.bereit = setTimeout(() => { knopf.textContent = knopf.dataset.text; delete knopf.dataset.bereit; }, 5000);
+  if (knopf.dataset.bereit) { clearTimeout(+knopf.dataset.bereit); delete knopf.dataset.bereit; knopf.innerHTML = knopf.dataset.html; fn(); return; }
+  knopf.dataset.html = knopf.innerHTML; knopf.textContent = frage;
+  knopf.dataset.bereit = setTimeout(() => { knopf.innerHTML = knopf.dataset.html; delete knopf.dataset.bereit; }, 5000);
 }
 
 async function starten() {
@@ -400,7 +431,7 @@ async function starten() {
   leisteStarten(s, "seminarraum");
   zeigeBereich(true);
   zeige("hilfe-knopf", true);
-  $("hilfe").textContent = "Ein Kästchen ist 1 × 1 m. Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Türen antippen: grau = egal, grün = auf, rot = zu. Stühle rasten an Tischen ein (Magnet-Knopf). Alles wird automatisch gespeichert.";
+  $("hilfe").textContent = "Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Türen antippen: grau = egal, grün = auf, rot = zu. Stühle rasten an Tischen ein (Magnet-Knopf). Alles wird automatisch gespeichert.";
   onValue(ref(db, "seminarraum/vorlagen"), (snap) => { EIGENE = snap.val() ?? {}; eigeneZeichnen(); }, (err) => console.error(err));
   onValue(ref(db, "seminarraum/plaene"), (snap) => {
     PLAENE = snap.val() ?? {};
@@ -427,9 +458,11 @@ async function kundeStarten() {
   let erstes = true;
   onValue(ref(db, `seminarraum/kunden/${KUNDE}`), (snap) => {
     const v = snap.val();
-    if (!v) return kundeFehler("Dieser Link ist nicht mehr gültig. Bitte wende dich an die Helmut-Körnig-Halle.");
-    $("kunde-info").innerHTML = `<b>${esc(v.name || "Seminarraum")}</b><br>${esc(zeitraumText(v))}`;
-    ["kunde-info", "werkzeug", "saal-karte", "notiz-karte"].forEach((k) => zeige(k, true));
+    if (!v) return kundeFehler("Dieser Link ist nicht mehr gültig. Bitte wenden Sie sich an die Helmut-Körnig-Halle.");
+    KDATEN = v;
+    const gr = [v.maxStuehle ? `${v.maxStuehle} Stühle` : "", v.maxTische ? `${v.maxTische} Tische` : ""].filter(Boolean).join(" und ");
+    $("kunde-info").innerHTML = `<b>${esc(v.name || "Seminarraum")}</b><br>${esc(zeitraumText(v))}${gr ? `<br>Höchstens ${esc(gr)}` : ""}`;
+    ["kunde-info", "werkzeug", "saal-karte", "massstab", "notiz-karte"].forEach((k) => zeige(k, true));
     $("hilfe").hidden = false;
     $("hilfe").textContent = "Grüne Türen sind geöffnet, rote bleiben geschlossen. Das legt unser Team fest.";
     inhaltUebernehmen(v);
@@ -437,32 +470,34 @@ async function kundeStarten() {
       erstes = false; ganzerSaal();
       tourAutomatisch("hkh-seminar-tour-" + KUNDE);
     }
-  }, (err) => { console.error(err); kundeFehler("Dieser Link ist nicht mehr gültig. Bitte wende dich an die Helmut-Körnig-Halle."); });
+  }, (err) => { console.error(err); kundeFehler("Dieser Link ist nicht mehr gültig. Bitte wenden Sie sich an die Helmut-Körnig-Halle."); });
 }
 function kundeFehler(text) {
-  ["kunde-info", "werkzeug", "saal-karte", "notiz-karte", "hilfe", "plan-karte"].forEach((k) => zeige(k, false));
+  ["kunde-info", "werkzeug", "saal-karte", "massstab", "notiz-karte", "hilfe", "plan-karte"].forEach((k) => zeige(k, false));
   $("kunde-fehler").textContent = text; $("kunde-fehler").hidden = false;
 }
 /* ---------- Anleitung: Schritt für Schritt, jeweils direkt am erklärten Knopf ---------- */
 const TOUR = [
-  { ziel: "#kunde-info", nur: "kunde", titel: "Willkommen!", text: "Hier richtest du den Seminarraum für deine Veranstaltung selbst ein. Wir zeigen dir kurz, wie es geht." },
-  { ziel: "#plan-karte", nur: "personal", titel: "Pläne", text: "Hier wählst du einen Plan aus oder legst mit „+ Neu“ einen an. Darunter trägst du Name und Zeitraum von – bis ein." },
-  { ziel: "#vorlagen-knopf", titel: "Vorlagen", text: "Fang mit einer fertigen Aufstellung an, zum Beispiel Theater, Parlament oder U-Form.", extra: " Eigene Aufstellungen kannst du hier auch als Vorlage speichern, umbenennen und löschen." },
-  { ziel: "#neu-stuhl", titel: "Einzelne Teile", text: "„Stuhl“ und „Tisch“ setzen ein einzelnes Teil in die Mitte des Bildes." },
-  { ziel: '[data-gruppe="tisch"]', titel: "Tische mit Stühlen und Reihen", text: "Hier stellst du einen Tisch mit Stühlen, eine Stuhlreihe oder eine Tischreihe zusammen. In der Vorschau tippst du die Stühle an, die du nicht brauchst – sie werden rot." },
-  { ziel: "#saal", titel: "Der Saal", text: "Teile mit dem Finger oder der Maus verschieben. Antippen öffnet unten Drehen, Kopieren und Entfernen. Freie Fläche ziehen bewegt das Bild, mit zwei Fingern oder + und − zoomst du. Ein Kästchen ist 1 × 1 m." },
-  { ziel: "#saal", nur: "personal", titel: "Türen", text: "Die Türen am Rand antippen: grau = egal, grün = soll auf sein, rot = soll zu sein." },
-  { ziel: "#einrasten-knopf", titel: "Einrasten", text: "Ist der Magnet an, rastet ein Stuhl an der Tischkante ein und wandert danach mit dem Tisch mit." },
-  { ziel: "#neu-notiz", titel: "Notizen", text: "Setzt einen Hinweis-Punkt an eine Stelle, zum Beispiel „Rednerpult hier“. Den Text siehst du, wenn du den Punkt antippst." },
-  { ziel: "#punkte-knopf", titel: "Notizen ein und aus", text: "Blendet alle Notiz-Punkte aus und wieder ein." },
-  { ziel: "#link-bereich", nur: "personal", titel: "Kunden-Link", text: "Erstellt einen Link, mit dem der Kunde diesen Plan selbst einrichten kann. Seine Änderungen siehst du hier sofort." },
-  { ziel: "#notiz", titel: "Anmerkungen", text: "Hier ist Platz für Wünsche, zum Beispiel Technik oder Getränke. Alles wird automatisch gespeichert.", kunde: " Wir sehen deine Planung sofort." },
+  { ziel: ["#kunde-info"], nur: "kunde", titel: "Willkommen", text: "Hier richten Sie den Seminarraum für Ihre Veranstaltung selbst ein. Diese Anleitung zeigt Ihnen Schritt für Schritt, wie das geht. Mit „Weiter“ kommen Sie zum nächsten Schritt." },
+  { ziel: ["#plan-karte"], nur: "personal", titel: "Pläne", text: "Hier wählen Sie einen Plan aus oder legen mit „Neu“ einen an. Darunter tragen Sie den Namen und den Zeitraum ein. Bei „Höchstens“ legen Sie fest, wie viele Stühle und Tische im Plan stehen dürfen. Leer bedeutet: beliebig viele." },
+  { ziel: ["#vorlagen-knopf"], titel: "Vorlagen", text: "Hier finden Sie fertige Aufstellungen, zum Beispiel Theater, Parlament oder U-Form. Eine Vorlage ist ein guter Start, den Sie danach beliebig anpassen können. Sie können den Raum aber auch ganz von vorne selbst aufbauen. Dann wählen Sie „Leer“ oder fügen einfach Tische und Stühle hinzu.", extra: " Eigene Aufstellungen lassen sich hier außerdem als Vorlage speichern, umbenennen und löschen." },
+  { ziel: ["#neu-stuhl", "#neu-tisch"], titel: "Einzelner Stuhl oder Tisch", text: "Diese beiden Knöpfe setzen einen einzelnen Stuhl oder einen einzelnen Tisch in die Mitte des Bildes. Von dort ziehen Sie ihn an die gewünschte Stelle." },
+  { ziel: ['[data-gruppe="tisch"]', '[data-gruppe="stuhlreihe"]', '[data-gruppe="tischreihe"]'], titel: "Tische mit Stühlen und Reihen", text: "Hiermit fügen Sie mehrere Teile auf einmal ein: einen Tisch mit Stühlen, eine Stuhlreihe oder eine Tischreihe. Es öffnet sich eine Vorschau. Dort tippen Sie die Stühle an, die nicht gebraucht werden. Diese werden rot und kommen nicht mit. Zum Schluss tippen Sie auf „Einfügen“." },
+  { ziel: ["#neu-notiz"], titel: "Notiz", text: "Mit diesem Knopf setzen Sie einen Hinweis an eine bestimmte Stelle im Raum, zum Beispiel „Rednerpult hier“. Der Hinweis erscheint als nummerierte Stecknadel. Den Text sehen Sie, wenn Sie die Nadel antippen oder nah genug heranzoomen." },
+  { ziel: ["#saal"], titel: "Der Raum", text: "Dies ist der Seminarraum von oben. Ein Kästchen entspricht 1 × 1 Meter. Ziehen Sie Tische und Stühle mit dem Finger oder der Maus an ihren Platz. Wenn Sie ein Teil antippen, erscheinen unten die Knöpfe „Drehen“, „Kopieren“ und „Entfernen“. Ziehen Sie auf einer freien Fläche, verschiebt sich das ganze Bild." },
+  { ziel: ["#saal"], nur: "personal", titel: "Türen", text: "Die Türen sind am Rand des Raums eingezeichnet. Tippen Sie eine Tür an, um festzulegen, ob sie offen oder geschlossen sein soll: grau = nicht festgelegt, grün = auf, rot = zu." },
+  { ziel: ["#zoom-rein", "#zoom-raus", "#zoom-ganz"], titel: "Vergrößern und verkleinern", text: "Mit „+“ und „−“ vergrößern oder verkleinern Sie das Bild. Auf dem Handy geht das auch mit zwei Fingern. Der dritte Knopf zeigt wieder den ganzen Raum." },
+  { ziel: ["#einrasten-knopf"], titel: "Einrasten", text: "Ist dieser Magnet-Knopf eingeschaltet, setzt sich ein Stuhl automatisch ordentlich an die Tischkante, sobald Sie ihn in die Nähe eines Tisches ziehen. Danach wandert der Stuhl mit, wenn Sie den Tisch verschieben. Ausgeschaltet können Sie Stühle frei hinstellen." },
+  { ziel: ["#punkte-knopf"], titel: "Notizen anzeigen", text: "Dieser Knopf blendet alle Notiz-Stecknadeln aus und wieder ein. So sehen Sie die Aufstellung auch ohne Hinweise." },
+  { ziel: ["#raster-knopf"], titel: "Gitter", text: "Dieser Knopf schaltet die Kästchen im Raum aus und wieder ein. Mit Kästchen lassen sich Abstände leichter abschätzen." },
+  { ziel: ["#link-bereich"], nur: "personal", titel: "Kunden-Link", text: "Hier erstellen Sie einen Link, mit dem der Kunde diesen Plan selbst einrichten kann. Seine Änderungen sehen Sie hier sofort. Mit „Link sperren“ beenden Sie den Zugang." },
+  { ziel: ["#notiz"], titel: "Anmerkungen", text: "Hier ist Platz für weitere Wünsche, zum Beispiel zu Technik oder Getränken. Alles wird automatisch gespeichert.", kunde: " Wir sehen Ihre Planung sofort." },
 ];
 let tourSchritte = [], tourNr = 0;
 const sichtbar = (el) => !!el && el.getClientRects().length > 0;
 function tourStarten() {
   const art = KUNDE ? "kunde" : "personal";
-  tourSchritte = TOUR.filter((t) => (!t.nur || t.nur === art) && sichtbar(document.querySelector(t.ziel)));
+  tourSchritte = TOUR.filter((t) => (!t.nur || t.nur === art) && t.ziel.some((z) => sichtbar(document.querySelector(z))));
   if (!tourSchritte.length) return;
   tourNr = 0; $("tour").hidden = false; $("tour-blende").hidden = false; tourZeigen();
 }
@@ -474,13 +509,21 @@ function tourZeigen() {
   $("tour-schritt").textContent = `${tourNr + 1} von ${tourSchritte.length}`;
   $("tour-zurueck").hidden = tourNr === 0;
   $("tour-weiter").textContent = tourNr === tourSchritte.length - 1 ? "Fertig" : "Weiter";
-  const el = document.querySelector(t.ziel);
-  el.scrollIntoView({ block: el.getBoundingClientRect().height > innerHeight * 0.6 ? "start" : "center" });
+  const el = document.querySelector(t.ziel.find((z) => sichtbar(document.querySelector(z))));
+  const r0 = tourRahmen(t);
+  el.scrollIntoView({ block: r0.height > innerHeight * 0.6 ? "start" : "center" });
   tourLage();
+}
+/* Umfasst alle Ziele eines Schritts, z. B. Stuhl und Tisch zusammen */
+function tourRahmen(t) {
+  const rs = t.ziel.map((z) => document.querySelector(z)).filter(sichtbar).map((e) => e.getBoundingClientRect());
+  const left = Math.min(...rs.map((r) => r.left)), top = Math.min(...rs.map((r) => r.top));
+  const right = Math.max(...rs.map((r) => r.right)), bottom = Math.max(...rs.map((r) => r.bottom));
+  return { left, top, right, bottom, width: right - left, height: bottom - top };
 }
 function tourLage() {
   const t = tourSchritte[tourNr]; if (!t || $("tour").hidden) return;
-  const r = document.querySelector(t.ziel).getBoundingClientRect(), pad = 6, bl = $("tour-blende").style;
+  const r = tourRahmen(t), pad = 6, bl = $("tour-blende").style;
   bl.left = r.left - pad + "px"; bl.top = r.top - pad + "px"; bl.width = r.width + pad * 2 + "px"; bl.height = r.height + pad * 2 + "px";
   const k = $("tour"), w = k.offsetWidth, h = k.offsetHeight;
   let top = r.bottom + 14;
@@ -516,11 +559,11 @@ function listeZeichnen() {
   $("plan-wahl").innerHTML = l.map(([id, p]) => `<option value="${esc(id)}"${id === AKTIV ? " selected" : ""}>${esc(p.name)} · ${esc(zeitraumText(p))}${p.token ? " · Kunden-Link" : ""}</option>`).join("");
   $("plan-wahl").hidden = !l.length;
   const da = !!AKTIV;
-  ["plan-daten", "werkzeug", "saal-karte", "hilfe", "plan-loeschen", "link-bereich", "notiz-karte"].forEach((k) => zeige(k, da));
+  ["plan-daten", "werkzeug", "saal-karte", "massstab", "hilfe", "plan-loeschen", "link-bereich", "notiz-karte"].forEach((k) => zeige(k, da));
   $("keine-plaene").hidden = da;
   if (!da) return;
   const p = PLAENE[AKTIV];
-  const felder = { "plan-name": p.name || "", "plan-datum": p.datum || "", "plan-bis": p.datumBis || "", "plan-uhr-von": p.uhrVon || "", "plan-uhr-bis": p.uhrBis || "" };
+  const felder = { "plan-name": p.name || "", "plan-datum": p.datum || "", "plan-bis": p.datumBis || "", "plan-uhr-von": p.uhrVon || "", "plan-uhr-bis": p.uhrBis || "", "plan-max-s": p.maxStuehle || "", "plan-max-t": p.maxTische || "" };
   for (const [k, v] of Object.entries(felder)) if (document.activeElement !== $(k) && !speicherZeit) $(k).value = v;
   zeige("link-machen", !TOKEN); zeige("link-da", !!TOKEN);
   if (TOKEN) $("link-feld").value = kundenLink(TOKEN);
@@ -570,7 +613,7 @@ async function jetztSpeichern() {
     w[`seminarraum/kunden/${KUNDE}/ts`] = ts; w[`seminarraum/kunden/${KUNDE}/kundeTs`] = ts;
   } else {
     if (!AKTIV || !PLAENE[AKTIV]) return;
-    const meta = { name: $("plan-name").value.trim().slice(0, 60) || PLAENE[AKTIV].name || "Plan", datum: $("plan-datum").value || "", datumBis: $("plan-bis").value || "", uhrVon: $("plan-uhr-von").value || "", uhrBis: $("plan-uhr-bis").value || "" };
+    const meta = { name: $("plan-name").value.trim().slice(0, 60) || PLAENE[AKTIV].name || "Plan", datum: $("plan-datum").value || "", datumBis: $("plan-bis").value || "", uhrVon: $("plan-uhr-von").value || "", uhrBis: $("plan-uhr-bis").value || "", maxStuehle: feldZahl("plan-max-s"), maxTische: feldZahl("plan-max-t") };
     const basis = `seminarraum/plaene/${AKTIV}`, ziel = TOKEN ? `seminarraum/kunden/${TOKEN}` : basis;
     for (const [k, v] of Object.entries(meta)) { w[`${basis}/${k}`] = v; if (TOKEN) w[`${ziel}/${k}`] = v; }
     w[`${basis}/ts`] = ts; w[`${basis}/von`] = String(ICH.name || "Admin").slice(0, 40);
@@ -581,7 +624,7 @@ async function jetztSpeichern() {
   }
   try {
     await update(ref(db), w);
-    $("stand").textContent = KUNDE ? "Gespeichert. Wir sehen deine Planung." : "Gespeichert";
+    $("stand").textContent = KUNDE ? "Gespeichert. Wir sehen Ihre Planung sofort." : "Gespeichert";
   } catch (err) {
     console.error(err);
     if (KUNDE) $("stand").textContent = "Speichern hat nicht geklappt. Bitte Verbindung prüfen.";
@@ -601,6 +644,7 @@ $("plan-neu").addEventListener("click", async () => {
   } catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Plan konnte nicht angelegt werden."; }
 });
 ["plan-name", "notiz"].forEach((k) => $(k).addEventListener("input", merken));
+["plan-max-s", "plan-max-t"].forEach((k) => $(k).addEventListener("input", () => { merken(); zeichnen(); }));
 ["plan-datum", "plan-bis", "plan-uhr-von", "plan-uhr-bis"].forEach((k) => $(k).addEventListener("change", () => {
   if (k === "plan-datum" && $("plan-bis").value && $("plan-bis").value < $("plan-datum").value) $("plan-bis").value = $("plan-datum").value;
   merken();
@@ -617,7 +661,7 @@ $("plan-loeschen").addEventListener("click", (e) => zweimal(e.currentTarget, asy
 $("link-machen").addEventListener("click", async () => {
   if (speicherZeit) await jetztSpeichern();
   const t = geheim(), p = PLAENE[AKTIV];
-  const kopie = { plan: AKTIV, name: p.name || "Plan", datum: p.datum || "", datumBis: p.datumBis || "", uhrVon: p.uhrVon || "", uhrBis: p.uhrBis || "",
+  const kopie = { plan: AKTIV, name: p.name || "Plan", datum: p.datum || "", datumBis: p.datumBis || "", uhrVon: p.uhrVon || "", uhrBis: p.uhrBis || "", maxStuehle: feldZahl("plan-max-s"), maxTische: feldZahl("plan-max-t"),
     moebel: letzterText || "[]", tueren: JSON.stringify(TUEREN), notiz: $("notiz").value.slice(0, 1000), punkte: punkteText(), ts: Date.now() };
   try {
     await update(ref(db), { [`seminarraum/kunden/${t}`]: kopie, [`seminarraum/plaene/${AKTIV}/token`]: t });
@@ -658,30 +702,22 @@ function zeichnen() {
       ${m[0] === "s" ? `<rect x="-2.5" y="1.6" width="5" height="0.9" fill="${d.farbe}"/>` : ""}
     </g>`;
   }).join("");
-  $("tueren").innerHTML = TUER.filter((t) => !KUNDE || TUEREN[t.id]).map((t) => {
+  $("tueren").innerHTML = TUER.map((t) => {
     const z = TUEREN[t.id], farbe = z === "auf" ? "#1B7F3B" : z === "zu" ? "#B3261E" : "#9E9E9E";
     const [x1, y1, x2, y2] = t.a, mx = (x1 + x2) / 2 + t.n[0] * 7, my = (y1 + y2) / 2 + t.n[1] * 6;
     const text = z === "auf" ? "auf" : z === "zu" ? "zu" : "?";
     return `<g data-tuer="${t.id}" style="cursor:${KUNDE ? "default" : "pointer"}"><title>${t.name}: ${z === "auf" ? "auf" : z === "zu" ? "zu" : "nicht festgelegt"}</title>
       <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="14"/>
       <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${farbe}" stroke-width="3.4" stroke-linecap="round"/>
-      <rect x="${mx - 5.5}" y="${my - 3}" width="11" height="6" rx="3" fill="${farbe}"/>
-      <text x="${mx}" y="${my + 1.6}" text-anchor="middle" font-size="4.4" font-weight="600" fill="#fff" font-family="Barlow, sans-serif">${text}</text></g>`;
+      ${KUNDE && !z ? "" : `<rect x="${mx - 5.5}" y="${my - 3}" width="11" height="6" rx="3" fill="${farbe}"/>
+      <text x="${mx}" y="${my + 1.6}" text-anchor="middle" font-size="4.4" font-weight="600" fill="#fff" font-family="Barlow, sans-serif">${text}</text>`}</g>`;
   }).join("");
   $("punkte").style.display = ZEIGE_PUNKTE ? "" : "none";
-  /* Notiz-Punkte bleiben auf dem Bildschirm gleich groß (beim Hineinzoomen also kleiner im Saal).
-     Der Text erscheint erst, wenn man den Punkt antippt. */
-  $("punkte").innerHTML = PUNKTE.map((p, i) => {
-    const t = String(p.t || ""), gew = i === PWAHL, b = Math.min(90, 6 + t.length * 2.3);
-    return `<g data-p="${i}" transform="${punktLage(p)}" style="cursor:pointer">
-      <circle r="6" fill="transparent"/>
-      <path d="M0 0 C-3.2 -4 -4.2 -5.6 -4.2 -7.6 A4.2 4.2 0 1 1 4.2 -7.6 C4.2 -5.6 3.2 -4 0 0Z" fill="${gew ? "#B3261E" : "#E8A317"}" stroke="#fff" stroke-width="0.7"/>
-      <text y="-6.2" text-anchor="middle" font-size="4.2" font-weight="700" fill="#fff" font-family="Barlow, sans-serif">${i + 1}</text>
-      ${gew ? `<g transform="translate(5 -14)"><rect width="${b}" height="8" rx="2.4" fill="#FFF4D6" stroke="#B3261E" stroke-width="0.5"/>
-        <text x="3" y="5.6" font-size="4.6" fill="#3a2a00" font-family="Barlow, sans-serif">${esc(t.length > 38 ? t.slice(0, 37) + "…" : t)}</text></g>` : ""}</g>`;
-  }).join("");
+  punkteZeichnen();
   const z = (a) => MOEBEL.filter((m) => m[0] === a).length;
-  $("zahl").textContent = `${z("s")} ${z("s") === 1 ? "Stuhl" : "Stühle"} · ${z("t")} ${z("t") === 1 ? "Tisch" : "Tische"}`;
+  const gz = grenze();
+  $("zahl").textContent = `${z("s")}${gz.s ? ` von ${gz.s}` : ""} ${z("s") === 1 && !gz.s ? "Stuhl" : "Stühle"} · ${z("t")}${gz.t ? ` von ${gz.t}` : ""} ${z("t") === 1 && !gz.t ? "Tisch" : "Tische"}`;
+  $("zahl").classList.toggle("voll", (gz.s && z("s") >= gz.s) || (gz.t && z("t") >= gz.t));
   const w = WAHL !== null && MOEBEL[WAHL], n = w ? auswahlVon(WAHL).length : 0;
   $("auswahl-leiste").hidden = !w && PWAHL === null;
   $("auswahl-text").textContent = PWAHL !== null ? "Notiz" : !w ? "" : n > 1 ? `Gruppe (${n} Teile)` : MASS[w[0]].name;
@@ -690,9 +726,24 @@ function zeichnen() {
   zeige("text-aendern", PWAHL !== null);
   ansichtSetzen();
 }
+function punkteZeichnen() {
+  punkteNah = ansicht.w < SAAL.w * 0.5;
+  /* Notiz-Punkte bleiben auf dem Bildschirm gleich groß (beim Hineinzoomen also kleiner im Saal).
+     Der Text erscheint, wenn man den Punkt antippt oder weit genug hineinzoomt. */
+  $("punkte").innerHTML = PUNKTE.map((p, i) => {
+    const t = String(p.t || ""), gew = i === PWAHL, zeigen = gew || punkteNah, b = Math.min(90, 6 + t.length * 2.3);
+    return `<g data-p="${i}" transform="${punktLage(p)}" style="cursor:pointer">
+      <circle r="6" fill="transparent"/>
+      <path d="M0 0 C-3.2 -4 -4.2 -5.6 -4.2 -7.6 A4.2 4.2 0 1 1 4.2 -7.6 C4.2 -5.6 3.2 -4 0 0Z" fill="${gew ? "#B3261E" : "#E8A317"}" stroke="#fff" stroke-width="0.7"/>
+      <text y="-6.2" text-anchor="middle" font-size="4.2" font-weight="700" fill="#fff" font-family="Barlow, sans-serif">${i + 1}</text>
+      ${zeigen ? `<g transform="translate(5 -14)"><rect width="${b}" height="8" rx="2.4" fill="#FFF4D6" stroke="${gew ? "#B3261E" : "#E8A317"}" stroke-width="0.5"/>
+        <text x="3" y="5.6" font-size="4.6" fill="#3a2a00" font-family="Barlow, sans-serif">${esc(t.length > 38 ? t.slice(0, 37) + "…" : t)}</text></g>` : ""}</g>`;
+  }).join("");
+}
 const punktLage = (p) => `translate(${p.x} ${p.y}) scale(${Math.max(0.25, Math.min(1.6, ansicht.w / SAAL.w))})`;
 function ansichtSetzen() {
   $("saal").setAttribute("viewBox", `${ansicht.x} ${ansicht.y} ${ansicht.w} ${ansicht.h}`);
+  if ((ansicht.w < SAAL.w * 0.5) !== punkteNah) return punkteZeichnen();
   $("punkte").querySelectorAll("g[data-p]").forEach((g) => { const p = PUNKTE[+g.dataset.p]; if (p) g.setAttribute("transform", punktLage(p)); });
 }
 function ganzerSaal() { ansicht = { ...SAAL }; ansichtSetzen(); }
@@ -729,10 +780,10 @@ function einrastPlatz(x, y) {
     let px, py, rot;
     if (Math.abs(ly) - d.h / 2 >= Math.abs(lx) - d.w / 2) {
       const s = ly < 0 ? -1 : 1;
-      px = Math.max(-(d.w / 2 - 2.5), Math.min(d.w / 2 - 2.5, Math.round(lx))); py = s * (d.h / 2 + 3); rot = s > 0 ? 0 : 180;
+      px = Math.max(-(d.w / 2 - 2.5), Math.min(d.w / 2 - 2.5, Math.round(lx))); py = s * (d.h / 2 + LUFT); rot = s > 0 ? 0 : 180;
     } else {
       const s = lx < 0 ? -1 : 1;
-      px = s * (d.w / 2 + 3); py = 0; rot = s < 0 ? 90 : 270;
+      px = s * (d.w / 2 + LUFT); py = 0; rot = s < 0 ? 90 : 270;
     }
     const [wx, wy] = drehe(px, py, t[3]);
     const ab = Math.hypot(lx - px, ly - py);
@@ -745,12 +796,14 @@ function einrastPlatz(x, y) {
 const neueGruppe = () => Math.random().toString(36).slice(2, 8);
 function mitte() { return [Math.round(ansicht.x + ansicht.w / 2), Math.round(ansicht.y + ansicht.h / 2)]; }
 function teileSetzen(teile) {
+  if (!passt(teile)) return false;
   const [cx, cy] = mitte();
   const xs = teile.map((m) => m[1]), ys = teile.map((m) => m[2]);
   const ox = cx - (Math.min(...xs) + Math.max(...xs)) / 2, oy = cy - (Math.min(...ys) + Math.max(...ys)) / 2;
   const start = MOEBEL.length;
   teile.forEach((m) => MOEBEL.push([m[0], Math.round(m[1] + ox), Math.round(m[2] + oy), m[3], m[4]].filter((v, k) => k < 4 || v)));
   PWAHL = null; WAHL = start; zeichnen(); merken();
+  return true;
 }
 $("neu-stuhl").onclick = () => teileSetzen([["s", 0, 0, 0]]);
 $("neu-tisch").onclick = () => teileSetzen([["t", 0, 0, 0]]);
@@ -758,9 +811,9 @@ $("neu-tisch").onclick = () => teileSetzen([["t", 0, 0, 0]]);
 function stuehleAnTisch(x, y, oben, unten, links, rechts, g) {
   const a = [], w = MASS.t.w, h = MASS.t.h;
   const reihe = (n, yy, rot) => { for (let i = 0; i < n; i++) a.push(["s", x - w / 2 + w / n * (i + 0.5), yy, rot, g]); };
-  reihe(oben, y - h / 2 - 3, 180); reihe(unten, y + h / 2 + 3, 0);
-  if (links) a.push(["s", x - w / 2 - 3, y, 90, g]);
-  if (rechts) a.push(["s", x + w / 2 + 3, y, 270, g]);
+  reihe(oben, y - h / 2 - LUFT, 180); reihe(unten, y + h / 2 + LUFT, 0);
+  if (links) a.push(["s", x - w / 2 - LUFT, y, 90, g]);
+  if (rechts) a.push(["s", x + w / 2 + LUFT, y, 270, g]);
   return a;
 }
 
@@ -780,9 +833,9 @@ function entwurf() {
   const a = [], W = MASS.t.w, H = MASS.t.h, n = WERT.proSeite;
   const tisch = (x, key, links, rechts) => {
     a.push(["t", x, 0, 0, null]);
-    for (let i = 0; i < n; i++) { const px = x - W / 2 + W / n * (i + 0.5); a.push(["s", px, -H / 2 - 3, 180, `${key}o${i}`]); a.push(["s", px, H / 2 + 3, 0, `${key}u${i}`]); }
-    if (links) a.push(["s", x - W / 2 - 3, 0, 90, "el"]);
-    if (rechts) a.push(["s", x + W / 2 + 3, 0, 270, "er"]);
+    for (let i = 0; i < n; i++) { const px = x - W / 2 + W / n * (i + 0.5); a.push(["s", px, -H / 2 - LUFT, 180, `${key}o${i}`]); a.push(["s", px, H / 2 + LUFT, 0, `${key}u${i}`]); }
+    if (links) a.push(["s", x - W / 2 - LUFT, 0, 90, "el"]);
+    if (rechts) a.push(["s", x + W / 2 + LUFT, 0, 270, "er"]);
   };
   if (GRUPPE_ART === "tisch") tisch(0, "a", true, true);
   if (GRUPPE_ART === "tischreihe") for (let i = 0; i < WERT.tische; i++) tisch(i * W, "t" + i, i === 0, i === WERT.tische - 1);
@@ -809,7 +862,7 @@ function vorschauZeichnen() {
   }).join("");
   const an = teile.filter((m) => m[0] === "s" && !AUS.has(m[4])).length, ti = teile.filter((m) => m[0] === "t").length;
   $("gruppe-zahl").textContent = `${an} ${an === 1 ? "Stuhl" : "Stühle"}${ti ? ` · ${ti} ${ti === 1 ? "Tisch" : "Tische"}` : ""}`;
-  $("gruppe-alle").textContent = teile.some((m) => m[0] === "s" && AUS.has(m[4])) ? "Alle Stühle an" : "Alle Stühle aus";
+  $("gruppe-alle-text").textContent = teile.some((m) => m[0] === "s" && AUS.has(m[4])) ? "Alle Stühle an" : "Alle Stühle aus";
 }
 $("vorschau").addEventListener("click", (e) => {
   const g = e.target.closest("[data-platz]"); if (!g) return;
@@ -835,8 +888,7 @@ document.querySelectorAll("[data-gruppe]").forEach((b) => b.addEventListener("cl
 $("gruppe-einfuegen").onclick = () => {
   const g = neueGruppe();
   const a = entwurf().filter((m) => m[0] === "t" || !AUS.has(m[4])).map((m) => [m[0], m[1], m[2], m[3], g]);
-  if (!a.length) return;
-  teileSetzen(a);
+  if (!a.length || !teileSetzen(a)) return;
   gruppeMenue(null);
 };
 $("neu-notiz").onclick = () => {
@@ -862,6 +914,7 @@ $("drehen").onclick = () => {
 $("kopieren").onclick = () => {
   if (WAHL === null) return;
   const ids = auswahlVon(WAHL);
+  if (!passt(ids.map((j) => MOEBEL[j]))) return;
   if (ids.length === 1) { const m = MOEBEL[WAHL]; MOEBEL.push([m[0], m[1] + (m[0] === "t" ? 0 : 6), m[2] + (m[0] === "t" ? 10 : 0), m[3]]); WAHL = MOEBEL.length - 1; }
   else {
     const ys = ids.map((j) => MOEBEL[j][2]), dy = Math.max(...ys) - Math.min(...ys) + 10, g = neueGruppe(), start = MOEBEL.length;
@@ -888,11 +941,11 @@ const STANDARD = {
   leer: () => [],
   theater: () => { const a = []; for (let y = 25; y <= 160; y += 9) for (let x = 27; x <= 152; x += 6) { if (x > 80 && x < 92) continue; a.push(["s", x, y, 0]); } return a; },
   parlament: () => { const a = []; for (let y = 30; y <= 160; y += 18) for (const x of [36, 54, 108, 126]) { const g = neueGruppe(); a.push(["t", x, y, 0, g]); a.push(...stuehleAnTisch(x, y, 0, 2, 0, 0, g)); } return a; },
-  u: () => { const a = []; for (let y = 40; y <= 136; y += 16) { for (const [x, s] of [[42, -1], [132, 1]]) { const g = neueGruppe(); a.push(["t", x, y, 90, g]); a.push(["s", x + s * 7, y - 4, s < 0 ? 90 : 270, g]); a.push(["s", x + s * 7, y + 4, s < 0 ? 90 : 270, g]); } } for (let x = 55; x <= 120; x += 16) { const g = neueGruppe(); a.push(["t", x, 148, 0, g]); a.push(...stuehleAnTisch(x, 148, 0, 2, 0, 0, g)); } return a; },
-  tafel: () => { const a = []; for (let r = 0; r < 3; r++) { const x = 45 + r * 36, g = neueGruppe(); for (let y = 30; y <= 158; y += 16) { a.push(["t", x, y, 90, g]); for (const dy of [-4, 4]) { a.push(["s", x - 7, y + dy, 90, g]); a.push(["s", x + 7, y + dy, 270, g]); } } } return a; },
+  u: () => { const a = []; for (let y = 40; y <= 136; y += 16) { for (const [x, s] of [[42, -1], [132, 1]]) { const g = neueGruppe(); a.push(["t", x, y, 90, g]); a.push(["s", x + s * (4 + LUFT), y - 4, s < 0 ? 90 : 270, g]); a.push(["s", x + s * (4 + LUFT), y + 4, s < 0 ? 90 : 270, g]); } } for (let x = 55; x <= 120; x += 16) { const g = neueGruppe(); a.push(["t", x, 148, 0, g]); a.push(...stuehleAnTisch(x, 148, 0, 2, 0, 0, g)); } return a; },
+  tafel: () => { const a = []; for (let r = 0; r < 3; r++) { const x = 45 + r * 36, g = neueGruppe(); for (let y = 30; y <= 158; y += 16) { a.push(["t", x, y, 90, g]); for (const dy of [-4, 4]) { a.push(["s", x - 4 - LUFT, y + dy, 90, g]); a.push(["s", x + 4 + LUFT, y + dy, 270, g]); } } } return a; },
 };
 function moebelSetzen(liste) { MOEBEL = liste.filter((m) => MASS[m[0]]); WAHL = null; $("vorlagen-menue").hidden = true; $("vorlagen-knopf").setAttribute("aria-expanded", "false"); zeichnen(); merken(); }
-function laden(knopf, liste) { if (MOEBEL.length) zweimal(knopf, () => moebelSetzen(liste), "Ersetzen?"); else moebelSetzen(liste); }
+function laden(knopf, liste) { if (!passt(liste, true)) return; if (MOEBEL.length) zweimal(knopf, () => moebelSetzen(liste), "Ersetzen?"); else moebelSetzen(liste); }
 document.querySelectorAll("[data-vorlage]").forEach((b) => b.addEventListener("click", () => laden(b, STANDARD[b.dataset.vorlage]())));
 $("vorlagen-knopf").onclick = () => { const auf = $("vorlagen-menue").hidden; if (auf) gruppeMenue(null); $("vorlagen-menue").hidden = !auf; $("vorlagen-knopf").setAttribute("aria-expanded", String(auf)); };
 

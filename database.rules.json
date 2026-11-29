@@ -888,6 +888,12 @@
           "punkte": {
             ".validate": "newData.isString() && newData.val().length <= 6000"
           },
+          "maxStuehle": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
+          "maxTische": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
           "$anderes": {
             ".validate": false
           }
@@ -914,7 +920,7 @@
       "kunden": {
         "$tok": {
           ".read": "auth != null && $tok.length >= 20",
-          ".write": "(auth != null && data.exists() && newData.exists() && newData.child('plan').val() === data.child('plan').val() && newData.child('name').val() === data.child('name').val() && newData.child('datum').val() === data.child('datum').val() && newData.child('datumBis').val() === data.child('datumBis').val() && newData.child('uhrVon').val() === data.child('uhrVon').val() && newData.child('uhrBis').val() === data.child('uhrBis').val() && newData.child('tueren').val() === data.child('tueren').val()) || (((auth != null && root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val()) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('seminarraum').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true))))",
+          ".write": "(auth != null && data.exists() && newData.exists() && newData.child('plan').val() === data.child('plan').val() && newData.child('name').val() === data.child('name').val() && newData.child('datum').val() === data.child('datum').val() && newData.child('datumBis').val() === data.child('datumBis').val() && newData.child('uhrVon').val() === data.child('uhrVon').val() && newData.child('uhrBis').val() === data.child('uhrBis').val() && newData.child('tueren').val() === data.child('tueren').val() && newData.child('maxStuehle').val() === data.child('maxStuehle').val() && newData.child('maxTische').val() === data.child('maxTische').val()) || (((auth != null && root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val()) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('seminarraum').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true))))",
           ".validate": "$tok.length >= 20 && newData.hasChildren(['plan','moebel'])",
           "plan": {
             ".validate": "newData.isString() && newData.val().length <= 40"
@@ -951,6 +957,12 @@
           },
           "kundeTs": {
             ".validate": "newData.isNumber()"
+          },
+          "maxStuehle": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
+          },
+          "maxTische": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999"
           },
           "$anderes": {
             ".validate": false
