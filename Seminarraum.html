@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="helmut-körnig-halle-sportanlagen/Seminarraum">
+<title>helmut-körnig-halle-sportanlagen/Seminarraum</title>
+<link rel="icon" type="image/png" href="./bilder/favicon.png">
+<link rel="apple-touch-icon" href="./bilder/symbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
+<link rel="modulepreload" href="./js/config.js">
+<link rel="modulepreload" href="./js/zugang.js">
+<link rel="modulepreload" href="./js/leiste.js">
+<style>
+:root{
+  --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
+  --accent:#17694B; --on-accent:#FFFFFF; --fehler:#B3261E;
+  --gruen:#1B7F3B; --rot:#B3261E; --weiss:#FFFFFF;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0F1512; --panel:#18211C; --ink:#E7EEE9; --ink-2:#9BAAA1; --line:#33413A;
+  --accent:#4CC38A; --on-accent:#06150E; --fehler:#F2766B;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.4}
+.wrap{max-width:900px; margin:0 auto; padding:0 20px 40px}
+.kopf{display:flex; justify-content:space-between; align-items:center; gap:12px 16px; flex-wrap:wrap; padding-top:24px}
+.marke{font-family:var(--display); font-weight:600; font-size:24px; line-height:1; letter-spacing:.04em; text-transform:uppercase}
+.werkzeuge{display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap}
+.thema-knopf{display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation}
+.thema-knopf:hover{border-color:var(--ink)}
+.thema-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.thema-knopf .sonne{display:none}
+:root[data-theme="dark"] .thema-knopf .sonne{display:block}
+:root[data-theme="dark"] .thema-knopf .mond{display:none}
+.knopf{font:inherit; font-size:15px; font-weight:600; min-height:44px; padding:8px 18px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.knopf.primaer{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.knopf[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+a.knopf{display:inline-flex; align-items:center; justify-content:center; gap:4px; text-decoration:none}
+#auswahl{padding-left:12px}
+a.knopf svg{flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+button:focus-visible, input:focus-visible, a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+h1{margin:0; font-family:var(--display); font-weight:600; font-size:clamp(32px, 8vw, 44px); line-height:1; text-wrap:balance}
+.muted{margin:0; font-size:15px; color:var(--ink-2)}
+.meldung{margin:0; min-height:20px; font-size:14px; color:var(--ink-2)}
+.meldung.fehler{color:var(--fehler)}
+.stapel{display:flex; flex-direction:column; gap:16px}
+.anmeldung{max-width:420px; margin:48px auto 0; display:flex; flex-direction:column; gap:16px}
+.feld{display:flex; flex-direction:column; gap:6px; font-size:15px; color:var(--ink-2)}
+.feld textarea{font:inherit; font-size:16px; line-height:1.4; color:var(--ink); background:var(--bg); padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; resize:vertical; min-height:96px}
+input[type="password"], input[type="text"], input[type="date"], input[type="time"]{font:inherit; font-size:16px; color:var(--ink); background:var(--panel); min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; min-width:0}
+/* Augen-Taste: blendet den eingegebenen Code ein und aus */
+.feld-eingabe{position:relative; display:flex}
+.feld-eingabe input{padding-right:52px}
+.augen-knopf{position:absolute; top:0; right:0; bottom:0; width:48px; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:0 10px 10px 0; background:none; color:var(--ink-2); cursor:pointer}
+.augen-knopf:hover{color:var(--ink)}
+.augen-knopf:focus-visible{outline:3px solid var(--accent); outline-offset:-3px}
+.augen-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.augen-knopf .auge-zu{display:none}
+.augen-knopf[aria-pressed="true"] .auge-auf{display:none}
+.augen-knopf[aria-pressed="true"] .auge-zu{display:block}
+.kopfzeile{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; border-bottom:2px solid var(--ink); padding-bottom:10px}
+.liste{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding-top:8px}
+@media (min-width:760px){ .liste{grid-template-columns:repeat(2, minmax(0,1fr))} }
+.karte{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; min-width:0}
+/* Logo oben links: führt zurück zur Startseite */
+.logo-link{display:inline-flex; align-items:center; gap:10px; min-width:0; text-decoration:none; color:inherit; border-radius:6px}
+.logo-link img{flex:none; display:block; height:34px; width:auto}
+.logo-link:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+/* Besucherzahlen der öffentlichen Anzeige */
+.zahlen{display:flex; flex-wrap:wrap; gap:14px 28px}
+.zahl{display:flex; flex-direction:column; gap:2px}
+.zahl b{font-family:var(--display); font-weight:600; font-size:30px; line-height:1}
+.zahl span{font-size:14px; color:var(--ink-2)}
+.balken{display:flex; flex-direction:column; gap:5px}
+.balken-zeile{display:grid; grid-template-columns:72px minmax(0,1fr) 36px; align-items:center; gap:10px; font-size:14px}
+.balken-tag{color:var(--ink-2); font-variant-numeric:tabular-nums}
+.balken-feld{display:block; width:100%; height:10px; border-radius:999px; background:var(--line)}
+.balken-strich{display:block; height:100%; min-width:3px; border-radius:999px; background:var(--accent)}
+.balken-zahl{text-align:right; font-variant-numeric:tabular-nums}
+.karte-kopf{display:flex; flex-direction:column; gap:4px}
+.karte h2{margin:0; font-family:var(--display); font-weight:600; font-size:30px; line-height:1.05; text-wrap:balance; overflow-wrap:anywhere}
+fieldset{border:0; margin:0; padding:0; min-width:0; display:flex; flex-direction:column; gap:8px}
+legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
+.wahl label{display:flex; align-items:center; gap:12px; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; cursor:pointer; color:var(--ink)}
+.wahl input{width:20px; height:20px; margin:0; accent-color:var(--accent); flex:none}
+.zeit{display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:12px}
+.punkt{display:inline-block; flex:none; width:12px; height:12px; border-radius:50%}
+.punkt.gruen{background:var(--gruen)}
+.punkt.rot{background:var(--rot)}
+.kasten{margin:6px 0 0; padding:8px 10px; border-radius:10px; color:var(--weiss); font-family:var(--display); font-weight:600; font-size:18px; line-height:1.15}
+.kasten.gruen{background:var(--gruen)}
+.kasten.rot{background:var(--rot)}
+/* Am PC: breiter, drei Anlagen nebeneinander */
+@media (min-width:1200px){
+  .wrap{max-width:1280px}
+  .liste{grid-template-columns:repeat(3, minmax(0,1fr))}
+}
+/* Ab 1600 px etwas mehr Breite; drei Spalten bleiben, damit die Anlagen in ganzen Reihen stehen */
+@media (min-width:1600px){
+  html:not(.tablett) .wrap{max-width:1560px}
+}
+/* Einheitlicher Kopf auf allen Personalseiten: Logo, darunter-/daneben "Helmut-Körnig-Halle" und "Personal" wie auf der Startseite */
+.hkh-kopf{display:inline-flex !important; align-items:center; gap:10px; min-width:0; flex:none; text-decoration:none; color:inherit; border-radius:6px}
+.hkh-kopf img{flex:none; display:block; height:34px !important; width:auto}
+.hkh-marke{display:flex; flex-direction:column; gap:2px; margin:0; font-family:Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; font-size:13px; font-weight:500; line-height:1.15; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2)}
+#panel{margin-top:22px}
+/* Speichern-Leiste: erscheint, sobald etwas geändert wurde, immer unten sichtbar (über der Personal-Leiste) */
+.speicher-leiste{position:fixed; z-index:58; left:max(12px, env(safe-area-inset-left)); right:max(12px, env(safe-area-inset-right)); bottom:calc(max(12px, env(safe-area-inset-bottom)) + var(--hkh-leiste-h, 62px)); max-width:640px; margin:0 auto; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 16px; border-radius:16px; border:1px solid var(--accent); background:var(--panel); box-shadow:0 6px 24px rgba(20,32,27,.22)}
+.sr-zeile{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.sr-zeile select, .sr-zeile input{min-height:44px; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font:inherit; padding:0 10px}
+.sr-zeile select{flex:1 1 0; min-width:0}
+.sr-zeile input[type=text]{flex:1 1 0; min-width:0}
+.sr-zeile input[type=date]{flex:0 0 150px; min-width:0}
+.sr-zeile .knopf{min-height:44px; padding:4px 14px; flex:none}
+.sr-leiste{display:flex; flex-wrap:wrap; gap:6px}
+.sr-leiste .knopf{min-height:40px; padding:4px 11px; font-size:15px}
+.sr-leiste .knopf svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; margin-right:4px}
+.sr-zahl{font-size:14px; color:var(--ink-2); margin-left:auto; align-self:center}
+.sr-karte{position:relative; border:1px solid var(--line); border-radius:14px; background:var(--panel); overflow:hidden}
+#saal{display:block; width:100%; height:min(72vh, 760px); touch-action:none; user-select:none; -webkit-user-select:none}
+.sr-zoom{position:absolute; right:10px; top:10px; display:flex; flex-direction:column; gap:6px}
+.sr-zoom button{width:44px; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:22px; font-weight:600; cursor:pointer}
+.sr-auswahl{position:absolute; left:10px; right:64px; bottom:10px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
+.sr-auswahl .knopf{min-height:40px; padding:4px 12px}
+.sr-auswahl span{font-size:14px; font-weight:600; padding:0 4px}
+.sr-hinweis{font-size:14px; color:var(--ink-2); margin:0}
+.sr-stand{font-size:14px; color:var(--ink-2)}
+.sr-wahl .knopf[aria-pressed="true"]{border:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<body>
+<div class="wrap">
+
+<header class="kopf">
+  <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
+    <img src="./bilder/logo.png" alt="Dortmunder Sportstätten" width="480" height="241">
+    <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
+  </a>
+</header>
+
+<p class="muted" id="pruefung" style="margin-top:48px">Einen Moment …</p>
+
+<section id="anmeldung" class="anmeldung" hidden>
+  <h1>Anmelden</h1>
+  <form id="formular" class="stapel" novalidate>
+    <div class="feld">
+      <label for="code">Zugangscode</label>
+      <div class="feld-eingabe">
+        <input id="code" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <button class="augen-knopf" id="augen" type="button" aria-pressed="false" aria-label="Code anzeigen" title="Code anzeigen"><svg class="auge-auf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="auge-zu" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20C5 20 1 12 1 12a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button>
+      </div>
+    </div>
+    <button class="knopf primaer" id="anmelden-knopf" type="submit">Anmelden</button>
+    <p class="meldung fehler" id="anmeldung-fehler" role="alert"></p>
+  </form>
+</section>
+
+<section id="panel" class="stapel" hidden>
+  <div class="kopfzeile"><h1>Seminarraum</h1></div>
+
+  <section class="karte stapel" style="gap:10px">
+    <div class="sr-zeile">
+      <select id="plan-wahl" aria-label="Plan auswählen"></select>
+      <button class="knopf primaer" id="plan-neu" type="button">+ Neu</button>
+    </div>
+    <div class="sr-zeile" id="plan-daten" hidden>
+      <input type="text" id="plan-name" maxlength="60" placeholder="Name des Plans" aria-label="Name des Plans">
+      <input type="date" id="plan-datum" aria-label="Datum">
+    </div>
+    <div class="sr-zeile" style="justify-content:space-between"><span class="sr-stand" id="stand" aria-live="polite"></span><button class="knopf" id="plan-loeschen" type="button" style="min-height:36px">Plan löschen</button></div>
+  </section>
+
+  <section class="karte stapel" id="werkzeug" hidden style="gap:10px">
+    <div class="sr-leiste" aria-label="Vorlage laden">
+      <span class="sr-hinweis" style="align-self:center">Vorlage:</span>
+      <button class="knopf" data-vorlage="theater" type="button">Theater</button>
+      <button class="knopf" data-vorlage="parlament" type="button">Parlament</button>
+      <button class="knopf" data-vorlage="u" type="button">U-Form</button>
+      <button class="knopf" data-vorlage="tafel" type="button">Tafel</button>
+      <button class="knopf" data-vorlage="leer" type="button">Leer</button>
+    </div>
+    <div class="sr-leiste">
+      <button class="knopf" id="neu-stuhl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z"/><path d="M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5"/></svg>Stuhl</button>
+      <button class="knopf" id="neu-tisch" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="6" rx="1"/><path d="M6 14v5M18 14v5"/></svg>Tisch</button>
+      <span class="sr-zahl" id="zahl"></span>
+    </div>
+  </section>
+
+  <div class="sr-karte" id="saal-karte" hidden>
+    <svg id="saal" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan des Seminarraums mit Tischen und Stühlen">
+      <defs><pattern id="raster" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="var(--line)" stroke-width="0.4"/></pattern></defs>
+      <g id="welt">
+        <polygon points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="#fffff0" stroke="none"/>
+        <polygon points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
+        <g stroke="#1B7F3B" stroke-width="3"><line x1="32" y1="0" x2="57" y2="0"/><line x1="6.5" y1="55" x2="8.6" y2="73"/><line x1="13" y1="115" x2="15.5" y2="137"/><line x1="18.8" y1="186" x2="17.6" y2="208"/><line x1="16.4" y1="226" x2="15" y2="247"/><line x1="45" y1="290.3" x2="70" y2="290.3"/></g>
+        <g font-size="5" fill="#757575" font-family="Barlow, sans-serif" text-anchor="middle">
+          <text x="80" y="-3">Foyer</text><text x="80" y="298">Ausgang Vorbereich</text>
+          <text x="-6" y="150" transform="rotate(-90 -6 150)">Tribüne</text>
+          <text x="166" y="90" transform="rotate(90 166 90)">Außen</text>
+        </g>
+        <g id="moebel"></g>
+      </g>
+    </svg>
+    <div class="sr-auswahl" id="auswahl-leiste" hidden>
+      <span id="auswahl-text"></span>
+      <button class="knopf" id="drehen" type="button">Drehen</button>
+      <button class="knopf" id="kopieren" type="button">Kopieren</button>
+      <button class="knopf" id="entfernen" type="button">Entfernen</button>
+    </div>
+    <div class="sr-zoom"><button type="button" id="zoom-rein" aria-label="Vergrößern">+</button><button type="button" id="zoom-raus" aria-label="Verkleinern">−</button><button type="button" id="zoom-ganz" aria-label="Ganzen Saal zeigen" style="font-size:14px">Alles</button></div>
+  </div>
+  <p class="sr-hinweis" id="hilfe" hidden>Ein Kästchen ist 1 × 1 m. Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben, freie Fläche ziehen zum Bewegen, mit zwei Fingern zoomen. Alles wird automatisch gespeichert.</p>
+  <p class="muted" id="keine-plaene" hidden>Noch kein Plan angelegt. Tippe auf „Neuer Plan“.</p>
+</section>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { firebaseConfig } from "./js/config.js";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js";
+import { leisteStarten } from "./js/leiste.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const wurzel = document.documentElement;
+let gemerkt = null;
+try { gemerkt = localStorage.getItem("hkh-thema"); } catch (e) {}
+wurzel.dataset.theme = (gemerkt ? gemerkt === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const istRechteFehler = (err) => /PERMISSION_DENIED/i.test(`${err?.code ?? ""} ${err?.message ?? ""}`);
+function anmeldeFehler(err) {
+  if (istRechteFehler(err)) return "Der Code stimmt nicht.";
+  switch (err?.code) {
+    case "auth/network-request-failed": return "Keine Verbindung zum Server.";
+    case "auth/too-many-requests": return "Zu viele Versuche. Bitte warte einen Moment.";
+    default: return "Anmeldung hat nicht geklappt. Bitte noch einmal versuchen.";
+  }
+}
+let anmeldungLaeuft = false;
+function zeigeBereich(angemeldet) {
+  $("pruefung").hidden = true;
+  $("anmeldung").hidden = angemeldet;
+  $("panel").hidden = !angemeldet;
+}
+
+
+/* ---------- Seminarraum: Pläne mit Tischen und Stühlen ----------
+   Maße in Dezimetern (1 Einheit = 10 cm), der Saal ist rund 16 × 29 m groß.
+   Ein Plan speichert seine Möbel als Text: [[art, x, y, drehung], …], art "s" = Stuhl, "t" = Tisch. */
+const MASS = { s: { w: 5, h: 5, farbe: "#378ADD", name: "Stuhl" }, t: { w: 16, h: 8, farbe: "#BA7517", name: "Tisch" } };
+const SAAL = { x: -10, y: -10, w: 182, h: 312 };
+let ICH = null, PLAENE = {}, AKTIV = null, MOEBEL = [], WAHL = null, ansicht = { ...SAAL };
+let speicherZeit = null, letzterText = "";
+const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const heute = () => new Date().toISOString().slice(0, 10);
+
+async function starten() {
+  let s = null;
+  try { s = await sitzung(); } catch (err) { console.error(err); }
+  if (!s) { zeigeBereich(false); return; }
+  if (!darf(s, "seminarraum")) {
+    zeigeBereich(false);
+    $("anmeldung-fehler").textContent = "Dieser Zugang darf den Seminarraum nicht planen.";
+    return;
+  }
+  ICH = s;
+  leisteStarten(s, "seminarraum");
+  zeigeBereich(true);
+  onValue(ref(db, "seminarraum/plaene"), (snap) => {
+    PLAENE = snap.val() ?? {};
+    if (AKTIV && !PLAENE[AKTIV]) AKTIV = null;
+    if (!AKTIV) {
+      let gemerkt = null; try { gemerkt = localStorage.getItem("hkh-seminar-plan"); } catch (e) {}
+      AKTIV = PLAENE[gemerkt] ? gemerkt : (sortiert()[0]?.[0] ?? null);
+      if (AKTIV) planLaden();
+    } else if (!speicherZeit && PLAENE[AKTIV].moebel !== letzterText) planLaden();   /* jemand anderes hat geändert */
+    listeZeichnen();
+  }, async (err) => { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Pläne konnten nicht geladen werden."; });
+}
+
+const sortiert = () => Object.entries(PLAENE).sort(([, a], [, b]) => String(b.datum || "").localeCompare(String(a.datum || "")) || (b.ts || 0) - (a.ts || 0));
+const datumText = (d) => d ? new Date(d + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }) : "ohne Datum";
+
+function listeZeichnen() {
+  const l = sortiert();
+  $("plan-wahl").innerHTML = l.map(([id, p]) => `<option value="${esc(id)}"${id === AKTIV ? " selected" : ""}>${esc(p.name)} · ${esc(datumText(p.datum))}</option>`).join("");
+  $("plan-wahl").hidden = !l.length;
+  const da = !!AKTIV;
+  ["plan-daten", "werkzeug", "saal-karte", "hilfe", "plan-loeschen"].forEach((k) => { $(k).hidden = !da; });
+  $("keine-plaene").hidden = da;
+  if (da) {
+    const p = PLAENE[AKTIV];
+    if (document.activeElement !== $("plan-name")) $("plan-name").value = p.name || "";
+    if (document.activeElement !== $("plan-datum")) $("plan-datum").value = p.datum || "";
+  }
+}
+
+function planLaden() {
+  const p = PLAENE[AKTIV];
+  try { localStorage.setItem("hkh-seminar-plan", AKTIV); } catch (e) {}
+  try { MOEBEL = JSON.parse(p?.moebel || "[]").filter((m) => MASS[m[0]]); } catch (e) { MOEBEL = []; }
+  letzterText = p?.moebel || "[]";
+  WAHL = null;
+  zeichnen();
+}
+
+/* Automatisch speichern, kurz nachdem etwas geändert wurde */
+function merken() {
+  $("stand").textContent = "Wird gespeichert …";
+  clearTimeout(speicherZeit);
+  speicherZeit = setTimeout(jetztSpeichern, 700);
+}
+async function jetztSpeichern() {
+  clearTimeout(speicherZeit); speicherZeit = null;
+  if (!AKTIV || !PLAENE[AKTIV]) return;
+  const text = JSON.stringify(MOEBEL.map((m) => [m[0], Math.round(m[1] * 10) / 10, Math.round(m[2] * 10) / 10, m[3] % 360]));
+  const name = $("plan-name").value.trim().slice(0, 60) || PLAENE[AKTIV].name || "Plan";
+  letzterText = text;
+  try {
+    await update(ref(db, `seminarraum/plaene/${AKTIV}`), { moebel: text, name, datum: $("plan-datum").value || "", ts: Date.now(), von: String(ICH.name || "Admin").slice(0, 40) });
+    $("stand").textContent = "Gespeichert";
+  } catch (err) {
+    console.error(err);
+    if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Speichern hat nicht geklappt. Bitte Verbindung prüfen.";
+  }
+}
+
+$("plan-wahl").addEventListener("change", async () => { if (speicherZeit) await jetztSpeichern(); AKTIV = $("plan-wahl").value; planLaden(); listeZeichnen(); ganzerSaal(); });
+$("plan-neu").addEventListener("click", async () => {
+  if (speicherZeit) await jetztSpeichern();
+  const id = neueId();
+  const p = { name: "Neuer Plan", datum: heute(), moebel: "[]", ts: Date.now(), von: String(ICH.name || "Admin").slice(0, 40) };
+  try {
+    await update(ref(db, `seminarraum/plaene/${id}`), p);
+    AKTIV = id; PLAENE[id] = p; planLaden(); listeZeichnen(); ganzerSaal();
+    $("plan-name").focus(); $("plan-name").select();
+  } catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Plan konnte nicht angelegt werden."; }
+});
+$("plan-name").addEventListener("input", merken);
+$("plan-datum").addEventListener("change", merken);
+let loeschBereit = null;
+$("plan-loeschen").addEventListener("click", async () => {
+  const k = $("plan-loeschen");
+  if (!loeschBereit) { k.textContent = "Wirklich löschen?"; loeschBereit = setTimeout(() => { k.textContent = "Plan löschen"; loeschBereit = null; }, 6000); return; }
+  clearTimeout(loeschBereit); loeschBereit = null; k.textContent = "Plan löschen";
+  clearTimeout(speicherZeit); speicherZeit = null;
+  try { await update(ref(db), { [`seminarraum/plaene/${AKTIV}`]: null }); AKTIV = null; }
+  catch (err) { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Löschen hat nicht geklappt."; }
+});
+
+/* ---------- Zeichnen ---------- */
+const NS = "http://www.w3.org/2000/svg";
+function zeichnen() {
+  const g = $("moebel");
+  g.innerHTML = MOEBEL.map((m, i) => {
+    const d = MASS[m[0]], gew = i === WAHL;
+    const greif = Math.max(d.w, 9), greifH = Math.max(d.h, 9);
+    return `<g data-i="${i}" transform="translate(${m[1]} ${m[2]}) rotate(${m[3]})" style="cursor:move">
+      <rect x="${-greif / 2}" y="${-greifH / 2}" width="${greif}" height="${greifH}" fill="transparent"/>
+      <rect x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${m[0] === "s" ? 1.2 : 0.6}" fill="${d.farbe}" fill-opacity="${m[0] === "s" ? 0.8 : 0.4}" stroke="${gew ? "#B3261E" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/>
+      ${m[0] === "s" ? `<rect x="-2.5" y="1.6" width="5" height="0.9" fill="${d.farbe}"/>` : ""}
+    </g>`;
+  }).join("");
+  const z = (a) => MOEBEL.filter((m) => m[0] === a).length;
+  $("zahl").textContent = `${z("s")} Stühle · ${z("t")} Tische`;
+  const w = WAHL !== null && MOEBEL[WAHL];
+  $("auswahl-leiste").hidden = !w;
+  $("auswahl-text").textContent = w ? MASS[w[0]].name : "";
+  ansichtSetzen();
+}
+function ansichtSetzen() { $("saal").setAttribute("viewBox", `${ansicht.x} ${ansicht.y} ${ansicht.w} ${ansicht.h}`); }
+function ganzerSaal() { ansicht = { ...SAAL }; ansichtSetzen(); }
+function zoomen(f, cx, cy) {
+  const nw = Math.min(Math.max(ansicht.w * f, 30), SAAL.w * 1.6), k = nw / ansicht.w;
+  cx ??= ansicht.x + ansicht.w / 2; cy ??= ansicht.y + ansicht.h / 2;
+  ansicht = { x: cx - (cx - ansicht.x) * k, y: cy - (cy - ansicht.y) * k, w: nw, h: ansicht.h * k };
+  ansichtSetzen();
+}
+$("zoom-rein").onclick = () => zoomen(1 / 1.4);
+$("zoom-raus").onclick = () => zoomen(1.4);
+$("zoom-ganz").onclick = ganzerSaal;
+
+/* Neue Teile erscheinen in der Mitte der aktuellen Ansicht */
+function hinzufuegen(art) {
+  const x = Math.round(ansicht.x + ansicht.w / 2), y = Math.round(ansicht.y + ansicht.h / 2);
+  MOEBEL.push([art, x, y, 0]); WAHL = MOEBEL.length - 1; zeichnen(); merken();
+}
+$("neu-stuhl").onclick = () => hinzufuegen("s");
+$("neu-tisch").onclick = () => hinzufuegen("t");
+$("drehen").onclick = () => { if (WAHL === null) return; MOEBEL[WAHL][3] = (MOEBEL[WAHL][3] + 45) % 360; zeichnen(); merken(); };
+$("kopieren").onclick = () => { if (WAHL === null) return; const m = MOEBEL[WAHL]; MOEBEL.push([m[0], m[1] + (m[0] === "t" ? 0 : 6), m[2] + (m[0] === "t" ? 10 : 0), m[3]]); WAHL = MOEBEL.length - 1; zeichnen(); merken(); };
+$("entfernen").onclick = () => { if (WAHL === null) return; MOEBEL.splice(WAHL, 1); WAHL = null; zeichnen(); merken(); };
+
+/* Vorlagen: ersetzen die Möbel des Plans. Vorher einmal nachfragen, wenn schon etwas drinsteht. */
+const VORLAGEN = {
+  leer: () => [],
+  theater: () => { const a = []; for (let y = 25; y <= 160; y += 9) for (let x = 27; x <= 152; x += 6) { if (x > 80 && x < 92) continue; a.push(["s", x, y, 0]); } return a; },
+  parlament: () => { const a = []; for (let y = 30; y <= 160; y += 18) for (const x of [36, 54, 108, 126]) { a.push(["t", x, y, 0]); a.push(["s", x - 4, y + 7, 0]); a.push(["s", x + 4, y + 7, 0]); } return a; },
+  u: () => { const a = []; for (let y = 40; y <= 136; y += 16) { a.push(["t", 42, y, 90]); a.push(["s", 34, y - 4, 270]); a.push(["s", 34, y + 4, 270]); a.push(["t", 132, y, 90]); a.push(["s", 140, y - 4, 90]); a.push(["s", 140, y + 4, 90]); } for (let x = 55; x <= 120; x += 16) { a.push(["t", x, 148, 0]); a.push(["s", x - 4, 155, 0]); a.push(["s", x + 4, 155, 0]); } return a; },
+  tafel: () => { const a = []; for (let r = 0; r < 3; r++) { const x = 45 + r * 36; for (let y = 30; y <= 158; y += 16) { a.push(["t", x, y, 90]); for (const dy of [-4, 4]) { a.push(["s", x - 8, y + dy, 270]); a.push(["s", x + 8, y + dy, 90]); } } } return a; },
+};
+let vorlageBereit = null;
+document.querySelectorAll("[data-vorlage]").forEach((b) => b.addEventListener("click", () => {
+  const v = b.dataset.vorlage;
+  if (MOEBEL.length && vorlageBereit !== v) {
+    document.querySelectorAll("[data-vorlage]").forEach((x) => { x.textContent = x.dataset.text || x.textContent; });
+    b.dataset.text = b.dataset.text || b.textContent; b.textContent = "Ersetzen?"; vorlageBereit = v;
+    setTimeout(() => { if (vorlageBereit === v) { b.textContent = b.dataset.text; vorlageBereit = null; } }, 5000);
+    return;
+  }
+  if (b.dataset.text) b.textContent = b.dataset.text;
+  vorlageBereit = null;
+  MOEBEL = VORLAGEN[v](); WAHL = null; zeichnen(); merken();
+}));
+
+/* ---------- Bedienen: Teil ziehen, Fläche schieben, mit zwei Fingern zoomen ---------- */
+const svg = $("saal");
+const punkt = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform($("welt").getScreenCTM().inverse()); };
+const finger = new Map();
+let zug = null, pinch = null;
+svg.addEventListener("pointerdown", (e) => {
+  finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  svg.setPointerCapture(e.pointerId);
+  if (finger.size === 2) {
+    const [a, b] = [...finger.values()];
+    pinch = { abstand: Math.hypot(a.x - b.x, a.y - b.y), w: ansicht.w };
+    if (zug?.teil && zug.bewegt) merken();
+    zug = null; return;
+  }
+  const g = e.target.closest("g[data-i]");
+  const p = punkt(e);
+  if (g) {
+    const i = +g.dataset.i; WAHL = i;
+    zug = { teil: true, i, dx: MOEBEL[i][1] - p.x, dy: MOEBEL[i][2] - p.y, bewegt: false };
+    zeichnen();
+  } else {
+    zug = { teil: false, sx: e.clientX, sy: e.clientY, ax: ansicht.x, ay: ansicht.y, bewegt: false };
+  }
+});
+svg.addEventListener("pointermove", (e) => {
+  if (!finger.has(e.pointerId)) return;
+  finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && finger.size === 2) {
+    const [a, b] = [...finger.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    const mitte = punkt({ clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 });
+    zoomen((pinch.w * pinch.abstand / Math.max(d, 1)) / ansicht.w, mitte.x, mitte.y);
+    return;
+  }
+  if (!zug) return;
+  if (zug.teil) {
+    const p = punkt(e);
+    MOEBEL[zug.i][1] = Math.round(p.x + zug.dx); MOEBEL[zug.i][2] = Math.round(p.y + zug.dy);
+    zug.bewegt = true;
+    const g = $("moebel").querySelector(`g[data-i="${zug.i}"]`);
+    if (g) g.setAttribute("transform", `translate(${MOEBEL[zug.i][1]} ${MOEBEL[zug.i][2]}) rotate(${MOEBEL[zug.i][3]})`);
+  } else {
+    const r = svg.getBoundingClientRect(), k = ansicht.w / r.width;
+    if (Math.abs(e.clientX - zug.sx) + Math.abs(e.clientY - zug.sy) > 4) zug.bewegt = true;
+    ansicht.x = zug.ax - (e.clientX - zug.sx) * Math.max(k, ansicht.h / r.height);
+    ansicht.y = zug.ay - (e.clientY - zug.sy) * Math.max(k, ansicht.h / r.height);
+    ansichtSetzen();
+  }
+});
+function loslassen(e) {
+  finger.delete(e.pointerId);
+  if (finger.size < 2) pinch = null;
+  if (!zug) return;
+  if (zug.teil && zug.bewegt) merken();
+  if (!zug.teil && !zug.bewegt && WAHL !== null) { WAHL = null; zeichnen(); }
+  zug = null;
+}
+svg.addEventListener("pointerup", loslassen);
+svg.addEventListener("pointercancel", loslassen);
+svg.addEventListener("wheel", (e) => { e.preventDefault(); const p = punkt(e); zoomen(e.deltaY > 0 ? 1.15 : 1 / 1.15, p.x, p.y); }, { passive: false });
+window.addEventListener("keydown", (e) => {
+  if (WAHL === null || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); $("entfernen").click(); }
+  if (e.key === "r" || e.key === "R") $("drehen").click();
+});
+window.addEventListener("pagehide", () => { if (speicherZeit) jetztSpeichern(); });
+
+starten();
+/* Augen-Taste: der Code lässt sich zum Nachsehen kurz sichtbar machen. Nach dem Anmelden wird er wieder verdeckt. */
+function augenTaste(knopfId, feldId) {
+  const knopf = $(knopfId);
+  const feld = $(feldId);
+  const setzen = (sichtbar) => {
+    feld.type = sichtbar ? "text" : "password";
+    knopf.setAttribute("aria-pressed", String(sichtbar));
+    const text = sichtbar ? "Code verbergen" : "Code anzeigen";
+    knopf.setAttribute("aria-label", text);
+    knopf.title = text;
+  };
+  knopf.addEventListener("click", () => {
+    setzen(feld.type === "password");
+    feld.focus();
+  });
+  return () => setzen(false);
+}
+const codeVerbergen = augenTaste("augen", "code");
+
+$("formular").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const feld = $("code");
+  const knopf = $("anmelden-knopf");
+  const fehler = $("anmeldung-fehler");
+  const code = feld.value.trim();
+  fehler.textContent = "";
+  if (!code) {
+    fehler.textContent = "Bitte den Zugangscode eingeben.";
+    return;
+  }
+  anmeldungLaeuft = true;
+  knopf.disabled = true;
+  try {
+    await zugangAnmelden(code);
+    feld.value = "";
+    codeVerbergen();
+    await starten();
+  } catch (err) {
+    console.error(err);
+    fehler.textContent = anmeldeFehler(err);
+    await signOut(auth).catch(() => {});
+  } finally {
+    anmeldungLaeuft = false;
+    knopf.disabled = false;
+  }
+});
+/* Lehnt die Datenbank den Zugang ab (z. B. weil der Code geändert wurde), wird abgemeldet */
+async function zugangAbgelaufen(err) {
+  if (!istRechteFehler(err)) return false;
+  $("anmeldung-fehler").textContent = "Dein Zugang ist nicht mehr gültig. Bitte den Code neu eingeben.";
+  await abmelden().catch(() => {});
+  zeigeBereich(false);
+  return true;
+}
+
+</script>
+</body>
+</html>
