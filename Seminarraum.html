@@ -323,6 +323,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
     </div>
   </div>
   <p class="sr-massstab" id="massstab" hidden>Ein Kästchen entspricht 1 × 1 m</p>
+  <p class="sr-grenze" id="konflikt-text" role="status" hidden></p>
   <p class="sr-hinweis" id="hilfe" hidden></p>
 
   <section class="karte stapel" id="notiz-karte" hidden style="gap:6px">
@@ -436,7 +437,7 @@ function passt(neu, ersetzen = false) {
   clearTimeout(grenzeZeit); grenzeZeit = setTimeout(() => { $("grenze-text").hidden = true; }, 6000);
   return false;
 }
-const moebelText = () => JSON.stringify(MOEBEL.map((m) => { const a = [m[0], Math.round(m[1] * 10) / 10, Math.round(m[2] * 10) / 10, m[3] % 360]; if (m[4]) a.push(m[4]); return a; }));
+const moebelText = () => JSON.stringify(MOEBEL.map((m) => { const a = [m[0], Math.round(m[1] * 100) / 100, Math.round(m[2] * 100) / 100, m[3] % 360]; if (m[4]) a.push(m[4]); return a; }));
 const punkteText = () => JSON.stringify(PUNKTE.map((p) => ({ x: Math.round(p.x), y: Math.round(p.y), t: String(p.t).slice(0, 80) })));
 let speicherZeit = null, letzterText = null;
 const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -520,7 +521,7 @@ const TOUR = [
   { ziel: ["#neu-stuhl", "#neu-tisch", "#neu-bildschirm", "#neu-pult", "#neu-stehtisch"], titel: "Einzelne Teile", text: "Diese Knöpfe setzen ein einzelnes Teil in die Mitte des Bildes: Stuhl, Tisch, Bildschirm, Rednerpult (80 × 80 cm) oder runden Stehtisch. Von dort ziehen Sie das Teil an die gewünschte Stelle. Bildschirme lassen sich wie Tische drehen; die helle Kante zeigt die Bildseite." },
   { ziel: ['[data-gruppe="stuhlreihe"]', '[data-gruppe="tischreihe"]', '[data-gruppe="insel"]'], titel: "Reihen und Tischinseln", text: "Hiermit fügen Sie mehrere Teile auf einmal ein: eine Stuhlreihe, eine Tischreihe oder eine Tischinsel aus 2 bis 4 zusammengestellten Tischen. Für einen einzelnen Tisch mit Stühlen wählen Sie „Tischreihe“ mit einem Tisch. Es öffnet sich eine Vorschau. Dort tippen Sie die Stühle an, die nicht gebraucht werden. Diese werden rot und kommen nicht mit. Zum Schluss tippen Sie auf „Einfügen“." },
   { ziel: ["#neu-notiz"], titel: "Notiz", text: "Mit diesem Knopf setzen Sie einen Hinweis an eine bestimmte Stelle im Raum, zum Beispiel „Rednerpult hier“. Der Hinweis erscheint als nummerierte Stecknadel. Den Text sehen Sie, wenn Sie die Nadel antippen oder nah genug heranzoomen." },
-  { ziel: ["#saal"], titel: "Der Raum", text: "Dies ist der Seminarraum von oben. Ein Kästchen entspricht 1 × 1 Meter. Ziehen Sie Tische und Stühle mit dem Finger oder der Maus an ihren Platz. Wenn Sie ein Teil antippen, erscheinen unten die Knöpfe „Drehen“, „Kopieren“ und „Entfernen“. In der Nähe einer schrägen Wand richtet sich ein Teil beim Drehen genau an der Wand aus. Ziehen Sie auf einer freien Fläche, verschiebt sich das ganze Bild. Der rot markierte Streifen ist der Fluchtweg: Dort können keine Tische oder Stühle stehen. Teile lassen sich auch nicht übereinander stellen." },
+  { ziel: ["#saal"], titel: "Der Raum", text: "Dies ist der Seminarraum von oben. Ein Kästchen entspricht 1 × 1 Meter. Ziehen Sie Tische und Stühle mit dem Finger oder der Maus an ihren Platz. Wenn Sie ein Teil antippen, erscheinen unten die Knöpfe „Drehen“, „Kopieren“ und „Entfernen“. In der Nähe einer schrägen Wand richtet sich ein Teil beim Drehen genau an der Wand aus. Ziehen Sie auf einer freien Fläche, verschiebt sich das ganze Bild. Der rot markierte Streifen ist der Fluchtweg und muss frei bleiben. Steht ein Teil im Fluchtweg oder auf einem anderen Teil, wird es rot. Dann verschieben Sie es bitte an einen freien Platz." },
   { ziel: ["#saal"], titel: "Türen", text: "Die Türen zum Foyer, zur Tribüne und nach draußen sind am Rand des Raums eingezeichnet. Tippen Sie auf den kleinen Knopf außen neben einer Tür, um festzulegen, ob sie während der Veranstaltung offen oder geschlossen sein soll. Jedes Antippen wechselt: grau = nicht festgelegt, grün = auf, rot = zu." },
   { ziel: ["#rueckgaengig", "#wiederholen"], titel: "Rückgängig und Wiederherstellen", text: "Mit dem oberen Pfeil machen Sie den letzten Schritt rückgängig, zum Beispiel wenn versehentlich etwas verschoben oder gelöscht wurde. Mit dem Pfeil darunter stellen Sie ihn wieder her." },
   { ziel: ["#zoom-rein", "#zoom-raus", "#zoom-ganz"], titel: "Vergrößern und verkleinern", text: "Mit „+“ und „−“ vergrößern oder verkleinern Sie das Bild. Auf dem Handy geht das auch mit zwei Fingern. Der dritte Knopf zeigt wieder den ganzen Raum." },
@@ -763,13 +764,30 @@ function auswahlVon(i) {
   if (m[4] && (m[0] === "t" || !gruppeHatTisch(m[4]))) return MOEBEL.map((x, j) => (x[4] === m[4] ? j : -1)).filter((j) => j >= 0);
   return [i];
 }
+/* Welche Teile stehen übereinander oder im Fluchtweg? */
+function konflikte() {
+  const rot = new Set(), E = MOEBEL.map(ecken), R = MOEBEL.map(radius);
+  MOEBEL.forEach((m, i) => {
+    if (FLUCHT.some((F) => !getrennt(E[i], F))) rot.add(i);
+    for (let j = i + 1; j < MOEBEL.length; j++) {
+      const o = MOEBEL[j];
+      if (Math.hypot(o[1] - m[1], o[2] - m[2]) > R[i] + R[j]) continue;
+      if (!getrennt(E[i], E[j])) { rot.add(i); rot.add(j); }
+    }
+  });
+  return rot;
+}
 function zeichnen() {
   const gewaehlt = new Set(WAHL !== null ? auswahlVon(WAHL) : []);
+  const rot = konflikte();
+  $("konflikt-text").hidden = !rot.size;
+  $("konflikt-text").textContent = rot.size ? `${rot.size} ${rot.size === 1 ? "Teil steht" : "Teile stehen"} übereinander oder im Fluchtweg (rot markiert). Bitte verschieben.` : "";
   $("moebel").innerHTML = MOEBEL.map((m, i) => {
-    const d = MASS[m[0]], gew = gewaehlt.has(i), gw = Math.max(d.w, 9), gh = Math.max(d.h, 9);
+    const gew = gewaehlt.has(i), r = rot.has(i), gw = Math.max(MASS[m[0]].w, 9), gh = Math.max(MASS[m[0]].h, 9);
+    const d = r ? { ...MASS[m[0]], farbe: "#E53935" } : MASS[m[0]];
     return `<g data-i="${i}" transform="translate(${m[1]} ${m[2]}) rotate(${m[3]})" style="cursor:move">
       <rect x="${-gw / 2}" y="${-gh / 2}" width="${gw}" height="${gh}" fill="transparent"/>
-      ${d.rund ? `<circle r="${d.w / 2}" fill="${d.farbe}" fill-opacity="0.45" stroke="${gew ? "#B3261E" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/><circle r="0.8" fill="${d.farbe}"/>` : `<rect x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${m[0] === "s" ? 1.2 : 0.6}" fill="${d.farbe}" fill-opacity="${m[0] === "s" ? 0.8 : m[0] === "b" || m[0] === "p" ? 0.85 : 0.4}" stroke="${gew ? "#B3261E" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/>`}
+      ${d.rund ? `<circle r="${d.w / 2}" fill="${d.farbe}" fill-opacity="0.45" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/><circle r="0.8" fill="${d.farbe}"/>` : `<rect x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${m[0] === "s" ? 1.2 : 0.6}" fill="${d.farbe}" fill-opacity="${r ? 0.75 : m[0] === "s" ? 0.8 : m[0] === "b" || m[0] === "p" ? 0.85 : 0.4}" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/>`}
       ${m[0] === "s" ? `<rect x="-2.5" y="1.6" width="5" height="0.9" fill="${d.farbe}"/>` : ""}
       ${m[0] === "p" ? `<rect x="-3" y="-3" width="6" height="3.2" rx="0.4" fill="#fff" fill-opacity="0.7"/><path d="M-4 3.2H4" stroke="#fff" stroke-width="0.6"/>` : ""}
       ${m[0] === "b" ? `<rect x="${-d.w / 2 + 0.6}" y="${d.h / 2 - 0.9}" width="${d.w - 1.2}" height="0.5" fill="#90CAF9"/>` : ""}
@@ -896,7 +914,7 @@ function getrennt(A, B) {
   }
   return false;
 }
-const radius = (m) => Math.hypot(MASS[m[0]].w, MASS[m[0]].h) / 2;
+function radius(m) { return Math.hypot(MASS[m[0]].w, MASS[m[0]].h) / 2; }
 /* Liefert "flucht" oder "belegt", wenn eines der Teile nicht stehen darf; ohne: Indizes, die nicht zählen (die bewegten selbst) */
 function hindernis(teile, ohne = new Set()) {
   for (const m of teile) {
@@ -1094,9 +1112,7 @@ $("drehen").onclick = () => {
   const ids = auswahlVon(WAHL);
   const cx = ids.reduce((s, j) => s + MOEBEL[j][1], 0) / ids.length, cy = ids.reduce((s, j) => s + MOEBEL[j][2], 0) / ids.length;
   const delta = drehSchritt(cx, cy, MOEBEL[WAHL][3]);
-  const neu = ids.map((j) => { const m = MOEBEL[j], [dx, dy] = drehe(m[1] - cx, m[2] - cy, delta); return [m[0], Math.round((cx + dx) * 10) / 10, Math.round((cy + dy) * 10) / 10, Math.round(((m[3] + delta) % 360) * 100) / 100, m[4]]; });
-  const grund = hindernis(neu, new Set(ids));
-  if (grund) { hinweis("Drehen geht hier nicht. " + GRUND[grund]); return; }
+  const neu = ids.map((j) => { const m = MOEBEL[j], [dx, dy] = drehe(m[1] - cx, m[2] - cy, delta); return [m[0], Math.round((cx + dx) * 100) / 100, Math.round((cy + dy) * 100) / 100, Math.round(((m[3] + delta) % 360) * 100) / 100, m[4]]; });
   ids.forEach((j, k) => { MOEBEL[j][1] = neu[k][1]; MOEBEL[j][2] = neu[k][2]; MOEBEL[j][3] = neu[k][3]; });
   zeichnen(); merken();
 };
@@ -1230,15 +1246,15 @@ svg.addEventListener("pointermove", (e) => {
   } else if (zug.art === "teil") {
     const p = punkt(e), dx = p.x - zug.px, dy = p.y - zug.py;
     if (Math.abs(dx) + Math.abs(dy) > 0.5) zug.bewegt = true;
-    let neu = zug.ids.map((j, k) => [MOEBEL[j][0], Math.round(zug.start[k][0] + dx), Math.round(zug.start[k][1] + dy), zug.start[k][2], MOEBEL[j][4]]);
+    const vx = Math.round(dx), vy = Math.round(dy);   /* ein gemeinsamer Versatz, damit gedrehte Reihen sauber parallel bleiben */
+    let neu = zug.ids.map((j, k) => [MOEBEL[j][0], Math.round((zug.start[k][0] + vx) * 100) / 100, Math.round((zug.start[k][1] + vy) * 100) / 100, zug.start[k][2], MOEBEL[j][4]]);
     let platz = null;
     if (EINRASTEN && zug.ids.length === 1 && neu[0][0] === "s") {
       const pl = einrastPlatz(zug.start[0][0] + dx, zug.start[0][1] + dy);
       if (pl) { const ein = [["s", Math.round(pl.x * 10) / 10, Math.round(pl.y * 10) / 10, pl.r, neu[0][4]]]; if (!hindernis(ein, zug.ohne)) { neu = ein; platz = pl; } }
     }
-    const grund = platz ? null : hindernis(neu, zug.ohne);
-    if (grund) zug.grund = grund;   /* bleibt am letzten freien Platz stehen */
-    else { zug.ids.forEach((j, k) => { MOEBEL[j][1] = neu[k][1]; MOEBEL[j][2] = neu[k][2]; MOEBEL[j][3] = neu[k][3]; }); zug.platz = platz; zug.grund = null; }
+    /* Ineinanderschieben ist erlaubt; nach dem Loslassen wird alles rot, was übereinander oder im Fluchtweg steht */
+    zug.ids.forEach((j, k) => { MOEBEL[j][1] = neu[k][1]; MOEBEL[j][2] = neu[k][2]; MOEBEL[j][3] = neu[k][3]; }); zug.platz = platz;
     zug.ids.forEach((j) => { const g = $("moebel").querySelector(`g[data-i="${j}"]`); if (g) g.setAttribute("transform", `translate(${MOEBEL[j][1]} ${MOEBEL[j][2]}) rotate(${MOEBEL[j][3]})`); });
   } else {
     const r = svg.getBoundingClientRect(), k = Math.max(ansicht.w / r.width, ansicht.h / r.height);
@@ -1252,7 +1268,6 @@ function loslassen(e) {
   finger.delete(e.pointerId);
   if (finger.size < 2) pinch = null;
   if (!zug) return;
-  if (zug.art === "teil" && zug.grund) hinweis(GRUND[zug.grund]);
   if (zug.art === "teil" && zug.bewegt) {
     const m = MOEBEL[zug.i];
     if (zug.ids.length === 1 && m[0] === "s") {
