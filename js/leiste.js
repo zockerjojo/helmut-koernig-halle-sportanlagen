@@ -107,7 +107,7 @@ export function leisteStarten(sitz, aktiv = "") {
   const vorladen = () => {
     if (navigator.connection?.saveData) return;
     const ziele = bereiche.filter((f) => f.id !== aktiv && f.id !== "admin").map((f) => f.seite);
-    if (bereiche.some((f) => f.id === "arbeitsplan" || f.id === "veranstaltung")) ziele.push("./bilder/gelaende-aussen.webp", "./bilder/hallenplan-ebene-4.svg", "./bilder/gelaende-voll-neu.webp", "./bilder/neubau-eg.svg");
+    if (bereiche.some((f) => f.id === "arbeitsplan" || f.id === "veranstaltung")) ziele.push("./bilder/gelaende-aussen.webp", "./bilder/hallenplan-ebene-4.svg?v=2", "./bilder/gelaende-voll-neu.webp", "./bilder/neubau-eg.svg?v=2");
     ziele.forEach((z) => { const l = document.createElement("link"); l.rel = "prefetch"; l.href = z; document.head.appendChild(l); });
   };
   (window.requestIdleCallback || ((f) => setTimeout(f, 2500)))(vorladen, { timeout: 6000 });

@@ -12,12 +12,12 @@
  <rect x="465" y="95" width="140" height="90" fill="#fffff0" stroke="#757575" stroke-width="8"/>
  <g stroke="#000" stroke-width="1.6"><line x1="485" y1="105" x2="485" y2="178"/><line x1="505" y1="105" x2="505" y2="178"/><line x1="525" y1="105" x2="525" y2="178"/><line x1="545" y1="105" x2="545" y2="178"/><line x1="565" y1="105" x2="565" y2="178"/><line x1="585" y1="105" x2="585" y2="178"/></g>
  <!-- Räume rechts -->
- <rect x="465" y="185" width="165" height="113" fill="#fffff0" stroke="#ff7fde" stroke-width="8"/>
- <rect x="465" y="298" width="165" height="137" fill="#fffff0" stroke="#ff7fde" stroke-width="8"/>
- <rect x="465" y="435" width="165" height="85" fill="#fffff0" stroke="#ff7fde" stroke-width="8"/>
+ <rect x="465" y="185" width="165" height="113" fill="#fffff0" stroke="#757575" stroke-width="8"/>
+ <rect x="465" y="298" width="165" height="137" fill="#fffff0" stroke="#757575" stroke-width="8"/>
+ <rect x="465" y="435" width="165" height="85" fill="#fffff0" stroke="#757575" stroke-width="8"/>
  <g font-size="21" text-anchor="middle" fill="#000"><text x="548" y="238">Trainerraum 1</text><text x="548" y="262" font-size="18">21,57 m²</text><text x="548" y="362">Besprechung</text><text x="548" y="386" font-size="18">26,14 m²</text><text x="548" y="474">Teeküche</text><text x="548" y="498" font-size="18">15,66 m²</text></g>
  <!-- WC-Block -->
- <polygon points="65,322 283,288 312,520 97,520 92,438" fill="#fffff0" stroke="#ff7fde" stroke-width="8" stroke-linejoin="round"/>
+ <polygon points="65,322 283,288 312,520 97,520 92,438" fill="#fffff0" stroke="#757575" stroke-width="8" stroke-linejoin="round"/>
  <g stroke="#757575" stroke-width="3"><line x1="190" y1="302" x2="205" y2="520"/><line x1="78" y1="380" x2="290" y2="372"/><line x1="92" y1="438" x2="300" y2="430"/></g>
  <g font-size="17" fill="#000" text-anchor="middle"><text x="130" y="352">WC E</text><text x="130" y="372" font-size="15">4,98 m²</text><text x="236" y="342">WC H</text><text x="236" y="362" font-size="15">10,60 m²</text><text x="140" y="470" font-size="15">Nebenraum</text><text x="140" y="490" font-size="15">9,07 m²</text><text x="255" y="470">WC D</text><text x="255" y="490" font-size="15">6,41 m²</text></g>
  <!-- Seminarraum -->
