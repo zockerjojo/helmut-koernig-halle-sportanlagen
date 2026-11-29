@@ -148,6 +148,7 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 .sr-vorlage .knopf{min-height:36px; padding:2px 10px; font-size:14px}
 .sr-zoom button svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; vertical-align:middle}
 .sr-zoom button[aria-pressed="false"]{opacity:.55}
+.sr-zoom button:disabled{opacity:.35; cursor:default}
 #notiz{width:100%; border:1px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font:inherit; padding:10px}
 .sr-tour-blende{position:fixed; z-index:89; border-radius:14px; box-shadow:0 0 0 200vmax rgba(0,0,0,.5); outline:3px solid #E8A317; pointer-events:none; transition:all .2s ease}
 .sr-tour{position:fixed; z-index:91; width:min(360px, calc(100vw - 24px)); background:var(--panel); color:var(--ink); border:2px solid #E8A317; border-radius:14px; padding:14px 16px; box-shadow:0 10px 30px rgba(0,0,0,.35); transition:top .2s ease, left .2s ease}
@@ -253,7 +254,7 @@ body.kunde .hkh-kopf{pointer-events:none}
       <div class="sr-felder">
         <label data-fuer="tischreihe">Tische nebeneinander <span class="sr-zahlwahl" data-feld="tische" data-min="1" data-max="12" data-wert="3"><button type="button" data-minus aria-label="Weniger">−</button><output>3</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
         <label data-fuer="insel">Tische in der Insel <span class="sr-zahlwahl" data-feld="inselTische" data-min="2" data-max="4" data-wert="2"><button type="button" data-minus aria-label="Weniger">−</button><output>2</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
-        <label data-fuer="tisch tischreihe">Plätze je Tischseite <span class="sr-zahlwahl" data-feld="proSeite" data-min="1" data-max="3" data-wert="2"><button type="button" data-minus aria-label="Weniger">−</button><output>2</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
+        <label data-fuer="tisch tischreihe">Plätze je Tischseite <span class="sr-zahlwahl" data-feld="proSeite" data-min="1" data-max="2" data-wert="2"><button type="button" data-minus aria-label="Weniger">−</button><output>2</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
         <label data-fuer="stuhlreihe">Stühle nebeneinander <span class="sr-zahlwahl" data-feld="anzahl" data-min="1" data-max="30" data-wert="8"><button type="button" data-minus aria-label="Weniger">−</button><output>8</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
         <label data-fuer="stuhlreihe">Reihen hintereinander <span class="sr-zahlwahl" data-feld="reihen" data-min="1" data-max="20" data-wert="2"><button type="button" data-minus aria-label="Weniger">−</button><output>2</output><button type="button" data-plus aria-label="Mehr">+</button></span></label>
       </div>
@@ -306,6 +307,8 @@ body.kunde .hkh-kopf{pointer-events:none}
       <button class="knopf" id="entfernen" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg>Entfernen</button>
     </div>
     <div class="sr-zoom">
+      <button type="button" id="rueckgaengig" aria-label="Rückgängig" title="Rückgängig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg></button>
+      <button type="button" id="wiederholen" aria-label="Wiederherstellen" title="Wiederherstellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l4 -4l-4 -4"/><path d="M19 10h-11a4 4 0 1 0 0 8h1"/></svg></button>
       <button type="button" id="zoom-rein" aria-label="Vergrößern">+</button>
       <button type="button" id="zoom-raus" aria-label="Verkleinern">−</button>
       <button type="button" id="zoom-ganz" aria-label="Ganzen Saal zeigen" title="Ganzen Saal zeigen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg></button>
@@ -507,6 +510,7 @@ const TOUR = [
   { ziel: ["#neu-notiz"], titel: "Notiz", text: "Mit diesem Knopf setzen Sie einen Hinweis an eine bestimmte Stelle im Raum, zum Beispiel „Rednerpult hier“. Der Hinweis erscheint als nummerierte Stecknadel. Den Text sehen Sie, wenn Sie die Nadel antippen oder nah genug heranzoomen." },
   { ziel: ["#saal"], titel: "Der Raum", text: "Dies ist der Seminarraum von oben. Ein Kästchen entspricht 1 × 1 Meter. Ziehen Sie Tische und Stühle mit dem Finger oder der Maus an ihren Platz. Wenn Sie ein Teil antippen, erscheinen unten die Knöpfe „Drehen“, „Kopieren“ und „Entfernen“. Ziehen Sie auf einer freien Fläche, verschiebt sich das ganze Bild. Der rot markierte Streifen ist der Fluchtweg: Dort können keine Tische oder Stühle stehen. Teile lassen sich auch nicht übereinander stellen." },
   { ziel: ["#saal"], titel: "Türen", text: "Die Türen zum Foyer, zur Tribüne und nach draußen sind am Rand des Raums eingezeichnet. Tippen Sie auf den kleinen Knopf außen neben einer Tür, um festzulegen, ob sie während der Veranstaltung offen oder geschlossen sein soll. Jedes Antippen wechselt: grau = nicht festgelegt, grün = auf, rot = zu." },
+  { ziel: ["#rueckgaengig", "#wiederholen"], titel: "Rückgängig und Wiederherstellen", text: "Mit dem oberen Pfeil machen Sie den letzten Schritt rückgängig, zum Beispiel wenn versehentlich etwas verschoben oder gelöscht wurde. Mit dem Pfeil darunter stellen Sie ihn wieder her." },
   { ziel: ["#zoom-rein", "#zoom-raus", "#zoom-ganz"], titel: "Vergrößern und verkleinern", text: "Mit „+“ und „−“ vergrößern oder verkleinern Sie das Bild. Auf dem Handy geht das auch mit zwei Fingern. Der dritte Knopf zeigt wieder den ganzen Raum." },
   { ziel: ["#einrasten-knopf"], titel: "Einrasten", text: "Ist dieser Magnet-Knopf eingeschaltet, setzt sich ein Stuhl automatisch ordentlich an die Tischkante, sobald Sie ihn in die Nähe eines Tisches ziehen. Danach wandert der Stuhl mit, wenn Sie den Tisch verschieben. Ausgeschaltet können Sie Stühle frei hinstellen." },
   { ziel: ["#punkte-knopf"], titel: "Notizen anzeigen", text: "Dieser Knopf blendet alle Notiz-Stecknadeln aus und wieder ein. So sehen Sie die Aufstellung auch ohne Hinweise." },
@@ -593,7 +597,8 @@ function listeZeichnen() {
 const kundenLink = (t) => `${location.origin}${location.pathname}?k=${t}`;
 
 function planWaehlen(id) {
-  AKTIV = id; TOKEN = PLAENE[id]?.token || null; letzterText = null;
+  AKTIV = id; TOKEN = PLAENE[id]?.token || null; letzterText = null; letztePunkte = null;
+  VERLAUF = []; VPOS = -1;
   if (kundeAbo) { kundeAbo(); kundeAbo = null; }
   try { localStorage.setItem("hkh-seminar-plan", id); } catch (e) {}
   if (TOKEN) kundeAbo = onValue(ref(db, `seminarraum/kunden/${TOKEN}`), (snap) => inhaltUebernehmen(snap.val() ?? PLAENE[AKTIV] ?? {}), (err) => console.error(err));
@@ -614,10 +619,41 @@ function inhaltUebernehmen(v) {
   if (!KUNDE) $("kunde-stand").textContent = TOKEN && v.kundeTs ? `Zuletzt vom Kunden geändert: ${new Date(v.kundeTs).toLocaleDateString("de-DE")} um ${new Date(v.kundeTs).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr` : TOKEN ? "Der Kunde hat noch nichts geändert." : "";
   if (document.activeElement !== $("notiz")) $("notiz").value = v.notiz || "";
   zeichnen();
+  verlaufMerken();   /* beim Laden der Anfang, danach auch Änderungen von anderen */
 }
+
+/* Verlauf für Rückgängig und Wiederherstellen: Möbel, Türen und Notizen nach jedem Schritt */
+let VERLAUF = [], VPOS = -1, verlaufSperre = false;
+const zustand = () => JSON.stringify([moebelText(), JSON.stringify(TUEREN), punkteText()]);
+function verlaufKnoepfe() { $("rueckgaengig").disabled = VPOS <= 0; $("wiederholen").disabled = VPOS >= VERLAUF.length - 1; }
+function verlaufMerken() {
+  if (verlaufSperre) return;
+  const z = zustand();
+  if (VERLAUF[VPOS] === z) return;
+  VERLAUF = VERLAUF.slice(0, VPOS + 1); VERLAUF.push(z);
+  if (VERLAUF.length > 100) VERLAUF.shift();
+  VPOS = VERLAUF.length - 1; verlaufKnoepfe();
+}
+function verlaufGehen(schritt) {
+  const ziel = VPOS + schritt;
+  if (ziel < 0 || ziel >= VERLAUF.length) return;
+  VPOS = ziel;
+  const [m, t, p] = JSON.parse(VERLAUF[VPOS]);
+  MOEBEL = JSON.parse(m); TUEREN = JSON.parse(t); PUNKTE = JSON.parse(p); WAHL = null; PWAHL = null;
+  zeichnen(); verlaufSperre = true; merken(); verlaufSperre = false; verlaufKnoepfe();
+}
+$("rueckgaengig").onclick = () => verlaufGehen(-1);
+$("wiederholen").onclick = () => verlaufGehen(1);
+window.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === "z" && !e.shiftKey) { e.preventDefault(); verlaufGehen(-1); }
+  if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); verlaufGehen(1); }
+});
 
 /* Automatisch speichern, kurz nachdem etwas geändert wurde */
 function merken() {
+  verlaufMerken();
   $("stand").textContent = "Wird gespeichert …";
   clearTimeout(speicherZeit);
   speicherZeit = setTimeout(jetztSpeichern, 700);
@@ -814,7 +850,7 @@ function einrastPlatz(x, y) {
     let px, py, rot;
     if (Math.abs(ly) - d.h / 2 >= Math.abs(lx) - d.w / 2) {
       const s = ly < 0 ? -1 : 1;
-      px = Math.max(-(d.w / 2 - 2.5), Math.min(d.w / 2 - 2.5, Math.round(lx))); py = s * (d.h / 2 + LUFT); rot = s > 0 ? 0 : 180;
+      px = lx < 0 ? -d.w / 4 : d.w / 4; py = s * (d.h / 2 + LUFT);   /* höchstens 2 Plätze je Tischseite */ rot = s > 0 ? 0 : 180;
     } else {
       const s = lx < 0 ? -1 : 1;
       px = s * (d.w / 2 + LUFT); py = 0; rot = s < 0 ? 90 : 270;
@@ -919,7 +955,7 @@ let GRUPPE_ART = null, AUS = new Set();
 document.querySelectorAll(".sr-zahlwahl").forEach((el) => {
   const f = el.dataset.feld, min = +el.dataset.min, max = +el.dataset.max;
   const out = el.querySelector("output");
-  const setzen = (v) => { WERT[f] = Math.max(min, Math.min(max, v)); out.textContent = WERT[f]; vorschauZeichnen(); };
+  const setzen = (v) => { WERT[f] = Math.max(min, Math.min(max, v)); out.textContent = WERT[f]; if (f === "inselTische") AUS = new Set(inselStandard(WERT[f])); vorschauZeichnen(); };
   el.querySelector("[data-minus]").onclick = () => setzen(WERT[f] - 1);
   el.querySelector("[data-plus]").onclick = () => setzen(WERT[f] + 1);
   WERT[f] = +el.dataset.wert; out.textContent = WERT[f];
@@ -978,13 +1014,19 @@ $("gruppe-alle").onclick = () => {
   if (stuehle.some((k) => AUS.has(k))) AUS.clear(); else stuehle.forEach((k) => AUS.add(k));
   vorschauZeichnen();
 };
+/* Standard-Stühle der Tischinsel wie auf den Fotos (abgewählt = rot) */
+function inselStandard(n) {
+  if (n <= 2) return ["il0", "il1", "ir0", "ir1"];
+  if (n === 3) return ["io2", "iu2", "il0", "il1"];
+  return ["io0", "io3", "iu0", "iu3"];
+}
 function gruppeMenue(art) {
   GRUPPE_ART = art;
   $("gruppe-menue").hidden = !art;
   document.querySelectorAll("[data-gruppe]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.gruppe === art)));
   if (!art) return;
   $("vorlagen-menue").hidden = true; $("vorlagen-knopf").setAttribute("aria-expanded", "false");
-  AUS = new Set(art === "tisch" || art === "tischreihe" ? ["el", "er"] : []);   /* wie auf dem Bild: Stirnseiten erst einmal frei */
+  AUS = new Set(art === "tisch" || art === "tischreihe" ? ["el", "er"] : art === "insel" ? inselStandard(WERT.inselTische) : []);   /* wie auf dem Bild: Stirnseiten erst einmal frei */
   document.querySelectorAll("[data-fuer]").forEach((x) => { x.hidden = !x.dataset.fuer.split(" ").includes(art); });
   $("gruppe-titel").textContent = { tisch: "Tisch mit Stühlen", stuhlreihe: "Stuhlreihe", tischreihe: "Tischreihe", insel: "Tischinsel" }[art] || "";
   vorschauZeichnen();
