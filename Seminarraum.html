@@ -430,7 +430,6 @@ async function starten() {
   ICH = s;
   leisteStarten(s, "seminarraum");
   zeigeBereich(true);
-  zeige("hilfe-knopf", true);
   $("hilfe").textContent = "Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Türen antippen: grau = egal, grün = auf, rot = zu. Stühle rasten an Tischen ein (Magnet-Knopf). Alles wird automatisch gespeichert.";
   onValue(ref(db, "seminarraum/vorlagen"), (snap) => { EIGENE = snap.val() ?? {}; eigeneZeichnen(); }, (err) => console.error(err));
   onValue(ref(db, "seminarraum/plaene"), (snap) => {
@@ -439,7 +438,7 @@ async function starten() {
     if (!AKTIV) {
       let gemerkt = null; try { gemerkt = localStorage.getItem("hkh-seminar-plan"); } catch (e) {}
       const id = PLAENE[gemerkt] ? gemerkt : (sortiert()[0]?.[0] ?? null);
-      if (id) { planWaehlen(id); tourAutomatisch("hkh-seminar-tour-personal"); }
+      if (id) planWaehlen(id);
     } else if ((PLAENE[AKTIV].token || null) !== TOKEN) planWaehlen(AKTIV);
     else if (!TOKEN) inhaltUebernehmen(PLAENE[AKTIV]);
     listeZeichnen();
@@ -464,7 +463,7 @@ async function kundeStarten() {
     $("kunde-info").innerHTML = `<b>${esc(v.name || "Seminarraum")}</b><br>${esc(zeitraumText(v))}${gr ? `<br>Höchstens ${esc(gr)}` : ""}`;
     ["kunde-info", "werkzeug", "saal-karte", "massstab", "notiz-karte"].forEach((k) => zeige(k, true));
     $("hilfe").hidden = false;
-    $("hilfe").textContent = "Grüne Türen sind geöffnet, rote bleiben geschlossen. Das legt unser Team fest.";
+    $("hilfe").textContent = "Türen am Rand antippen: grau = nicht festgelegt, grün = soll offen sein, rot = soll geschlossen sein.";
     inhaltUebernehmen(v);
     if (erstes) {
       erstes = false; ganzerSaal();
@@ -485,12 +484,12 @@ const TOUR = [
   { ziel: ['[data-gruppe="tisch"]', '[data-gruppe="stuhlreihe"]', '[data-gruppe="tischreihe"]'], titel: "Tische mit Stühlen und Reihen", text: "Hiermit fügen Sie mehrere Teile auf einmal ein: einen Tisch mit Stühlen, eine Stuhlreihe oder eine Tischreihe. Es öffnet sich eine Vorschau. Dort tippen Sie die Stühle an, die nicht gebraucht werden. Diese werden rot und kommen nicht mit. Zum Schluss tippen Sie auf „Einfügen“." },
   { ziel: ["#neu-notiz"], titel: "Notiz", text: "Mit diesem Knopf setzen Sie einen Hinweis an eine bestimmte Stelle im Raum, zum Beispiel „Rednerpult hier“. Der Hinweis erscheint als nummerierte Stecknadel. Den Text sehen Sie, wenn Sie die Nadel antippen oder nah genug heranzoomen." },
   { ziel: ["#saal"], titel: "Der Raum", text: "Dies ist der Seminarraum von oben. Ein Kästchen entspricht 1 × 1 Meter. Ziehen Sie Tische und Stühle mit dem Finger oder der Maus an ihren Platz. Wenn Sie ein Teil antippen, erscheinen unten die Knöpfe „Drehen“, „Kopieren“ und „Entfernen“. Ziehen Sie auf einer freien Fläche, verschiebt sich das ganze Bild." },
-  { ziel: ["#saal"], nur: "personal", titel: "Türen", text: "Die Türen sind am Rand des Raums eingezeichnet. Tippen Sie eine Tür an, um festzulegen, ob sie offen oder geschlossen sein soll: grau = nicht festgelegt, grün = auf, rot = zu." },
+  { ziel: ["#saal"], titel: "Türen", text: "Die Türen zum Foyer, zur Tribüne und nach draußen sind am Rand des Raums eingezeichnet. Tippen Sie eine Tür an, um festzulegen, ob sie während der Veranstaltung offen oder geschlossen sein soll. Jedes Antippen wechselt: grau = nicht festgelegt, grün = auf, rot = zu." },
   { ziel: ["#zoom-rein", "#zoom-raus", "#zoom-ganz"], titel: "Vergrößern und verkleinern", text: "Mit „+“ und „−“ vergrößern oder verkleinern Sie das Bild. Auf dem Handy geht das auch mit zwei Fingern. Der dritte Knopf zeigt wieder den ganzen Raum." },
   { ziel: ["#einrasten-knopf"], titel: "Einrasten", text: "Ist dieser Magnet-Knopf eingeschaltet, setzt sich ein Stuhl automatisch ordentlich an die Tischkante, sobald Sie ihn in die Nähe eines Tisches ziehen. Danach wandert der Stuhl mit, wenn Sie den Tisch verschieben. Ausgeschaltet können Sie Stühle frei hinstellen." },
   { ziel: ["#punkte-knopf"], titel: "Notizen anzeigen", text: "Dieser Knopf blendet alle Notiz-Stecknadeln aus und wieder ein. So sehen Sie die Aufstellung auch ohne Hinweise." },
   { ziel: ["#raster-knopf"], titel: "Gitter", text: "Dieser Knopf schaltet die Kästchen im Raum aus und wieder ein. Mit Kästchen lassen sich Abstände leichter abschätzen." },
-  { ziel: ["#link-bereich"], nur: "personal", titel: "Kunden-Link", text: "Hier erstellen Sie einen Link, mit dem der Kunde diesen Plan selbst einrichten kann. Seine Änderungen sehen Sie hier sofort. Mit „Link sperren“ beenden Sie den Zugang." },
+  { ziel: ["#link-bereich"], nur: "personal", titel: "Kunden-Link", text: "Hier erstellen Sie einen Link, mit dem der Kunde diesen Plan selbst einrichten kann, auch die Türen. Seine Änderungen sehen Sie hier sofort. Mit „Link sperren“ beenden Sie den Zugang." },
   { ziel: ["#notiz"], titel: "Anmerkungen", text: "Hier ist Platz für weitere Wünsche, zum Beispiel zu Technik oder Getränken. Alles wird automatisch gespeichert.", kunde: " Wir sehen Ihre Planung sofort." },
 ];
 let tourSchritte = [], tourNr = 0;
@@ -567,7 +566,7 @@ function listeZeichnen() {
   for (const [k, v] of Object.entries(felder)) if (document.activeElement !== $(k) && !speicherZeit) $(k).value = v;
   zeige("link-machen", !TOKEN); zeige("link-da", !!TOKEN);
   if (TOKEN) $("link-feld").value = kundenLink(TOKEN);
-  $("link-text").textContent = TOKEN ? "Schick diesen Link an den Kunden. Er kann damit nur diesen Plan einrichten. Zeitraum und Türen legt ihr fest." : "";
+  $("link-text").textContent = TOKEN ? "Schick diesen Link an den Kunden. Er kann damit nur diesen Plan einrichten, auch die Türen. Name, Zeitraum und Höchstzahlen legt ihr fest." : "";
 }
 const kundenLink = (t) => `${location.origin}${location.pathname}?k=${t}`;
 
@@ -609,7 +608,7 @@ async function jetztSpeichern() {
   const ts = Date.now(), w = {};
   letzterText = text;
   if (KUNDE) {
-    for (const k of ["moebel", "notiz", "punkte"]) w[`seminarraum/kunden/${KUNDE}/${k}`] = inhalt[k];
+    for (const k of ["moebel", "notiz", "punkte", "tueren"]) w[`seminarraum/kunden/${KUNDE}/${k}`] = inhalt[k];
     w[`seminarraum/kunden/${KUNDE}/ts`] = ts; w[`seminarraum/kunden/${KUNDE}/kundeTs`] = ts;
   } else {
     if (!AKTIV || !PLAENE[AKTIV]) return;
@@ -706,10 +705,10 @@ function zeichnen() {
     const z = TUEREN[t.id], farbe = z === "auf" ? "#1B7F3B" : z === "zu" ? "#B3261E" : "#9E9E9E";
     const [x1, y1, x2, y2] = t.a, mx = (x1 + x2) / 2 + t.n[0] * 7, my = (y1 + y2) / 2 + t.n[1] * 6;
     const text = z === "auf" ? "auf" : z === "zu" ? "zu" : "?";
-    return `<g data-tuer="${t.id}" style="cursor:${KUNDE ? "default" : "pointer"}"><title>${t.name}: ${z === "auf" ? "auf" : z === "zu" ? "zu" : "nicht festgelegt"}</title>
+    return `<g data-tuer="${t.id}" style="cursor:pointer"><title>${t.name}: ${z === "auf" ? "auf" : z === "zu" ? "zu" : "nicht festgelegt"}</title>
       <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="14"/>
       <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${farbe}" stroke-width="3.4" stroke-linecap="round"/>
-      ${KUNDE && !z ? "" : `<rect x="${mx - 5.5}" y="${my - 3}" width="11" height="6" rx="3" fill="${farbe}"/>
+      ${`<rect x="${mx - 5.5}" y="${my - 3}" width="11" height="6" rx="3" fill="${farbe}"/>
       <text x="${mx}" y="${my + 1.6}" text-anchor="middle" font-size="4.4" font-weight="600" fill="#fff" font-family="Barlow, sans-serif">${text}</text>`}</g>`;
   }).join("");
   $("punkte").style.display = ZEIGE_PUNKTE ? "" : "none";
@@ -999,7 +998,7 @@ svg.addEventListener("pointerdown", (e) => {
     zeichnen(); return;
   }
   const tuer = e.target.closest("g[data-tuer]");
-  if (tuer && !KUNDE) {
+  if (tuer) {
     const id = tuer.dataset.tuer, z = TUEREN[id];
     if (!z) TUEREN[id] = "auf"; else if (z === "auf") TUEREN[id] = "zu"; else delete TUEREN[id];
     zeichnen(); merken(); zug = null; return;
