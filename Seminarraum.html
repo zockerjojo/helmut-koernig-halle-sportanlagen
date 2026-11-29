@@ -169,6 +169,10 @@ body.kunde .hkh-kopf{pointer-events:none}
 .sr-ic{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; margin-right:5px; flex:none}
 .sr-max{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
 .sr-max input{width:104px}
+html.nur-ansehen #plan-neu, html.nur-ansehen #plan-daten, html.nur-ansehen #link-bereich, html.nur-ansehen #plan-loeschen,
+html.nur-ansehen #werkzeug, html.nur-ansehen #auswahl-leiste, html.nur-ansehen #rueckgaengig, html.nur-ansehen #wiederholen,
+html.nur-ansehen #einrasten-knopf, html.nur-ansehen #stand, html.nur-ansehen #notiz-karte.leer{display:none !important}
+html.nur-ansehen #saal{height:min(78vh, 900px)}
 .sr-massstab{margin:-6px 4px 0 0; text-align:right; font-size:14px; color:var(--ink-2)}
 .sr-grenze{font-size:14px; font-weight:600; color:var(--fehler)}
 .sr-zahl.voll{color:var(--fehler); font-weight:600}
@@ -409,6 +413,7 @@ const RAUM = [[0, 0], [161.6, 0], [161.6, 179.9], [105.2, 290.3], [9.9, 290.3], 
 const LUFT = 4;
 const SAAL = { x: -16, y: -18, w: 214, h: 330 };   /* rechts Platz für die Knöpfe neben der Karte */
 const KUNDE = new URLSearchParams(location.search).get("k");
+let NUR = false;   /* Tablet ohne Anmeldung: nur ansehen */
 let ICH = null, PLAENE = {}, EIGENE = {}, AKTIV = null, TOKEN = null, kundeAbo = null;
 let MOEBEL = [], TUEREN = {}, PUNKTE = [], WAHL = null, PWAHL = null, ansicht = { ...SAAL };
 let EINRASTEN = true, ZEIGE_PUNKTE = true, letztePunkte = null, KDATEN = null, grenzeZeit = null, punkteNah = null;
@@ -456,16 +461,19 @@ async function starten() {
     return;
   }
   ICH = s;
+  if (s.tablett) { NUR = true; document.documentElement.classList.add("nur-ansehen"); $("notiz").readOnly = true; }
   leisteStarten(s, "seminarraum");
   zeigeBereich(true);
-  $("hilfe").textContent = "Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Knopf neben einer Tür antippen: grau = egal, grün = auf, rot = zu. Der rote Streifen ist der Fluchtweg. Stühle rasten an Tischen ein (Magnet-Knopf). Alles wird automatisch gespeichert.";
+  $("hilfe").textContent = NUR ? "Nur ansehen. Zum Bearbeiten bitte oben anmelden. Notiz-Nadeln antippen zeigt ihren Text." : "Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Knopf neben einer Tür antippen: grau = egal, grün = auf, rot = zu. Der rote Streifen ist der Fluchtweg. Stühle rasten an Tischen ein (Magnet-Knopf). Alles wird automatisch gespeichert.";
   onValue(ref(db, "seminarraum/vorlagen"), (snap) => { EIGENE = snap.val() ?? {}; eigeneZeichnen(); }, (err) => console.error(err));
   onValue(ref(db, "seminarraum/plaene"), (snap) => {
     PLAENE = snap.val() ?? {};
     if (AKTIV && !PLAENE[AKTIV]) AKTIV = null;
     if (!AKTIV) {
       let gemerkt = null; try { gemerkt = localStorage.getItem("hkh-seminar-plan"); } catch (e) {}
-      const id = PLAENE[gemerkt] ? gemerkt : (sortiert()[0]?.[0] ?? null);
+      /* Am Tablet zuerst der heutige oder nächste Termin */
+      const naechster = NUR ? Object.entries(PLAENE).filter(([, p]) => (p.datumBis || p.datum || "") >= heute()).sort(([, a], [, b]) => String(a.datum).localeCompare(String(b.datum)))[0]?.[0] : null;
+      const id = naechster ?? (PLAENE[gemerkt] ? gemerkt : (sortiert()[0]?.[0] ?? null));
       if (id) planWaehlen(id);
     } else if ((PLAENE[AKTIV].token || null) !== TOKEN) planWaehlen(AKTIV);
     else if (!TOKEN) inhaltUebernehmen(PLAENE[AKTIV]);
@@ -621,6 +629,7 @@ function inhaltUebernehmen(v) {
   if ((v.punkte || "[]") !== letztePunkte) { letztePunkte = v.punkte || "[]"; try { PUNKTE = JSON.parse(letztePunkte).filter((q) => q && typeof q.t === "string"); } catch (e) { PUNKTE = []; } PWAHL = null; }
   if (!KUNDE) $("kunde-stand").textContent = TOKEN && v.kundeTs ? `Zuletzt vom Kunden geändert: ${new Date(v.kundeTs).toLocaleDateString("de-DE")} um ${new Date(v.kundeTs).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr` : TOKEN ? "Der Kunde hat noch nichts geändert." : "";
   if (document.activeElement !== $("notiz")) $("notiz").value = v.notiz || "";
+  $("notiz-karte").classList.toggle("leer", !v.notiz);
   zeichnen();
   verlaufMerken();   /* beim Laden der Anfang, danach auch Änderungen von anderen */
 }
@@ -656,6 +665,7 @@ window.addEventListener("keydown", (e) => {
 
 /* Automatisch speichern, kurz nachdem etwas geändert wurde */
 function merken() {
+  if (NUR) return;
   verlaufMerken();
   $("stand").textContent = "Wird gespeichert …";
   clearTimeout(speicherZeit);
@@ -1149,6 +1159,12 @@ svg.addEventListener("pointerdown", (e) => {
     zug = null; return;
   }
   const p = punkt(e);
+  if (NUR) {   /* nur ansehen: Bild bewegen, Notizen antippen */
+    const nn = e.target.closest("g[data-p]");
+    if (nn && ZEIGE_PUNKTE) { PWAHL = +nn.dataset.p; zeichnen(); zug = null; return; }
+    zug = { art: "flaeche", sx: e.clientX, sy: e.clientY, ax: ansicht.x, ay: ansicht.y, bewegt: false };
+    return;
+  }
   const np = e.target.closest("g[data-p]");
   if (np && ZEIGE_PUNKTE) {
     const i = +np.dataset.p; PWAHL = i; WAHL = null;

@@ -107,7 +107,7 @@ function ersterNutzer() {
 /* Pausenraum-Tablet: Seiten unter /Tablet/ laufen ohne Code und nur zum Ansehen.
    Ein Admin schaltet das Tablett einmal frei, dann steht es unter "tabletts". */
 export const TABLETT = /^\/Tablett?(\/|$)/.test(location.pathname) || globalThis.HKH_TABLETT === true;
-const NUR_ANSEHEN = { reinigung: true, arbeitsplan: true, veranstaltung: true, dienstplan: true, reinigung_tun: {}, sportanlagen_tun: {}, arbeitsplan_tun: {}, veranstaltung_tun: {}, dienstplan_tun: {} };
+const NUR_ANSEHEN = { reinigung: true, arbeitsplan: true, veranstaltung: true, seminarraum: true, dienstplan: true, reinigung_tun: {}, sportanlagen_tun: {}, arbeitsplan_tun: {}, veranstaltung_tun: {}, dienstplan_tun: {} };
 async function tablettSitzung(user) {
   let t = null;
   try {
