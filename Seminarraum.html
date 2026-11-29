@@ -221,9 +221,9 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
       <div class="sr-zeile"><input type="text" id="plan-name" maxlength="60" placeholder="Name des Plans" aria-label="Name des Plans"></div>
       <div class="sr-zeile"><span class="sr-lab">Von</span><input type="date" id="plan-datum" aria-label="Datum von"><input type="time" id="plan-uhr-von" aria-label="Uhrzeit von"></div>
       <div class="sr-zeile"><span class="sr-lab">Bis</span><input type="date" id="plan-bis" aria-label="Datum bis"><input type="time" id="plan-uhr-bis" aria-label="Uhrzeit bis"></div>
-      <div class="sr-zeile"><span style="font-weight:600">Höchstens</span>
-        <span class="sr-max"><input type="number" id="plan-max-s" min="0" max="999" inputmode="numeric" placeholder="beliebig" aria-label="Höchstens Stühle"> Stühle</span>
-        <span class="sr-max"><input type="number" id="plan-max-t" min="0" max="999" inputmode="numeric" placeholder="beliebig" aria-label="Höchstens Tische"> Tische</span></div>
+      <div class="sr-zeile"><span style="font-weight:600">Maximal</span>
+        <span class="sr-max"><input type="number" id="plan-max-s" min="0" max="999" inputmode="numeric" placeholder="beliebig" aria-label="Maximal Stühle"> Stühle</span>
+        <span class="sr-max"><input type="number" id="plan-max-t" min="0" max="999" inputmode="numeric" placeholder="beliebig" aria-label="Maximal Tische"> Tische</span></div>
     </div>
     <div class="sr-kundeninfo" id="kunde-info" hidden></div>
     <div class="stapel" id="link-bereich" hidden style="gap:8px">
@@ -292,7 +292,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
         <polygon points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="#fffff0" stroke="none"/>
         <polygon id="raster-flaeche" points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
         <g font-size="5" fill="#757575" font-family="Barlow, sans-serif" text-anchor="middle">
-          <text x="102" y="-12">Foyer</text><text x="88" y="300">Außen</text>
+          <text x="70" y="-4">Foyer</text><text x="88" y="300">Außen</text>
           <text x="-8" y="150" transform="rotate(-90 -8 150)">Tribüne / Halle</text>
         </g>
         <g id="flucht" style="pointer-events:none">
@@ -386,7 +386,8 @@ function zeigeBereich(angemeldet) {
 /* Vorläufige Maße (genaue Maße von Tischen und Bildschirmen folgen) */
 const MASS = { s: { w: 5, h: 5, farbe: "#378ADD", name: "Stuhl" }, t: { w: 16, h: 8, farbe: "#BA7517", name: "Tisch" }, b: { w: 16, h: 3, farbe: "#37474F", name: "Bildschirm" },
   p: { w: 8, h: 8, farbe: "#2E7D32", name: "Rednerpult" }, r: { w: 8, h: 8, farbe: "#8D6E63", name: "Stehtisch", rund: true } };
-/* Türen nach dem Architektenplan (Breiten in 10 cm). innen: Seite, zu der die Flügel aufgehen. */
+/* Türen nach dem Architektenplan (Breiten in 10 cm). innen: zeigt in den Raum. aussen: Flügel gehen nach außen auf.
+   angel: 2 = Scharnier am zweiten Ende (nur bei einflügeligen Türen). */
 const WAND_LINKS = [[0, 0], [4.6, 36], [10.6, 88.9], [19.8, 171.1], [13.4, 268.1], [9.9, 290.3]];
 function wandX(y) {
   for (let i = 1; i < WAND_LINKS.length; i++) { const [x1, y1] = WAND_LINKS[i - 1], [x2, y2] = WAND_LINKS[i]; if (y <= y2) return x1 + (x2 - x1) * (y - y1) / (y2 - y1); }
@@ -395,13 +396,13 @@ function wandX(y) {
 const links = (y1, y2) => [wandX(y1), y1, wandX(y2), y2];
 const TUER = [
   { id: "f1", name: "Tür zum Nebenraum", a: [16, 0, 26, 0], fluegel: 1, innen: 1 },
-  { id: "f2", name: "Doppeltür zum Foyer", a: [90.5, 0, 113.5, 0], fluegel: 2, innen: 1 },
-  { id: "f3", name: "Tür oben rechts", a: [145.8, 0, 155.8, 0], fluegel: 1, innen: 1 },
+  { id: "f2", name: "Doppeltür zum Foyer", a: [90.5, 0, 113.5, 0], fluegel: 2, innen: 1, aussen: true },
+  { id: "f3", name: "Tür oben rechts", a: [145.8, 0, 155.8, 0], fluegel: 1, innen: 1, angel: 2 },
   { id: "t1", name: "Tür zur Tribüne 1", a: links(39, 59), fluegel: 2, innen: -1 },
   { id: "t2", name: "Tür zur Tribüne 2", a: links(91, 111), fluegel: 2, innen: -1 },
   { id: "t3", name: "Tür zur Tribüne 3", a: links(186, 206), fluegel: 2, innen: -1 },
   { id: "t4", name: "Tür zur Tribüne 4", a: links(229, 249), fluegel: 2, innen: -1 },
-  { id: "a1", name: "Tür nach draußen", a: [44.8, 290.3, 64.8, 290.3], fluegel: 2, innen: -1 },
+  { id: "a1", name: "Tür nach draußen", a: [44.8, 290.3, 64.8, 290.3], fluegel: 2, innen: -1, aussen: true },
 ];
 /* Fluchtweg von der Foyer-Tür zur Tür nach draußen, in zwei konvexe Stücke geteilt */
 const FLUCHT = [
@@ -411,14 +412,14 @@ const FLUCHT = [
 const RAUM = [[0, 0], [161.6, 0], [161.6, 179.9], [105.2, 290.3], [9.9, 290.3], [13.4, 268.1], [19.8, 171.1], [10.6, 88.9], [4.6, 36]];
 /* Abstand Stuhlmitte zur Tischkante: halber Stuhl (25 cm) + 15 cm Luft */
 const LUFT = 4;
-const SAAL = { x: -16, y: -18, w: 214, h: 330 };   /* rechts Platz für die Knöpfe neben der Karte */
+const SAAL = { x: -16, y: -30, w: 214, h: 352 };   /* rechts Platz für die Knöpfe neben der Karte */
 const KUNDE = new URLSearchParams(location.search).get("k");
 let NUR = false;   /* Tablet ohne Anmeldung: nur ansehen */
 let ICH = null, PLAENE = {}, EIGENE = {}, AKTIV = null, TOKEN = null, kundeAbo = null;
 let MOEBEL = [], TUEREN = {}, PUNKTE = [], WAHL = null, PWAHL = null, ansicht = { ...SAAL };
 let EINRASTEN = true, ZEIGE_PUNKTE = true, letztePunkte = null, KDATEN = null, grenzeZeit = null, punkteNah = null;
 const feldZahl = (id) => Math.max(0, Math.min(999, parseInt($(id).value, 10) || 0));
-/* Höchstzahlen für Stühle und Tische, festgelegt vom Personal (0 = beliebig) */
+/* Maximalzahlen für Stühle und Tische, festgelegt vom Personal (0 = beliebig). Bildschirme: immer maximal 2. */
 function grenze() {
   if (KUNDE) return { s: +(KDATEN?.maxStuehle || 0), t: +(KDATEN?.maxTische || 0) };
   return { s: feldZahl("plan-max-s"), t: feldZahl("plan-max-t") };
@@ -429,8 +430,9 @@ function passt(neu, ersetzen = false) {
   const zuviel = [];
   if (g.s && n("s") > g.s) zuviel.push(`${g.s} Stühle`);
   if (g.t && n("t") > g.t) zuviel.push(`${g.t} Tische`);
+  if (n("b") > 2) zuviel.push("2 Bildschirme");   /* mehr gibt es im Haus nicht */
   if (!zuviel.length) return true;
-  $("grenze-text").textContent = `Das geht leider nicht: In diesem Plan sind höchstens ${zuviel.join(" und ")} erlaubt.`;
+  $("grenze-text").textContent = `Das geht leider nicht: In diesem Plan sind maximal ${zuviel.join(" und ")} erlaubt.`;
   $("grenze-text").hidden = false;
   clearTimeout(grenzeZeit); grenzeZeit = setTimeout(() => { $("grenze-text").hidden = true; }, 6000);
   return false;
@@ -496,7 +498,7 @@ async function kundeStarten() {
     if (!v) return kundeFehler("Dieser Link ist nicht mehr gültig. Bitte wenden Sie sich an die Helmut-Körnig-Halle.");
     KDATEN = v;
     const gr = [v.maxStuehle ? `${v.maxStuehle} Stühle` : "", v.maxTische ? `${v.maxTische} Tische` : ""].filter(Boolean).join(" und ");
-    $("kunde-info").innerHTML = `<b>${esc(v.name || "Seminarraum")}</b><br>${esc(zeitraumText(v))}${gr ? `<br>Höchstens ${esc(gr)}` : ""}`;
+    $("kunde-info").innerHTML = `<b>${esc(v.name || "Seminarraum")}</b><br>${esc(zeitraumText(v))}${gr ? `<br>Maximal ${esc(gr)}` : ""}`;
     ["kunde-info", "werkzeug", "saal-karte", "massstab", "notiz-karte"].forEach((k) => zeige(k, true));
     $("hilfe").hidden = false;
     $("hilfe").textContent = "Knopf außen neben einer Tür antippen: grau = nicht festgelegt, grün = soll offen sein, rot = soll geschlossen sein. Der rote Streifen ist der Fluchtweg und muss frei bleiben.";
@@ -514,7 +516,7 @@ function kundeFehler(text) {
 /* ---------- Anleitung: Schritt für Schritt, jeweils direkt am erklärten Knopf ---------- */
 const TOUR = [
   { ziel: ["#kunde-info"], nur: "kunde", titel: "Willkommen", text: "Hier richten Sie den Seminarraum für Ihre Veranstaltung selbst ein. Diese Anleitung zeigt Ihnen Schritt für Schritt, wie das geht. Mit „Weiter“ kommen Sie zum nächsten Schritt." },
-  { ziel: ["#plan-karte"], nur: "personal", titel: "Pläne", text: "Hier wählen Sie einen Plan aus oder legen mit „Neu“ einen an. Darunter tragen Sie den Namen und den Zeitraum ein. Bei „Höchstens“ legen Sie fest, wie viele Stühle und Tische im Plan stehen dürfen. Leer bedeutet: beliebig viele." },
+  { ziel: ["#plan-karte"], nur: "personal", titel: "Pläne", text: "Hier wählen Sie einen Plan aus oder legen mit „Neu“ einen an. Darunter tragen Sie den Namen und den Zeitraum ein. Bei „Maximal“ legen Sie fest, wie viele Stühle und Tische im Plan stehen dürfen. Leer bedeutet: beliebig viele." },
   { ziel: ["#vorlagen-knopf"], titel: "Vorlagen", text: "Hier finden Sie fertige Aufstellungen, zum Beispiel Theater, Parlament oder U-Form. Eine Vorlage ist ein guter Start, den Sie danach beliebig anpassen können. Sie können den Raum aber auch ganz von vorne selbst aufbauen. Dann wählen Sie „Leer“ oder fügen einfach Tische und Stühle hinzu.", extra: " Eigene Aufstellungen lassen sich hier außerdem als Vorlage speichern, umbenennen und löschen." },
   { ziel: ["#neu-stuhl", "#neu-tisch", "#neu-bildschirm", "#neu-pult", "#neu-stehtisch"], titel: "Einzelne Teile", text: "Diese Knöpfe setzen ein einzelnes Teil in die Mitte des Bildes: Stuhl, Tisch, Bildschirm, Rednerpult (80 × 80 cm) oder runden Stehtisch. Von dort ziehen Sie das Teil an die gewünschte Stelle. Bildschirme lassen sich wie Tische drehen; die helle Kante zeigt die Bildseite." },
   { ziel: ['[data-gruppe="tisch"]', '[data-gruppe="stuhlreihe"]', '[data-gruppe="tischreihe"]', '[data-gruppe="insel"]'], titel: "Tische mit Stühlen, Reihen und Inseln", text: "Hiermit fügen Sie mehrere Teile auf einmal ein: einen Tisch mit Stühlen, eine Stuhlreihe, eine Tischreihe oder eine Tischinsel aus 2 bis 4 zusammengestellten Tischen. Es öffnet sich eine Vorschau. Dort tippen Sie die Stühle an, die nicht gebraucht werden. Diese werden rot und kommen nicht mit. Zum Schluss tippen Sie auf „Einfügen“." },
@@ -779,13 +781,15 @@ function zeichnen() {
     const [x1, y1, x2, y2] = t.a, len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
     const nx = -uy * t.innen, ny = ux * t.innen;   /* zeigt in den Raum */
     const L = len / t.fluegel, f = (v) => Math.round(v * 10) / 10;
+    const ax = t.aussen ? -nx : nx, ay = t.aussen ? -ny : ny;   /* Richtung, in die die Flügel aufgehen */
     const fluegel = (hx, hy, rx, ry) => {   /* Flügel an der Angel (hx,hy), geschlossen in Richtung (rx,ry) */
-      const tx = hx + nx * L, ty = hy + ny * L, cx = hx + rx * L, cy = hy + ry * L;
+      const tx = hx + ax * L, ty = hy + ay * L, cx = hx + rx * L, cy = hy + ry * L;
       const kreuz = (tx - hx) * (cy - hy) - (ty - hy) * (cx - hx);
       return `<path d="M${f(hx)} ${f(hy)}L${f(tx)} ${f(ty)}A${f(L)} ${f(L)} 0 0 ${kreuz > 0 ? 1 : 0} ${f(cx)} ${f(cy)}" fill="none" stroke="#8a8a8a" stroke-width="0.45"/>`;
     };
-    const boegen = fluegel(x1, y1, ux, uy) + (t.fluegel === 2 ? fluegel(x2, y2, -ux, -uy) : "");
-    const mx = (x1 + x2) / 2 - nx * 8, my = (y1 + y2) / 2 - ny * 8;   /* Knopf außerhalb des Raums */
+    const boegen = t.fluegel === 2 ? fluegel(x1, y1, ux, uy) + fluegel(x2, y2, -ux, -uy) : t.angel === 2 ? fluegel(x2, y2, -ux, -uy) : fluegel(x1, y1, ux, uy);
+    const weg = 8 + (t.aussen ? L : 0);   /* Knopf außerhalb des Raums, bei nach außen aufgehenden Türen hinter den Flügeln */
+    const mx = (x1 + x2) / 2 - nx * weg, my = (y1 + y2) / 2 - ny * weg;
     const text = z === "auf" ? "auf" : z === "zu" ? "zu" : "?";
     return `<g data-tuer="${t.id}" style="cursor:pointer"><title>${t.name}: ${z === "auf" ? "auf" : z === "zu" ? "zu" : "nicht festgelegt"}</title>
       ${boegen}
