@@ -171,8 +171,9 @@ body.kunde .hkh-kopf{pointer-events:none}
 .sr-max input{width:104px}
 html.nur-ansehen #plan-neu, html.nur-ansehen #plan-daten, html.nur-ansehen #link-bereich, html.nur-ansehen #plan-loeschen,
 html.nur-ansehen #werkzeug, html.nur-ansehen #auswahl-leiste, html.nur-ansehen #rueckgaengig, html.nur-ansehen #wiederholen,
-html.nur-ansehen #einrasten-knopf, html.nur-ansehen #stand, html.nur-ansehen #notiz-karte.leer{display:none !important}
+html.nur-ansehen #einrasten-knopf, html.nur-ansehen #plan-auswahl, html.nur-ansehen #stand, html.nur-ansehen #notiz-karte.leer{display:none !important}
 html.nur-ansehen #saal{height:min(78vh, 900px)}
+#moebel g.kollidiert rect:not([fill="transparent"]), #moebel g.kollidiert circle{fill:#E53935 !important; stroke:#B71C1C !important; fill-opacity:.75 !important}
 .sr-massstab{margin:-6px 4px 0 0; text-align:right; font-size:14px; color:var(--ink-2)}
 .sr-grenze{font-size:14px; font-weight:600; color:var(--fehler)}
 .sr-zahl.voll{color:var(--fehler); font-weight:600}
@@ -247,6 +248,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
       <button class="knopf" id="neu-bildschirm" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/><path d="M16 3l-4 4l-4 -4"/></svg>Bildschirm</button>
       <button class="knopf" id="neu-pult" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l2 -4h10l2 4z"/><path d="M7 8l1.5 13h7l1.5 -13"/></svg>Rednerpult</button>
       <button class="knopf" id="neu-stehtisch" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M12 9v12M8 21h8"/></svg>Stehtisch</button>
+      <button class="knopf" id="neu-kuehlschrank" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z"/><path d="M5 10h14"/><path d="M9 13v3"/><path d="M9 6v1"/></svg>Getränkekühlschrank</button>
       <button class="knopf" data-gruppe="stuhlreihe" type="button" aria-pressed="false"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="6" width="4.5" height="4.5" rx="1"/><rect x="17" y="6" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="13.5" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="13.5" width="4.5" height="4.5" rx="1"/><rect x="17" y="13.5" width="4.5" height="4.5" rx="1"/></svg>Stuhlreihe</button>
       <button class="knopf" data-gruppe="tischreihe" type="button" aria-pressed="false"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9.5" width="20" height="5" rx="1"/><path d="M8.7 9.5v5M15.3 9.5v5"/><rect x="3.5" y="3.5" width="3.5" height="3.5" rx=".8"/><rect x="10.25" y="3.5" width="3.5" height="3.5" rx=".8"/><rect x="17" y="3.5" width="3.5" height="3.5" rx=".8"/><rect x="3.5" y="17" width="3.5" height="3.5" rx=".8"/><rect x="10.25" y="17" width="3.5" height="3.5" rx=".8"/><rect x="17" y="17" width="3.5" height="3.5" rx=".8"/></svg>Tischreihe</button>
       <button class="knopf" data-gruppe="insel" type="button" aria-pressed="false"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M7 12h10"/><rect x="8" y="2" width="3" height="3" rx=".7"/><rect x="13" y="2" width="3" height="3" rx=".7"/><rect x="8" y="19" width="3" height="3" rx=".7"/><rect x="13" y="19" width="3" height="3" rx=".7"/><rect x="2" y="8" width="3" height="3" rx=".7"/><rect x="2" y="13" width="3" height="3" rx=".7"/><rect x="19" y="8" width="3" height="3" rx=".7"/><rect x="19" y="13" width="3" height="3" rx=".7"/></svg>Tischinsel</button>
@@ -288,10 +290,17 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
     <svg id="saal" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan des Seminarraums mit Tischen, Stühlen und Türen">
       <defs><pattern id="raster" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="var(--line)" stroke-width="0.4"/></pattern></defs>
       <g id="welt">
+        <polygon points="-48.9,-148 128.5,-148 128.5,0 75.1,0 65.2,-81.8 -10.1,-68.7" fill="#fffff0" stroke="none"/>
+        <polygon class="raster-teil" points="-48.9,-148 128.5,-148 128.5,0 75.1,0 65.2,-81.8 -10.1,-68.7" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="65.2,-81.8 -10.1,-68.7 -1.8,-28.9 0,0 75.1,0" fill="#ececec" stroke="#9e9e9e" stroke-width="0.8"/>
+        <text x="31" y="-38" text-anchor="middle" font-size="5" fill="#9e9e9e" font-family="Barlow, sans-serif">WC / Nebenraum</text>
+        <polygon points="128.5,-148 168,-148 168,0 128.5,0" fill="#ececec" stroke="#9e9e9e" stroke-width="0.8"/>
+        <text x="148" y="-70" text-anchor="middle" font-size="5" fill="#9e9e9e" font-family="Barlow, sans-serif" transform="rotate(-90 148 -70)">Treppe · Trainerraum · Teeküche</text>
+        <text x="50" y="-118" text-anchor="middle" font-size="9" font-weight="600" fill="#c9c9bd" font-family="Barlow, sans-serif">Foyer</text>
         <polygon points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="#fffff0" stroke="none"/>
-        <polygon id="raster-flaeche" points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon id="raster-flaeche" class="raster-teil" points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
         <g font-size="5" fill="#757575" font-family="Barlow, sans-serif" text-anchor="middle">
-          <text x="70" y="-4">Foyer</text><text x="88" y="300">Außen</text>
+          <text x="88" y="300">Außen</text>
           <text x="-8" y="150" transform="rotate(-90 -8 150)">Tribüne / Halle</text>
         </g>
         <g id="flucht" style="pointer-events:none">
@@ -385,7 +394,8 @@ function zeigeBereich(angemeldet) {
    damit der Kunde ohne Zugangscode nur diesen einen Plan bearbeiten kann. */
 /* Vorläufige Maße (genaue Maße von Tischen und Bildschirmen folgen) */
 const MASS = { s: { w: 5, h: 5, farbe: "#378ADD", name: "Stuhl" }, t: { w: 16, h: 8, farbe: "#BA7517", name: "Tisch" }, b: { w: 16, h: 3, farbe: "#37474F", name: "Bildschirm" },
-  p: { w: 8, h: 8, farbe: "#2E7D32", name: "Rednerpult" }, r: { w: 8, h: 8, farbe: "#8D6E63", name: "Stehtisch", rund: true } };
+  p: { w: 8, h: 8, farbe: "#2E7D32", name: "Rednerpult" }, r: { w: 8, h: 8, farbe: "#8D6E63", name: "Stehtisch", rund: true },
+  k: { w: 6, h: 6, farbe: "#111111", name: "Getränkekühlschrank" } };
 /* Türen nach dem Architektenplan (Breiten in 10 cm). innen: zeigt in den Raum. aussen: Flügel gehen nach außen auf.
    angel: 2 = Scharnier am zweiten Ende (nur bei einflügeligen Türen). */
 const WAND_LINKS = [[0, 0], [4.6, 36], [10.6, 88.9], [19.8, 171.1], [13.4, 268.1], [9.9, 290.3]];
@@ -403,6 +413,13 @@ const TUER = [
   { id: "t3", name: "Tür zur Tribüne 3", a: links(186, 206), fluegel: 2, innen: -1 },
   { id: "t4", name: "Tür zur Tribüne 4", a: links(229, 249), fluegel: 2, innen: -1 },
   { id: "a1", name: "Tür nach draußen", a: [44.8, 290.3, 64.8, 290.3], fluegel: 2, innen: -1, aussen: true },
+  { id: "e1", name: "Eingang 1", a: [-17.6, -148, 3.5, -148], fluegel: 2, innen: 1, aussen: true },
+  { id: "e2", name: "Eingang 2", a: [30, -148, 51, -148], fluegel: 2, innen: 1, aussen: true },
+  { id: "e3", name: "Eingang 3", a: [80.7, -148, 101.8, -148], fluegel: 2, innen: 1, aussen: true },
+  { id: "s1", name: "Foyer-Tür zur Tribüne 1", a: [-43.4, -136.8, -39.6, -129], fluegel: 1, innen: -1 },
+  { id: "s2", name: "Foyer-Tür zur Tribüne 2", a: [-34.5, -118.5, -30.0, -109.3], fluegel: 1, innen: -1 },
+  { id: "s3", name: "Foyer-Tür zur Tribüne 3", a: [-25.4, -100, -21.3, -91.6], fluegel: 1, innen: -1 },
+  { id: "s4", name: "Foyer-Tür zur Tribüne 4", a: [-17.1, -83, -13.0, -74.6], fluegel: 1, innen: -1 },
 ];
 /* Fluchtweg von der Foyer-Tür zur Tür nach draußen, in zwei konvexe Stücke geteilt */
 const FLUCHT = [
@@ -410,9 +427,12 @@ const FLUCHT = [
   [[90.5, 171], [113.5, 171], [64.8, 290.3], [44.8, 290.3]],
 ];
 const RAUM = [[0, 0], [161.6, 0], [161.6, 179.9], [105.2, 290.3], [9.9, 290.3], [13.4, 268.1], [19.8, 171.1], [10.6, 88.9], [4.6, 36]];
+/* Foyer vor dem Saal, vereinfacht nach dem Plan (ohne WC-Block und Nebenräume) */
+const FOYER = [[-48.9, -148], [128.5, -148], [128.5, 0], [75.1, 0], [65.2, -81.8], [-10.1, -68.7]];
+const FLAECHEN = [RAUM, FOYER];
 /* Abstand Stuhlmitte zur Tischkante: halber Stuhl (25 cm) + 15 cm Luft */
 const LUFT = 4;
-const SAAL = { x: -16, y: -30, w: 214, h: 352 };   /* rechts Platz für die Knöpfe neben der Karte */
+const SAAL = { x: -66, y: -178, w: 272, h: 500 };   /* rechts Platz für die Knöpfe neben der Karte */
 const KUNDE = new URLSearchParams(location.search).get("k");
 let NUR = false;   /* Tablet ohne Anmeldung: nur ansehen */
 let ICH = null, PLAENE = {}, EIGENE = {}, AKTIV = null, TOKEN = null, kundeAbo = null;
@@ -473,12 +493,12 @@ async function starten() {
     if (AKTIV && !PLAENE[AKTIV]) AKTIV = null;
     if (!AKTIV) {
       let gemerkt = null; try { gemerkt = localStorage.getItem("hkh-seminar-plan"); } catch (e) {}
-      /* Am Tablet zuerst der heutige oder nächste Termin */
-      const naechster = NUR ? Object.entries(PLAENE).filter(([, p]) => (p.datumBis || p.datum || "") >= heute()).sort(([, a], [, b]) => String(a.datum).localeCompare(String(b.datum)))[0]?.[0] : null;
-      const id = naechster ?? (PLAENE[gemerkt] ? gemerkt : (sortiert()[0]?.[0] ?? null));
+      const id = NUR ? zuletztBearbeitet() : (PLAENE[gemerkt] ? gemerkt : (sortiert()[0]?.[0] ?? null));
       if (id) planWaehlen(id);
-    } else if ((PLAENE[AKTIV].token || null) !== TOKEN) planWaehlen(AKTIV);
+    } else if (NUR && zuletztBearbeitet() !== AKTIV) planWaehlen(zuletztBearbeitet());
+    else if ((PLAENE[AKTIV].token || null) !== TOKEN) planWaehlen(AKTIV);
     else if (!TOKEN) inhaltUebernehmen(PLAENE[AKTIV]);
+    if (NUR) kundenZeitHoeren();
     listeZeichnen();
   }, async (err) => { console.error(err); if (!(await zugangAbgelaufen(err))) $("stand").textContent = "Pläne konnten nicht geladen werden."; });
 }
@@ -518,10 +538,10 @@ const TOUR = [
   { ziel: ["#kunde-info"], nur: "kunde", titel: "Willkommen", text: "Hier richten Sie den Seminarraum für Ihre Veranstaltung selbst ein. Diese Anleitung zeigt Ihnen Schritt für Schritt, wie das geht. Mit „Weiter“ kommen Sie zum nächsten Schritt." },
   { ziel: ["#plan-karte"], nur: "personal", titel: "Pläne", text: "Hier wählen Sie einen Plan aus oder legen mit „Neu“ einen an. Darunter tragen Sie den Namen und den Zeitraum ein. Bei „Maximal“ legen Sie fest, wie viele Stühle und Tische im Plan stehen dürfen. Leer bedeutet: beliebig viele." },
   { ziel: ["#vorlagen-knopf"], titel: "Vorlagen", text: "Hier finden Sie fertige Aufstellungen, zum Beispiel Theater, Parlament oder U-Form. Eine Vorlage ist ein guter Start, den Sie danach beliebig anpassen können. Sie können den Raum aber auch ganz von vorne selbst aufbauen. Dann wählen Sie „Leer“ oder fügen einfach Tische und Stühle hinzu.", extra: " Eigene Aufstellungen lassen sich hier außerdem als Vorlage speichern, umbenennen und löschen." },
-  { ziel: ["#neu-stuhl", "#neu-tisch", "#neu-bildschirm", "#neu-pult", "#neu-stehtisch"], titel: "Einzelne Teile", text: "Diese Knöpfe setzen ein einzelnes Teil in die Mitte des Bildes: Stuhl, Tisch, Bildschirm, Rednerpult (80 × 80 cm) oder runden Stehtisch. Von dort ziehen Sie das Teil an die gewünschte Stelle. Bildschirme lassen sich wie Tische drehen; die helle Kante zeigt die Bildseite." },
+  { ziel: ["#neu-stuhl", "#neu-tisch", "#neu-bildschirm", "#neu-pult", "#neu-stehtisch", "#neu-kuehlschrank"], titel: "Einzelne Teile", text: "Diese Knöpfe setzen ein einzelnes Teil in die Mitte des Bildes: Stuhl, Tisch, Bildschirm, Rednerpult (80 × 80 cm), runden Stehtisch oder Getränkekühlschrank (60 × 60 cm). Von dort ziehen Sie das Teil an die gewünschte Stelle. Bildschirme lassen sich wie Tische drehen; die helle Kante zeigt die Bildseite." },
   { ziel: ['[data-gruppe="stuhlreihe"]', '[data-gruppe="tischreihe"]', '[data-gruppe="insel"]'], titel: "Reihen und Tischinseln", text: "Hiermit fügen Sie mehrere Teile auf einmal ein: eine Stuhlreihe, eine Tischreihe oder eine Tischinsel aus 2 bis 4 zusammengestellten Tischen. Für einen einzelnen Tisch mit Stühlen wählen Sie „Tischreihe“ mit einem Tisch. Es öffnet sich eine Vorschau. Dort tippen Sie die Stühle an, die nicht gebraucht werden. Diese werden rot und kommen nicht mit. Zum Schluss tippen Sie auf „Einfügen“." },
   { ziel: ["#neu-notiz"], titel: "Notiz", text: "Mit diesem Knopf setzen Sie einen Hinweis an eine bestimmte Stelle im Raum, zum Beispiel „Rednerpult hier“. Der Hinweis erscheint als nummerierte Stecknadel. Den Text sehen Sie, wenn Sie die Nadel antippen oder nah genug heranzoomen." },
-  { ziel: ["#saal"], titel: "Der Raum", text: "Dies ist der Seminarraum von oben. Ein Kästchen entspricht 1 × 1 Meter. Ziehen Sie Tische und Stühle mit dem Finger oder der Maus an ihren Platz. Wenn Sie ein Teil antippen, erscheinen unten die Knöpfe „Drehen“, „Kopieren“ und „Entfernen“. In der Nähe einer schrägen Wand richtet sich ein Teil beim Drehen genau an der Wand aus. Ziehen Sie auf einer freien Fläche, verschiebt sich das ganze Bild. Der rot markierte Streifen ist der Fluchtweg und muss frei bleiben. Steht ein Teil im Fluchtweg oder auf einem anderen Teil, wird es rot. Dann verschieben Sie es bitte an einen freien Platz." },
+  { ziel: ["#saal"], titel: "Der Raum", text: "Dies ist der Seminarraum von oben. Ein Kästchen entspricht 1 × 1 Meter. Ziehen Sie Tische und Stühle mit dem Finger oder der Maus an ihren Platz. Wenn Sie ein Teil antippen, erscheinen unten die Knöpfe „Drehen“, „Kopieren“ und „Entfernen“. In der Nähe einer schrägen Wand richtet sich ein Teil beim Drehen genau an der Wand aus. Ziehen Sie auf einer freien Fläche, verschiebt sich das ganze Bild. Oben ist auch das Foyer eingezeichnet, dort können Sie ebenfalls Tische und Stühle stellen, zum Beispiel für einen Empfang. Der rot markierte Streifen ist der Fluchtweg und muss frei bleiben. Schieben Sie ein Teil auf einen belegten Platz oder in den Fluchtweg, wird es rot und springt beim Loslassen an die nächste freie Stelle." },
   { ziel: ["#saal"], titel: "Türen", text: "Die Türen zum Foyer, zur Tribüne und nach draußen sind am Rand des Raums eingezeichnet. Tippen Sie auf den kleinen Knopf außen neben einer Tür, um festzulegen, ob sie während der Veranstaltung offen oder geschlossen sein soll. Jedes Antippen wechselt: grau = nicht festgelegt, grün = auf, rot = zu." },
   { ziel: ["#rueckgaengig", "#wiederholen"], titel: "Rückgängig und Wiederherstellen", text: "Mit dem oberen Pfeil machen Sie den letzten Schritt rückgängig, zum Beispiel wenn versehentlich etwas verschoben oder gelöscht wurde. Mit dem Pfeil darunter stellen Sie ihn wieder her." },
   { ziel: ["#zoom-rein", "#zoom-raus", "#zoom-ganz"], titel: "Vergrößern und verkleinern", text: "Mit „+“ und „−“ vergrößern oder verkleinern Sie das Bild. Auf dem Handy geht das auch mit zwei Fingern. Der dritte Knopf zeigt wieder den ganzen Raum." },
@@ -583,6 +603,26 @@ function tourAutomatisch(schluessel) {
 }
 $("hilfe-knopf").onclick = tourStarten;
 
+/* Am Tablet ohne Anmeldung: immer der Plan, an dem zuletzt gearbeitet wurde (vom Personal oder vom Kunden) */
+const KUNDEN_ZEIT = {}, kundenAbos = {};
+function zuletztBearbeitet() {
+  let best = null, bestTs = -1;
+  for (const [id, p] of Object.entries(PLAENE)) {
+    const ts = Math.max(p.ts || 0, p.token ? (KUNDEN_ZEIT[p.token] || 0) : 0);
+    if (ts > bestTs) { best = id; bestTs = ts; }
+  }
+  return best;
+}
+function kundenZeitHoeren() {
+  for (const p of Object.values(PLAENE)) {
+    if (!p.token || kundenAbos[p.token]) continue;
+    kundenAbos[p.token] = onValue(ref(db, `seminarraum/kunden/${p.token}/ts`), (snap) => {
+      KUNDEN_ZEIT[p.token] = snap.val() || 0;
+      const id = zuletztBearbeitet();
+      if (id && id !== AKTIV) { planWaehlen(id); ganzerSaal(); }
+    }, () => {});
+  }
+}
 const sortiert = () => Object.entries(PLAENE).sort(([, a], [, b]) => String(b.datum || "").localeCompare(String(a.datum || "")) || (b.ts || 0) - (a.ts || 0));
 const tag = (d) => new Date(d + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
 function zeitraumText(p) {
@@ -603,6 +643,10 @@ function listeZeichnen() {
   const p = PLAENE[AKTIV];
   const felder = { "plan-name": p.name || "", "plan-datum": p.datum || "", "plan-bis": p.datumBis || "", "plan-uhr-von": p.uhrVon || "", "plan-uhr-bis": p.uhrBis || "", "plan-max-s": p.maxStuehle || "", "plan-max-t": p.maxTische || "" };
   for (const [k, v] of Object.entries(felder)) if (document.activeElement !== $(k) && !speicherZeit) $(k).value = v;
+  if (NUR) {
+    $("kunde-info").hidden = false;
+    $("kunde-info").innerHTML = `<span class="muted">Zuletzt geplant:</span><br><b>${esc(p.name || "Seminarraum")}</b><br>${esc(zeitraumText(p))}`;
+  }
   zeige("link-machen", !TOKEN); zeige("link-da", !!TOKEN);
   if (TOKEN) $("link-feld").value = kundenLink(TOKEN);
   $("link-text").textContent = TOKEN ? "Schick diesen Link an den Kunden. Er kann damit nur diesen Plan einrichten, auch die Türen. Name, Zeitraum und Höchstzahlen legt ihr fest." : "";
@@ -787,9 +831,10 @@ function zeichnen() {
     const d = r ? { ...MASS[m[0]], farbe: "#E53935" } : MASS[m[0]];
     return `<g data-i="${i}" transform="translate(${m[1]} ${m[2]}) rotate(${m[3]})" style="cursor:move">
       <rect x="${-gw / 2}" y="${-gh / 2}" width="${gw}" height="${gh}" fill="transparent"/>
-      ${d.rund ? `<circle r="${d.w / 2}" fill="${d.farbe}" fill-opacity="0.45" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/><circle r="0.8" fill="${d.farbe}"/>` : `<rect x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${m[0] === "s" ? 1.2 : 0.6}" fill="${d.farbe}" fill-opacity="${r ? 0.75 : m[0] === "s" ? 0.8 : m[0] === "b" || m[0] === "p" ? 0.85 : 0.4}" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/>`}
+      ${d.rund ? `<circle r="${d.w / 2}" fill="${d.farbe}" fill-opacity="0.45" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/><circle r="0.8" fill="${d.farbe}"/>` : `<rect x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${m[0] === "s" ? 1.2 : 0.6}" fill="${d.farbe}" fill-opacity="${r ? 0.75 : m[0] === "s" ? 0.8 : m[0] === "b" || m[0] === "p" || m[0] === "k" ? 0.88 : 0.4}" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/>`}
       ${m[0] === "s" ? `<rect x="-2.5" y="1.6" width="5" height="0.9" fill="${d.farbe}"/>` : ""}
       ${m[0] === "p" ? `<rect x="-3" y="-3" width="6" height="3.2" rx="0.4" fill="#fff" fill-opacity="0.7"/><path d="M-4 3.2H4" stroke="#fff" stroke-width="0.6"/>` : ""}
+      ${m[0] === "k" ? `<path d="M-1.6 -2v1.4" stroke="#fff" stroke-width="0.5" stroke-linecap="round"/><text y="1.8" text-anchor="middle" font-size="1.7" font-weight="700" fill="#fff" font-family="Barlow, sans-serif">Kühl</text>` : ""}
       ${m[0] === "b" ? `<rect x="${-d.w / 2 + 0.6}" y="${d.h / 2 - 0.9}" width="${d.w - 1.2}" height="0.5" fill="#90CAF9"/>` : ""}
     </g>`;
   }).join("");
@@ -821,7 +866,7 @@ function zeichnen() {
   const z = (a) => MOEBEL.filter((m) => m[0] === a).length;
   const gz = grenze();
   $("zahl").textContent = `${z("s")}${gz.s ? ` von ${gz.s}` : ""} ${z("s") === 1 && !gz.s ? "Stuhl" : "Stühle"} · ${z("t")}${gz.t ? ` von ${gz.t}` : ""} ${z("t") === 1 && !gz.t ? "Tisch" : "Tische"}`;
-  for (const [a, eins, mehr] of [["b", "Bildschirm", "Bildschirme"], ["p", "Rednerpult", "Rednerpulte"], ["r", "Stehtisch", "Stehtische"]]) if (z(a)) $("zahl").textContent += ` · ${z(a)} ${z(a) === 1 ? eins : mehr}`;
+  for (const [a, eins, mehr] of [["b", "Bildschirm", "Bildschirme"], ["p", "Rednerpult", "Rednerpulte"], ["r", "Stehtisch", "Stehtische"], ["k", "Getränkekühlschrank", "Getränkekühlschränke"]]) if (z(a)) $("zahl").textContent += ` · ${z(a)} ${z(a) === 1 ? eins : mehr}`;
   $("zahl").classList.toggle("voll", (gz.s && z("s") >= gz.s) || (gz.t && z("t") >= gz.t));
   const w = WAHL !== null && MOEBEL[WAHL], n = w ? auswahlVon(WAHL).length : 0;
   $("auswahl-leiste").hidden = !w && PWAHL === null;
@@ -870,7 +915,7 @@ function schalter(knopfId, schluessel, start, nachher) {
   $(knopfId).onclick = () => { an = !an; try { localStorage.setItem(schluessel, an ? "an" : "aus"); } catch (e) {} setzen(); };
   setzen();
 }
-schalter("raster-knopf", "hkh-seminar-raster", true, (an) => $("raster-flaeche").setAttribute("fill", an ? "url(#raster)" : "none"));
+schalter("raster-knopf", "hkh-seminar-raster", true, (an) => document.querySelectorAll(".raster-teil").forEach((e) => e.setAttribute("fill", an ? "url(#raster)" : "none")));
 schalter("einrasten-knopf", "hkh-seminar-einrasten", true, (an) => { EINRASTEN = an; });
 schalter("punkte-knopf", "hkh-seminar-punkte", true, (an) => { ZEIGE_PUNKTE = an; if (!an) PWAHL = null; zeichnen(); });
 
@@ -929,14 +974,15 @@ function hindernis(teile, ohne = new Set()) {
   }
   return null;
 }
-function imRaum(x, y) {
+function inFlaeche(F, x, y) {
   let drin = false;
-  for (let i = 0, j = RAUM.length - 1; i < RAUM.length; j = i++) {
-    const [xi, yi] = RAUM[i], [xj, yj] = RAUM[j];
+  for (let i = 0, j = F.length - 1; i < F.length; j = i++) {
+    const [xi, yi] = F[i], [xj, yj] = F[j];
     if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) drin = !drin;
   }
   return drin;
 }
+const imRaum = (x, y) => FLAECHEN.some((F) => inFlaeche(F, x, y));
 let hinweisZeit = null;
 function hinweis(text) {
   $("grenze-text").textContent = text; $("grenze-text").hidden = false;
@@ -944,17 +990,19 @@ function hinweis(text) {
 }
 const GRUND = { flucht: "Dort ist der Fluchtweg. Er muss frei bleiben.", belegt: "Dort steht schon etwas. Teile können nicht übereinander stehen." };
 /* Sucht von (cx, cy) aus den nächsten freien Platz im Raum für eine Gruppe von Teilen */
-function freierPlatz(teile, cx, cy) {
+function freierPlatz(teile, cx, cy, ohne = new Set(), weite = 300, schritt = 4, genau = false) {
   const xs = teile.map((m) => m[1]), ys = teile.map((m) => m[2]);
   const mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
   const kandidaten = [];
-  for (let dx = -160; dx <= 160; dx += 4) for (let dy = -300; dy <= 300; dy += 4) kandidaten.push([dx, dy, dx * dx + dy * dy]);
+  for (let dx = -weite; dx <= weite; dx += schritt) for (let dy = -weite; dy <= weite; dy += schritt) if (dx * dx + dy * dy <= weite * weite) kandidaten.push([dx, dy, dx * dx + dy * dy]);
   kandidaten.sort((a, b) => a[2] - b[2]);
+  const ende = performance.now() + 250;
   for (const [dx, dy] of kandidaten) {
-    const ox = Math.round(cx + dx - mx), oy = Math.round(cy + dy - my);
-    const neu = teile.map((m) => [m[0], m[1] + ox, m[2] + oy, m[3], m[4]]);
+    if (performance.now() > ende) break;
+    const ox = genau ? cx + dx - mx : Math.round(cx + dx - mx), oy = genau ? cy + dy - my : Math.round(cy + dy - my);
+    const neu = teile.map((m) => [m[0], Math.round((m[1] + ox) * 100) / 100, Math.round((m[2] + oy) * 100) / 100, m[3], m[4]]);
     if (!neu.every((m) => imRaum(m[1], m[2]))) continue;
-    if (!hindernis(neu)) return neu;
+    if (!hindernis(neu, ohne)) return neu;
   }
   return null;
 }
@@ -976,6 +1024,7 @@ $("neu-tisch").onclick = () => teileSetzen([["t", 0, 0, 0]]);
 $("neu-bildschirm").onclick = () => teileSetzen([["b", 0, 0, 0]]);
 $("neu-pult").onclick = () => teileSetzen([["p", 0, 0, 0]]);
 $("neu-stehtisch").onclick = () => teileSetzen([["r", 0, 0, 0]]);
+$("neu-kuehlschrank").onclick = () => teileSetzen([["k", 0, 0, 0]]);
 /* Stühle an einem Tisch: oben/unten je bis zu 3, an den Stirnseiten je einer (für die Vorlagen) */
 function stuehleAnTisch(x, y, oben, unten, links, rechts, g) {
   const a = [], w = MASS.t.w, h = MASS.t.h;
@@ -1095,8 +1144,8 @@ function abstandZurStrecke(px, py, [x1, y1], [x2, y2]) {
 }
 function drehSchritt(cx, cy, r0) {
   let wand = null;
-  for (let i = 0; i < RAUM.length; i++) {
-    const a = RAUM[i], b = RAUM[(i + 1) % RAUM.length];
+  for (const F of FLAECHEN) for (let i = 0; i < F.length; i++) {
+    const a = F[i], b = F[(i + 1) % F.length];
     const w = ((Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI) % 90 + 90) % 90;
     if (w < 1 || w > 89) continue;   /* gerade Wände: normale Schritte */
     const d = abstandZurStrecke(cx, cy, a, b);
@@ -1113,7 +1162,12 @@ $("drehen").onclick = () => {
   const cx = ids.reduce((s, j) => s + MOEBEL[j][1], 0) / ids.length, cy = ids.reduce((s, j) => s + MOEBEL[j][2], 0) / ids.length;
   const delta = drehSchritt(cx, cy, MOEBEL[WAHL][3]);
   const neu = ids.map((j) => { const m = MOEBEL[j], [dx, dy] = drehe(m[1] - cx, m[2] - cy, delta); return [m[0], Math.round((cx + dx) * 100) / 100, Math.round((cy + dy) * 100) / 100, Math.round(((m[3] + delta) % 360) * 100) / 100, m[4]]; });
-  ids.forEach((j, k) => { MOEBEL[j][1] = neu[k][1]; MOEBEL[j][2] = neu[k][2]; MOEBEL[j][3] = neu[k][3]; });
+  let ziel = neu;
+  if (hindernis(neu, new Set(ids))) {
+    ziel = freierPlatz(neu, cx, cy, new Set(ids), 40, 1, true);
+    if (!ziel) { hinweis("Zum Drehen ist hier kein Platz."); return; }
+  }
+  ids.forEach((j, k) => { MOEBEL[j][1] = ziel[k][1]; MOEBEL[j][2] = ziel[k][2]; MOEBEL[j][3] = ziel[k][3]; });
   zeichnen(); merken();
 };
 $("kopieren").onclick = () => {
@@ -1255,6 +1309,8 @@ svg.addEventListener("pointermove", (e) => {
     }
     /* Ineinanderschieben ist erlaubt; nach dem Loslassen wird alles rot, was übereinander oder im Fluchtweg steht */
     zug.ids.forEach((j, k) => { MOEBEL[j][1] = neu[k][1]; MOEBEL[j][2] = neu[k][2]; MOEBEL[j][3] = neu[k][3]; }); zug.platz = platz;
+    const kollidiert = !platz && !!hindernis(neu, zug.ohne);   /* beim Ziehen rot, nach dem Loslassen springt es zurück */
+    zug.ids.forEach((j) => $("moebel").querySelector(`g[data-i="${j}"]`)?.classList.toggle("kollidiert", kollidiert));
     zug.ids.forEach((j) => { const g = $("moebel").querySelector(`g[data-i="${j}"]`); if (g) g.setAttribute("transform", `translate(${MOEBEL[j][1]} ${MOEBEL[j][2]}) rotate(${MOEBEL[j][3]})`); });
   } else {
     const r = svg.getBoundingClientRect(), k = Math.max(ansicht.w / r.width, ansicht.h / r.height);
@@ -1268,6 +1324,16 @@ function loslassen(e) {
   finger.delete(e.pointerId);
   if (finger.size < 2) pinch = null;
   if (!zug) return;
+  if (zug.art === "teil" && zug.bewegt && !zug.platz) {
+    /* Auf belegtem Platz oder im Fluchtweg darf nichts abgestellt werden: zur nächsten freien Stelle springen */
+    const jetzt = zug.ids.map((j) => MOEBEL[j]);
+    if (hindernis(jetzt, zug.ohne)) {
+      const xs = jetzt.map((m) => m[1]), ys = jetzt.map((m) => m[2]);
+      const frei = freierPlatz(jetzt, (Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, zug.ohne, 60, 1, true);
+      if (frei) { zug.ids.forEach((j, k) => { MOEBEL[j][1] = frei[k][1]; MOEBEL[j][2] = frei[k][2]; }); hinweis("Dort ist kein Platz. Das Teil ist an die nächste freie Stelle gesprungen."); }
+      else { zug.ids.forEach((j, k) => { MOEBEL[j][1] = zug.start[k][0]; MOEBEL[j][2] = zug.start[k][1]; MOEBEL[j][3] = zug.start[k][2]; }); hinweis("Dort ist kein Platz. Das Teil ist zurückgesprungen."); }
+    }
+  }
   if (zug.art === "teil" && zug.bewegt) {
     const m = MOEBEL[zug.i];
     if (zug.ids.length === 1 && m[0] === "s") {
