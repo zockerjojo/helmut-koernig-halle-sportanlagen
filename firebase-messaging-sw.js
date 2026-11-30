@@ -17,3 +17,15 @@ firebase.initializeApp({
 firebase.messaging();
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+/* Hinweise auf neue Personal-Nachrichten (aus js/leiste.js): Antippen holt eine offene Seite nach vorne
+   oder öffnet die Nachrichten. */
+self.addEventListener("notificationclick", (e) => {
+  const ziel = e.notification.data && e.notification.data.ziel;
+  if (!ziel) return;
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((liste) => {
+    const offen = liste.find((c) => "focus" in c);
+    if (offen) return offen.focus();
+    return self.clients.openWindow(new URL(ziel, self.registration.scope).href);
+  }));
+});

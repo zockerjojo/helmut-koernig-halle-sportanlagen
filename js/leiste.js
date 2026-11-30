@@ -3,7 +3,7 @@
 // einziger Text stehen Farbe und Name. Rechts außen die Einstellungen mit
 // Hell/Dunkel und Abmelden. Wird auf jeder Personalseite und, sobald ein Gerät
 // angemeldet ist, auch auf der Startseite eingeblendet.
-import { abmelden, BEREICHE, darf, db, ref, onValue, update } from "./zugang.js";
+import { abmelden, BEREICHE, darf, db, ref, onValue, update } from "./zugang.js?v=1796040836";
 
 const SYM = {"sitzreihen": "<path d=\"M5 4h14\"/><rect x=\"3.5\" y=\"9\" width=\"3\" height=\"3\" rx=\".7\"/><rect x=\"8\" y=\"9\" width=\"3\" height=\"3\" rx=\".7\"/><rect x=\"13\" y=\"9\" width=\"3\" height=\"3\" rx=\".7\"/><rect x=\"17.5\" y=\"9\" width=\"3\" height=\"3\" rx=\".7\"/><rect x=\"3.5\" y=\"15\" width=\"3\" height=\"3\" rx=\".7\"/><rect x=\"8\" y=\"15\" width=\"3\" height=\"3\" rx=\".7\"/><rect x=\"13\" y=\"15\" width=\"3\" height=\"3\" rx=\".7\"/><rect x=\"17.5\" y=\"15\" width=\"3\" height=\"3\" rx=\".7\"/>", "stuhl": "<path d=\"M5 11a2 2 0 0 1 2 2v2h10v-2a2 2 0 1 1 4 0v4a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2z\" /> <path d=\"M5 11v-5a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v5\" /> <path d=\"M6 19v2\" /> <path d=\"M18 19v2\" />", "sprechblase": "<path d=\"M8 9h8\" /> <path d=\"M8 13h6\" /> <path d=\"M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z\" />", "gruppe": "<path d=\"M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1\" /> <path d=\"M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M17 10h2a2 2 0 0 1 2 2v1\" /> <path d=\"M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\" /> <path d=\"M3 13v-1a2 2 0 0 1 2 -2h2\" />", "clipboard-list": "<path d=\"M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2\" /> <path d=\"M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2\" /> <path d=\"M9 12l.01 0\" /> <path d=\"M13 12l2 0\" /> <path d=\"M9 16l.01 0\" /> <path d=\"M13 16l2 0\" />", "shield-lock": "<path d=\"M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3\" /> <path d=\"M11 11a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" /> <path d=\"M12 12l0 2.5\" />", "apps": "<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /> <path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /> <path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\" /> <path d=\"M14 7l6 0\" /> <path d=\"M17 4l0 6\" />", "settings": "<path d=\"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065\" /> <path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0\" />", "sun": "<path d=\"M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\" /> <path d=\"M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7\" />", "moon": "<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" />", "logout": "<path d=\"M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2\" /> <path d=\"M9 12h12l-3 -3\" /> <path d=\"M18 15l3 -3\" />", "tafel-zahnrad": "<path d=\"M8 4h-1.5a2 2 0 0 0 -2 2v13a2 2 0 0 0 2 2h5.5\" /> <path d=\"M8 4a1.5 1.5 0 0 1 1.5 -1.5h1a1.5 1.5 0 0 1 1.5 1.5a1.5 1.5 0 0 1 -1.5 1.5h-1a1.5 1.5 0 0 1 -1.5 -1.5\" /> <path d=\"M12 4h1.5a2 2 0 0 1 2 2v3\" /> <path d=\"M7.5 10l1 1l1.5 -2\" /> <path d=\"M7.5 15l1 1l1.5 -2\" /> <path d=\"M15 14.2a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0\" /> <path d=\"M17.2 10.2v1.4m0 5.2v1.4m4 -4h-1.4m-5.2 0h-1.4m6.83 -2.83l-1 1m-3.66 3.66l-1 1m5.66 0l-1 -1m-3.66 -3.66l-1 -1\" />", "wischmaschine": "<path d=\"M3 16.5v-3.5a2 2 0 0 1 2 -2h10.5l3.8 2.6a2 2 0 0 1 .7 1.5v1.4z\" /> <path d=\"M5 18.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0\" /> <path d=\"M16 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0\" /> <path d=\"M10.5 20h4\" /> <path d=\"M7.5 3.3a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0\" /> <path d=\"M8.8 5.5v3.5h3\" /> <path d=\"M8.8 6.5l3.7 1.2\" /> <path d=\"M13 11l1.6 -4.5\" /> <path d=\"M13.4 6.2h2.6\" /> <path d=\"M6 11v-3.5\" />", "schluessel-schrauber": "<path d=\"M3 5l2 -2\" /> <path d=\"M4 4l7 7\" /> <path d=\"M10.5 12.5l2 -2\" /> <path d=\"M13.77 11.23l6.5 6.5a1.8 1.8 0 0 1 -2.54 2.54l-6.5 -6.5a1.8 1.8 0 0 1 2.54 -2.54z\" /> <path d=\"M7.4 16.6l9.2 -9.2\" /> <path d=\"M15.2 14.8l2.4 2.4\" /> <path d=\"M18.99 2.74l.21 2.06l2.06 .21a2.8 2.8 0 1 1 -2.27 -2.27z\" /> <path d=\"M5.01 21.26l-.21 -2.06l-2.06 -.21a2.8 2.8 0 1 1 2.27 2.27z\" />", "tabelle": "<path d=\"M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z\" /> <path d=\"M3 10h18\" /> <path d=\"M10 3v18\" />", "maximize": "<path d=\"M4 8v-2a2 2 0 0 1 2 -2h2\" /> <path d=\"M4 16v2a2 2 0 0 0 2 2h2\" /> <path d=\"M16 4h2a2 2 0 0 1 2 2v2\" /> <path d=\"M16 20h2a2 2 0 0 0 2 -2v-2\" />", "minimize": "<path d=\"M15 19v-2a2 2 0 0 1 2 -2h2\" /> <path d=\"M15 5v2a2 2 0 0 0 2 2h2\" /> <path d=\"M5 15h2a2 2 0 0 1 2 2v2\" /> <path d=\"M5 9h2a2 2 0 0 0 2 -2v-2\" />"};
 const BEREICH_SYMBOL = { reinigung: "wischmaschine", sportanlagen: "tafel-zahnrad", arbeitsplan: "schluessel-schrauber", veranstaltung: "gruppe", nachrichten: "sprechblase", seminarraum: "sitzreihen", dienstplan: "tabelle", admin: "shield-lock" };
@@ -35,6 +35,8 @@ const CSS = `
 .hkh-haken{flex:none; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border:2px solid var(--l-ink); border-radius:5px; font-size:14px; font-weight:700; line-height:1}
 .hkh-haken::after{content:"✓"}
 .hkh-einst button[aria-checked="false"] .hkh-haken::after{content:""}
+.hkh-melden-hinweis{max-width:260px; margin:2px 8px 6px; font:500 13px/1.3 Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--l-ink2)}
+.hkh-melden-hinweis[hidden]{display:none}
 .hkh-leiste :focus-visible{outline:3px solid var(--l-akzent); outline-offset:2px}
 body.hkh-mit-leiste{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 14px + env(safe-area-inset-bottom))}
 /* Schmale Bildschirme: die Leiste wird zweizeilig, damit nichts abgeschnitten ist und nichts gescrollt werden muss. */
@@ -109,6 +111,8 @@ export function leisteStarten(sitz, aktiv = "") {
       <button type="button" role="menuitem" data-thema></button>
       ${tab ? `<button type="button" role="menuitemcheckbox" data-voll aria-pressed="false"></button>` : ""}
       <button type="button" role="menuitemcheckbox" data-animation aria-checked="true"><span class="hkh-haken" aria-hidden="true"></span><span>Animation zeigen</span></button>
+      <button type="button" role="menuitemcheckbox" data-melden aria-checked="false"><span class="hkh-haken" aria-hidden="true"></span><span>Benachrichtigungen</span></button>
+      <p class="hkh-melden-hinweis" hidden></p>
       <button type="button" role="menuitem" data-ab${tab ? " hidden" : ""}>${svg("logout")}<span>Abmelden</span></button>
     </div>
     <button class="hkh-schalter" type="button" aria-controls="hkh-band" aria-expanded="${offen}" aria-label="Personal-Leiste ein- oder ausklappen" title="Bereiche">${svg("apps")}</button>`;
@@ -160,6 +164,31 @@ export function leisteStarten(sitz, aktiv = "") {
       const an = !animAn();
       try { localStorage.setItem("hkh-animation-aus", an ? "0" : "1"); } catch (e) {}
       animKnopf.setAttribute("aria-checked", String(an));
+    });
+  }
+  /* Benachrichtigungen: bei einer neuen Nachricht zusätzlich ein Hinweis vom Handy oder PC,
+     auch wenn die Seite gerade im Hintergrund ist. Gemerkt pro Gerät. */
+  const meldKnopf = leiste.querySelector("[data-melden]");
+  const meldHinweis = leiste.querySelector(".hkh-melden-hinweis");
+  const meldZeigen = (text = "") => {
+    meldKnopf.setAttribute("aria-checked", String(meldenAn()));
+    meldHinweis.textContent = text;
+    meldHinweis.hidden = !text;
+  };
+  if (!("Notification" in window)) {
+    meldZeigen(apple() ? "Auf dem iPhone geht das nur, wenn die Seite als App auf dem Home-Bildschirm liegt: Teilen → „Zum Home-Bildschirm“." : "Dieser Browser kann keine Benachrichtigungen zeigen.");
+    meldKnopf.disabled = true;
+  } else {
+    meldZeigen(meldenGemerkt() && Notification.permission === "denied" ? "Benachrichtigungen sind im Browser blockiert. Bitte in den Website-Einstellungen erlauben." : "");
+    meldKnopf.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (meldenAn()) { meldenMerken(false); meldZeigen(); return; }
+      let erlaubnis = Notification.permission;
+      if (erlaubnis === "default") { try { erlaubnis = await Notification.requestPermission(); } catch (err) { erlaubnis = "denied"; } }
+      if (erlaubnis !== "granted") { meldenMerken(false); meldZeigen("Benachrichtigungen sind im Browser blockiert. Bitte in den Website-Einstellungen erlauben."); return; }
+      meldenMerken(true);
+      helferHolen();
+      meldZeigen("An. Neue Nachrichten melden sich auch, wenn die Seite im Hintergrund offen ist.");
     });
   }
   const einstZu = () => { einst.hidden = true; einstKnopf.setAttribute("aria-expanded", "false"); };
@@ -225,8 +254,17 @@ function postStarten(sitz) {
     offen = [];
     if (ids.length) update(ref(db), Object.fromEntries(ids.map((id) => [`nachrichten/${sitz.bid}/${id}/gelesen`, Date.now()]))).catch((err) => console.error(err));
   });
+  const gesehen = new Set();
+  let erstes = true;
   const aus = onValue(ref(db, `nachrichten/${sitz.bid}`), (snap) => {
     const v = snap.val() ?? {};
+    /* Nur wirklich neu eingetroffene melden, und nur wenn die Seite nicht vorne ist (sonst reicht das Fenster). */
+    Object.entries(v).forEach(([id, n]) => {
+      if (gesehen.has(id)) return;
+      gesehen.add(id);
+      if (!erstes && n && typeof n.text === "string" && !n.gelesen && (document.hidden || !document.hasFocus())) melden(id, n);
+    });
+    erstes = false;
     offen = Object.entries(v).filter(([id, n]) => n && typeof n.text === "string" && !n.gelesen && !postWeg.has(id)).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
     if (!offen.length) { el.hidden = true; return; }
     const war = !el.hidden;
@@ -237,4 +275,32 @@ function postStarten(sitz) {
     if (!war) ok.focus();
   }, (err) => console.error(err));
   postAus = aus;
+}
+
+/* ---- Benachrichtigungen vom Gerät ---- */
+const apple = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const meldenGemerkt = () => { try { return localStorage.getItem("hkh-melden") === "1"; } catch (e) { return false; } };
+const meldenAn = () => meldenGemerkt() && "Notification" in window && Notification.permission === "granted";
+function meldenMerken(an) { try { localStorage.setItem("hkh-melden", an ? "1" : "0"); } catch (e) {} }
+/* Android zeigt Hinweise nur über einen Service Worker. Es ist derselbe wie für die Glocke der Startseite. */
+function helferHolen() {
+  if (!("serviceWorker" in navigator)) return Promise.resolve(null);
+  const warten = (ms) => new Promise((ok) => setTimeout(() => ok(null), ms));
+  return navigator.serviceWorker.getRegistration("./")
+    .then((r) => r || navigator.serviceWorker.register("./firebase-messaging-sw.js"))
+    .then((r) => (r && r.active ? r : Promise.race([navigator.serviceWorker.ready, warten(4000)])))
+    .catch(() => null);
+}
+async function melden(id, n) {
+  if (!meldenAn()) return;
+  const titel = `Neue Nachricht von ${n.von || "?"}`;
+  const opt = { body: String(n.text || ""), tag: `hkh-nachricht-${id}`, icon: "./bilder/symbol-192.png", badge: "./bilder/symbol-192.png", data: { ziel: "./Nachrichten" } };
+  try {
+    const reg = await helferHolen();
+    if (reg && reg.showNotification) { await reg.showNotification(titel, opt); return; }
+  } catch (e) { /* weiter mit dem einfachen Weg */ }
+  try {
+    const h = new Notification(titel, opt);
+    h.onclick = () => { window.focus(); h.close(); };
+  } catch (e) { console.error(e); }
 }
