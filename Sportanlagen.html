@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796041216">
-<link rel="modulepreload" href="./js/leiste.js?v=1796041216">
+<link rel="modulepreload" href="./js/zugang.js?v=1796052786">
+<link rel="modulepreload" href="./js/leiste.js?v=1796052786">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -96,8 +96,10 @@ fieldset{border:0; margin:0; padding:0; min-width:0; display:flex; flex-directio
 legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 .wahl label{display:flex; align-items:center; gap:12px; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; cursor:pointer; color:var(--ink)}
 .wahl input{width:20px; height:20px; margin:0; accent-color:var(--accent); flex:none}
-.leeren-knopf{margin-top:8px; min-height:38px; padding:4px 16px; width:auto !important; display:inline-flex}
-.zeit{display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:12px}
+.leeren-knopf{align-self:end; flex:none; width:44px; height:44px; padding:0; margin:0 0 2px; border-radius:12px; border:1px solid var(--line); background:transparent; color:var(--ink-2); display:inline-flex; align-items:center; justify-content:center; cursor:pointer}
+.leeren-knopf:hover{color:var(--fehler,#B3261E); border-color:currentColor}
+.leeren-knopf svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.zeit{display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto; gap:10px; align-items:end}
 .punkt{display:inline-block; flex:none; width:12px; height:12px; border-radius:50%}
 .punkt.gruen{background:var(--gruen)}
 .punkt.rot{background:var(--rot)}
@@ -188,8 +190,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, onValue, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfZusatz } from "./js/zugang.js?v=1796041216";
-import { leisteStarten } from "./js/leiste.js?v=1796041216";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfZusatz } from "./js/zugang.js?v=1796052786";
+import { leisteStarten } from "./js/leiste.js?v=1796052786";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -361,8 +363,8 @@ function termin(m, art, paar) {
       <div class="zeit">
         <label class="feld">Datum<input type="date" data-paar="${paar}" data-feld="datum" value="${esc(teile ? teile[1] : "")}"></label>
         <label class="feld">Uhrzeit (optional)<input type="time" data-paar="${paar}" data-feld="zeit" value="${esc(teile ? teile[2] : "")}"></label>
+        <button class="leeren-knopf" type="button" data-leeren="${paar}" aria-label="Datum und Uhrzeit leeren" title="Leeren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button>
       </div>
-      <button class="knopf klein leeren-knopf" type="button" data-leeren="${paar}">Leeren</button>
     </fieldset>`;
 }
 

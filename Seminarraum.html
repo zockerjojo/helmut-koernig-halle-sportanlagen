@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796041216">
-<link rel="modulepreload" href="./js/leiste.js?v=1796041216">
+<link rel="modulepreload" href="./js/zugang.js?v=1796052786">
+<link rel="modulepreload" href="./js/leiste.js?v=1796052786">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -131,6 +131,21 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 .sr-zahl{font-size:14px; color:var(--ink-2); margin-left:auto; align-self:center}
 .sr-karte{position:relative; border:1px solid var(--line); border-radius:14px; background:var(--panel); overflow:hidden}
 #saal{display:block; width:100%; height:min(72vh, 760px); touch-action:none; user-select:none; -webkit-user-select:none}
+/* Drucken: nur das Druckblatt erscheint auf dem Papier */
+#druck{display:none}
+@media print{
+  @page{size:A4 portrait; margin:12mm}
+  html, body{background:#fff !important; color:#000 !important; padding:0 !important}
+  body > *:not(#druck){display:none !important}
+  #druck{display:block !important; --line:#C3CCC6; font-family:Barlow, system-ui, sans-serif; color:#000}
+  #druck h1{margin:0 0 2mm; font-size:20pt; line-height:1.1}
+  #druck .d-zeit{margin:0 0 1mm; font-size:12pt}
+  #druck .d-zahl{margin:0 0 3mm; font-size:11pt; color:#333}
+  #druck svg{display:block; width:auto; height:205mm; max-width:100%; margin:0 auto}
+  #druck h2{margin:4mm 0 1mm; font-size:13pt}
+  #druck ol, #druck p.d-text{margin:0; font-size:11pt; white-space:pre-wrap}
+  #druck .d-fuss{margin-top:3mm; font-size:9pt; color:#555}
+}
 .sr-zoom{position:absolute; right:10px; top:10px; display:flex; flex-direction:column; gap:6px}
 .sr-zoom button{width:44px; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:22px; font-weight:600; cursor:pointer}
 .sr-auswahl{position:absolute; left:10px; right:64px; bottom:10px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
@@ -338,6 +353,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
       <button type="button" id="einrasten-knopf" aria-label="Stühle an Tischen einrasten" title="Einrasten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-8a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v8a4 4 0 0 0 8 0v-8a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v8a8 8 0 0 1 -16 0"/><path d="M4 8h4M16 8h4"/></svg></button>
       <button type="button" id="gruppen-knopf" aria-label="Nur Gruppen bewegen" title="Nur Gruppen bewegen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h-2v16h2"/><path d="M19 4h2v16h-2"/><rect x="8" y="10" width="8" height="4" rx=".8"/><rect x="8.5" y="5.5" width="2.8" height="2.6" rx=".6"/><rect x="12.7" y="5.5" width="2.8" height="2.6" rx=".6"/><rect x="8.5" y="15.9" width="2.8" height="2.6" rx=".6"/><rect x="12.7" y="15.9" width="2.8" height="2.6" rx=".6"/></svg></button>
       <button type="button" id="punkte-knopf" aria-label="Notizen ein- oder ausblenden" title="Notizen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/></svg></button>
+      <button type="button" id="drucken-knopf" aria-label="Plan drucken" title="Drucken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z"/></svg></button>
       <button type="button" id="raster-knopf" title="Gitter" aria-label="Gitter ein- oder ausschalten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16h-16z"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
     </div>
   </div>
@@ -367,8 +383,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796041216";
-import { leisteStarten } from "./js/leiste.js?v=1796041216";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796052786";
+import { leisteStarten } from "./js/leiste.js?v=1796052786";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -573,6 +589,7 @@ const TOUR = [
   { ziel: ["#einrasten-knopf"], titel: "Einrasten", text: "Ist dieser Magnet-Knopf eingeschaltet, setzt sich ein Stuhl automatisch ordentlich an die Tischkante, sobald Sie ihn in die Nähe eines Tisches ziehen. Danach wandert der Stuhl mit, wenn Sie den Tisch verschieben. Ausgeschaltet können Sie Stühle frei hinstellen." },
   { ziel: ["#gruppen-knopf"], titel: "Nur Gruppen bewegen", text: "Ist dieser Knopf eingeschaltet, lassen sich Stühle, die zu einem Tisch, einer Reihe oder einer Tischinsel gehören, nicht mehr einzeln verschieben. Egal welches Teil Sie anfassen, die ganze Gruppe bewegt sich mit. So verrutscht beim Umstellen nichts aus Versehen." },
   { ziel: ["#punkte-knopf"], titel: "Notizen anzeigen", text: "Dieser Knopf blendet alle Notiz-Stecknadeln aus und wieder ein. So sehen Sie die Aufstellung auch ohne Hinweise." },
+  { ziel: ["#drucken-knopf"], titel: "Drucken", text: "Mit dem Drucker-Knopf drucken Sie den Plan aus: den ganzen Raum mit allen Tischen, Stühlen und Türen, darunter die Notizen und Anmerkungen. Über den Druckdialog können Sie ihn auch als PDF speichern." },
   { ziel: ["#raster-knopf"], titel: "Gitter", text: "Dieser Knopf schaltet die Kästchen im Raum aus und wieder ein. Mit Kästchen lassen sich Abstände leichter abschätzen." },
   { ziel: ["#link-bereich"], nur: "personal", titel: "Kunden-Link", text: "Hier erstellen Sie einen Link, mit dem der Kunde diesen Plan selbst einrichten kann, auch die Türen. Seine Änderungen sehen Sie hier sofort. Mit „Link sperren“ beenden Sie den Zugang." },
   { ziel: ["#notiz"], titel: "Anmerkungen", text: "Hier ist Platz für weitere Wünsche, zum Beispiel zu Technik oder Getränken. Alles wird automatisch gespeichert.", kunde: " Wir sehen Ihre Planung sofort." },
@@ -910,6 +927,35 @@ function zeichnen() {
   zeige("text-aendern", PWAHL !== null);
   ansichtSetzen();
 }
+/* Druckblatt: Name, Zeitraum, Anzahl, der ganze Raum ohne Auswahl, darunter Notizen und Anmerkungen. */
+function drucken() {
+  const meta = KUNDE ? (KDATEN || {}) : { name: $("plan-name").value.trim(), datum: $("plan-datum").value, datumBis: $("plan-bis").value, uhrVon: $("plan-uhr-von").value, uhrBis: $("plan-uhr-bis").value };
+  const vorher = { ansicht: { ...ansicht }, WAHL, PWAHL };
+  ansicht = { ...SAAL }; WAHL = null; PWAHL = null; punkteNah = null;
+  zeichnen();
+  const bild = $("saal").cloneNode(true);
+  ansicht = vorher.ansicht; WAHL = vorher.WAHL; PWAHL = vorher.PWAHL; punkteNah = null;
+  zeichnen();
+  bild.removeAttribute("id");
+  bild.querySelectorAll("[id]").forEach((el) => { el.id = "druck-" + el.id; });
+  bild.querySelectorAll('[fill="url(#raster)"]').forEach((el) => el.setAttribute("fill", "url(#druck-raster)"));
+  bild.querySelectorAll("[style]").forEach((el) => { el.style.cursor = ""; });
+  const pk = bild.querySelector("#druck-punkte"); if (pk) pk.style.display = "";
+  bild.setAttribute("viewBox", "-56 -154 232 462");
+  bild.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  const notizen = PUNKTE.map((q) => `<li>${esc(q.t)}</li>`).join("");
+  const anm = $("notiz").value.trim();
+  let d = $("druck");
+  if (!d) { d = document.createElement("div"); d.id = "druck"; d.setAttribute("aria-hidden", "true"); document.body.appendChild(d); }
+  d.innerHTML = `<h1>${esc(meta.name || "Seminarraum")}</h1><p class="d-zeit">${esc(zeitraumText(meta))}</p><p class="d-zahl">${esc($("zahl").textContent)}</p>`;
+  d.appendChild(bild);
+  if (notizen) d.insertAdjacentHTML("beforeend", `<h2>Notizen</h2><ol>${notizen}</ol>`);
+  if (anm) d.insertAdjacentHTML("beforeend", `<h2>Anmerkungen</h2><p class="d-text">${esc(anm)}</p>`);
+  d.insertAdjacentHTML("beforeend", `<p class="d-fuss">Helmut-Körnig-Halle · Seminarraum · Ein Kästchen entspricht 1 × 1 m · gedruckt am ${new Date().toLocaleDateString("de-DE")}</p>`);
+  const weg = () => { d.innerHTML = ""; window.removeEventListener("afterprint", weg); };
+  window.addEventListener("afterprint", weg);
+  setTimeout(() => window.print(), 50);
+}
 function punkteZeichnen() {
   punkteNah = ansicht.w < SAAL.w * 0.5;
   /* Notiz-Punkte bleiben auf dem Bildschirm gleich groß (beim Hineinzoomen also kleiner im Saal).
@@ -953,6 +999,7 @@ schalter("raster-knopf", "hkh-seminar-raster", true, (an) => document.querySelec
 schalter("einrasten-knopf", "hkh-seminar-einrasten", true, (an) => { EINRASTEN = an; });
 /* Nur Gruppen bewegen: jeder Stuhl einer Gruppe nimmt die ganze Gruppe mit */
 schalter("gruppen-knopf", "hkh-seminar-gruppen", false, (an) => { GRUPPEN_FEST = an; if (typeof zeichnen === "function" && MOEBEL) zeichnen(); });
+$("drucken-knopf").addEventListener("click", drucken);
 schalter("punkte-knopf", "hkh-seminar-punkte", true, (an) => { ZEIGE_PUNKTE = an; if (!an) PWAHL = null; zeichnen(); });
 
 /* ---------- Einrasten: ein Stuhl in der Nähe eines Tisches setzt sich passend an dessen Kante ---------- */
