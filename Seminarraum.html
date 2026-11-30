@@ -321,6 +321,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
           <polygon points="90.5,0 113.5,0 113.5,171 64.8,290.3 44.8,290.3 90.5,171" fill="rgba(229,57,53,.16)" stroke="rgba(229,57,53,.55)" stroke-width="0.6" stroke-dasharray="2 1.5"/>
           <text x="102" y="90" transform="rotate(-90 102 90)" text-anchor="middle" font-size="5" font-weight="600" fill="rgba(198,40,40,.75)" font-family="Barlow, sans-serif">Fluchtweg – bitte frei lassen</text>
         </g>
+        <g id="traeger" aria-label="Stahlträger"></g>
         <g id="moebel"></g>
         <g id="tueren"></g>
         <g id="punkte"></g>
@@ -408,9 +409,15 @@ function zeigeBereich(angemeldet) {
    Hat ein Plan einen Kunden-Link, liegen Möbel, Türen und Anmerkungen unter seminarraum/kunden/<link>,
    damit der Kunde ohne Zugangscode nur diesen einen Plan bearbeiten kann. */
 /* Vorläufige Maße (genaue Maße von Tischen und Bildschirmen folgen) */
-const MASS = { s: { w: 5, h: 5, farbe: "#378ADD", name: "Stuhl" }, t: { w: 16, h: 8, farbe: "#BA7517", name: "Tisch" }, b: { w: 16, h: 3, farbe: "#37474F", name: "Bildschirm" },
-  p: { w: 8, h: 8, farbe: "#2E7D32", name: "Rednerpult" }, r: { w: 8, h: 8, farbe: "#8D6E63", name: "Stehtisch", rund: true },
-  k: { w: 6, h: 6, farbe: "#111111", name: "Getränkekühlschrank" } };
+const MASS = { s: { w: 5.4, h: 5.4, farbe: "#378ADD", name: "Stuhl" }, t: { w: 14, h: 7, farbe: "#BA7517", name: "Tisch" }, b: { w: 14, h: 3, farbe: "#37474F", name: "Bildschirm" },
+  p: { w: 8, h: 8, farbe: "#6D4C41", name: "Rednerpult" }, r: { w: 8, h: 8, farbe: "#8D6E63", name: "Stehtisch", rund: true },
+  k: { w: 6.5, h: 6.5, farbe: "#111111", name: "Getränkekühlschrank" },
+  x: { w: 12, h: 8, farbe: "#111111", name: "Theke (1,20 m)", fest: true }, y: { w: 23, h: 7, farbe: "#111111", name: "Theke (2,30 m)", fest: true } };
+/* Die beiden schwarzen Theken im Foyer: immer da, verschiebbar, aber nicht zu entfernen. Startplätze nach Zeichnung. */
+const THEKEN_START = [["y", 43, -93.5, 350.13], ["x", 70.8, -72.7, 83.1]];
+function thekenSicher() {
+  for (const t of THEKEN_START) if (!MOEBEL.some((m) => m[0] === t[0])) MOEBEL.push([...t]);
+}
 /* Türen nach dem Architektenplan (Breiten in 10 cm). innen: zeigt in den Raum. aussen: Flügel gehen nach außen auf.
    angel: 2 = Scharnier am zweiten Ende (nur bei einflügeligen Türen). */
 const WAND_LINKS = [[0, 0], [4.6, 36], [10.6, 88.9], [19.8, 171.1], [13.4, 268.1], [9.9, 290.3]];
@@ -436,6 +443,10 @@ const TUER = [
   { id: "s3", name: "Foyer-Doppeltür zur Tribüne 3", a: [-21.3, -91.6, -13.9, -76.4], fluegel: 2, innen: -1 },
   { id: "tr", name: "Tür zur Treppe (T30)", a: [128.5, -143, 128.5, -133], fluegel: 1, innen: 1 },
 ];
+/* Stahlträger (H-Profil 26 × 26 cm) an der Hallenseite: Wand bis Außenkante 1,80 m,
+   Abstände Mitte zu Mitte nach Aufmaß (2,66 · 4,85 · 4,85 · 5,22 · 5,05 · 4,85 · 1,60 m), auf die Saallänge ausgeglichen. */
+const TRAEGER_MITTE = [[22.69, 26.55], [28.32, 74.97], [33.76, 123.39], [38.81, 175.5], [35.48, 225.91], [31.72, 274.33]];
+const TRAEGER = TRAEGER_MITTE.map(([x, y]) => [[x - 1.3, y - 1.3], [x + 1.3, y - 1.3], [x + 1.3, y + 1.3], [x - 1.3, y + 1.3]]);
 /* Fluchtweg von der Foyer-Tür zur Tür nach draußen, in zwei konvexe Stücke geteilt */
 const FLUCHT = [
   [[90.5, 0], [113.5, 0], [113.5, 171], [90.5, 171]],
@@ -690,6 +701,7 @@ function inhaltUebernehmen(v) {
   const text = v.moebel || "[]";
   if (text !== letzterText) {
     try { MOEBEL = JSON.parse(text).filter((m) => MASS[m[0]]); } catch (e) { MOEBEL = []; }
+    thekenSicher();
     letzterText = text; WAHL = null;
   }
   try { TUEREN = JSON.parse(v.tueren || "{}") || {}; } catch (e) { TUEREN = {}; }
@@ -833,7 +845,7 @@ function auswahlVon(i) {
 function konflikte() {
   const rot = new Set(), E = MOEBEL.map(ecken), R = MOEBEL.map(radius);
   MOEBEL.forEach((m, i) => {
-    if (FLUCHT.some((F) => !getrennt(E[i], F))) rot.add(i);
+    if (FLUCHT.some((F) => !getrennt(E[i], F)) || TRAEGER.some((T) => !getrennt(E[i], T))) rot.add(i);
     for (let j = i + 1; j < MOEBEL.length; j++) {
       const o = MOEBEL[j];
       if (Math.hypot(o[1] - m[1], o[2] - m[2]) > R[i] + R[j]) continue;
@@ -842,7 +854,13 @@ function konflikte() {
   });
   return rot;
 }
+function traegerZeichnen() {
+  $("traeger").innerHTML = TRAEGER_MITTE.map(([x, y]) => `<g transform="translate(${x} ${y})"><title>Stahlträger 26 × 26 cm</title>
+    <rect x="-1.3" y="-1.3" width="2.6" height="2.6" fill="#cfcfcf" stroke="#424242" stroke-width="0.12"/>
+    <path d="M-1.3 -1.3h0.5v2.6h-0.5zM0.8 -1.3h0.5v2.6h-0.5zM-0.8 -0.18h1.6v0.36h-1.6z" fill="#424242"/></g>`).join("");
+}
 function zeichnen() {
+  if (!$("traeger").firstChild) traegerZeichnen();
   const gewaehlt = new Set(WAHL !== null ? auswahlVon(WAHL) : []);
   const rot = konflikte();
   $("konflikt-text").hidden = !rot.size;
@@ -852,8 +870,9 @@ function zeichnen() {
     const d = r ? { ...MASS[m[0]], farbe: "#E53935" } : MASS[m[0]];
     return `<g data-i="${i}" transform="translate(${m[1]} ${m[2]}) rotate(${m[3]})" style="cursor:move">
       <rect x="${-gw / 2}" y="${-gh / 2}" width="${gw}" height="${gh}" fill="transparent"/>
-      ${d.rund ? `<circle r="${d.w / 2}" fill="${d.farbe}" fill-opacity="0.45" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/><circle r="0.8" fill="${d.farbe}"/>` : `<rect x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${m[0] === "s" ? 1.2 : 0.6}" fill="${d.farbe}" fill-opacity="${r ? 0.75 : m[0] === "s" ? 0.8 : m[0] === "b" || m[0] === "p" || m[0] === "k" ? 0.88 : 0.4}" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/>`}
-      ${m[0] === "s" ? `<rect x="-2.5" y="1.6" width="5" height="0.9" fill="${d.farbe}"/>` : ""}
+      ${d.rund ? `<circle r="${d.w / 2}" fill="${d.farbe}" fill-opacity="0.45" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/><circle r="0.8" fill="${d.farbe}"/>` : `<rect x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${m[0] === "s" ? 1.2 : 0.6}" fill="${d.farbe}" fill-opacity="${r ? 0.75 : m[0] === "s" ? 0.8 : m[0] === "b" || m[0] === "p" || m[0] === "k" || d.fest ? 0.88 : 0.4}" stroke="${gew ? "#0B3D2C" : d.farbe}" stroke-width="${gew ? 1.2 : 0.6}"/>`}
+      ${m[0] === "s" ? `<rect x="${-d.w / 2}" y="${d.h / 2 - 1}" width="${d.w}" height="0.9" fill="${d.farbe}"/>` : ""}
+      ${d.fest ? `<text y="0.9" text-anchor="middle" font-size="2.6" font-weight="700" fill="#fff" font-family="Barlow, sans-serif">Theke</text>` : ""}
       ${m[0] === "p" ? `<rect x="-3" y="-3" width="6" height="3.2" rx="0.4" fill="#fff" fill-opacity="0.7"/><path d="M-4 3.2H4" stroke="#fff" stroke-width="0.6"/>` : ""}
       ${m[0] === "k" ? `<path d="M-1.6 -2v1.4" stroke="#fff" stroke-width="0.5" stroke-linecap="round"/><text y="1.8" text-anchor="middle" font-size="1.7" font-weight="700" fill="#fff" font-family="Barlow, sans-serif">Kühl</text>` : ""}
       ${m[0] === "b" ? `<rect x="${-d.w / 2 + 0.6}" y="${d.h / 2 - 0.9}" width="${d.w - 1.2}" height="0.5" fill="#90CAF9"/>` : ""}
@@ -988,6 +1007,7 @@ function hindernis(teile, ohne = new Set()) {
   for (const m of teile) {
     const A = ecken(m), r = radius(m);
     if (FLUCHT.some((F) => !getrennt(A, F))) return "flucht";
+    if (TRAEGER.some((T) => !getrennt(A, T))) return "traeger";
     for (let j = 0; j < MOEBEL.length; j++) {
       if (ohne.has(j)) continue;
       const o = MOEBEL[j];
@@ -1011,7 +1031,7 @@ function hinweis(text) {
   $("grenze-text").textContent = text; $("grenze-text").hidden = false;
   clearTimeout(hinweisZeit); hinweisZeit = setTimeout(() => { $("grenze-text").hidden = true; }, 5000);
 }
-const GRUND = { flucht: "Dort ist der Fluchtweg. Er muss frei bleiben.", belegt: "Dort steht schon etwas. Teile können nicht übereinander stehen." };
+const GRUND = { traeger: "Dort steht ein Stahlträger.", flucht: "Dort ist der Fluchtweg. Er muss frei bleiben.", belegt: "Dort steht schon etwas. Teile können nicht übereinander stehen." };
 /* Sucht von (cx, cy) aus den nächsten freien Platz im Raum für eine Gruppe von Teilen */
 function freierPlatz(teile, cx, cy, ohne = new Set(), weite = 300, schritt = 4, genau = false) {
   const xs = teile.map((m) => m[1]), ys = teile.map((m) => m[2]);
@@ -1195,6 +1215,7 @@ $("drehen").onclick = () => {
 };
 $("kopieren").onclick = () => {
   if (WAHL === null) return;
+  if (MASS[MOEBEL[WAHL][0]]?.fest) { hinweis("Es gibt nur diese beiden Theken."); return; }
   const ids = auswahlVon(WAHL), g = ids.length > 1 ? neueGruppe() : null;
   const teile = ids.map((j) => { const m = MOEBEL[j]; return [m[0], m[1], m[2], m[3], g]; });
   const ys = teile.map((m) => m[2]), xs = teile.map((m) => m[1]);
@@ -1212,6 +1233,7 @@ $("text-aendern").onclick = () => {
 $("entfernen").onclick = () => {
   if (PWAHL !== null) { PUNKTE.splice(PWAHL, 1); PWAHL = null; zeichnen(); merken(); return; }
   if (WAHL === null) return;
+  if (MASS[MOEBEL[WAHL][0]]?.fest) { hinweis("Die Theken können verschoben und gedreht, aber nicht entfernt werden."); return; }
   const weg = new Set(auswahlVon(WAHL));
   MOEBEL = MOEBEL.filter((m, j) => !weg.has(j)); WAHL = null; zeichnen(); merken();
 };
@@ -1219,19 +1241,23 @@ $("entfernen").onclick = () => {
 /* ---------- Vorlagen: Standard und eigene ---------- */
 const STANDARD = {
   leer: () => [],
-  theater: () => { const a = []; for (let y = 25; y <= 160; y += 9) for (let x = 27; x <= 152; x += 6) { if (x > 87 && x < 117) continue; a.push(["s", x, y, 0]); } return a; },
-  parlament: () => { const a = []; for (let y = 30; y <= 160; y += 18) for (const x of [30, 50, 128, 148]) { const g = neueGruppe(); a.push(["t", x, y, 0, g]); a.push(...stuehleAnTisch(x, y, 0, 2, 0, 0, g)); } return a; },
-  u: () => { const a = []; for (let y = 40; y <= 136; y += 16) { for (const [x, s] of [[42, -1], [132, 1]]) { const g = neueGruppe(); a.push(["t", x, y, 90, g]); a.push(["s", x + s * (4 + LUFT), y - 4, s < 0 ? 90 : 270, g]); a.push(["s", x + s * (4 + LUFT), y + 4, s < 0 ? 90 : 270, g]); } } for (const x of [56, 72, 128]) { const g = neueGruppe(); a.push(["t", x, 148, 0, g]); a.push(...stuehleAnTisch(x, 148, 0, 2, 0, 0, g)); } return a; },
-  tafel: () => { const a = []; for (let r = 0; r < 3; r++) { const x = [40, 72, 132][r], g = neueGruppe(); for (let y = 30; y <= 158; y += 16) { a.push(["t", x, y, 90, g]); for (const dy of [-4, 4]) { a.push(["s", x - 4 - LUFT, y + dy, 90, g]); a.push(["s", x + 4 + LUFT, y + dy, 270, g]); } } } return a; },
+  theater: () => { const a = []; for (let y = 25; y <= 160; y += 9) for (let x = 39; x <= 153; x += 6) { if (x > 87 && x < 117) continue; a.push(["s", x, y, 0]); } return a; },
+  parlament: () => { const a = []; for (let y = 30; y <= 160; y += 18) for (const x of [45, 65, 128, 148]) { const g = neueGruppe(); a.push(["t", x, y, 0, g]); a.push(...stuehleAnTisch(x, y, 0, 2, 0, 0, g)); } return a; },
+  u: () => { const a = []; for (let y = 40; y <= 136; y += 16) { for (const [x, s] of [[48, -1], [132, 1]]) { const g = neueGruppe(); a.push(["t", x, y, 90, g]); a.push(["s", x + s * (MASS.t.h / 2 + LUFT), y - MASS.t.w / 4, s < 0 ? 90 : 270, g]); a.push(["s", x + s * (MASS.t.h / 2 + LUFT), y + MASS.t.w / 4, s < 0 ? 90 : 270, g]); } } for (const x of [62, 78, 128]) { const g = neueGruppe(); a.push(["t", x, 148, 0, g]); a.push(...stuehleAnTisch(x, 148, 0, 2, 0, 0, g)); } return a; },
+  tafel: () => { const a = []; for (let r = 0; r < 3; r++) { const x = [48, 76, 134][r], g = neueGruppe(); for (let y = 30; y <= 158; y += 16) { a.push(["t", x, y, 90, g]); for (const dy of [-MASS.t.w / 4, MASS.t.w / 4]) { a.push(["s", x - MASS.t.h / 2 - LUFT, y + dy, 90, g]); a.push(["s", x + MASS.t.h / 2 + LUFT, y + dy, 270, g]); } } } return a; },
 };
-function moebelSetzen(liste) {
+function moebelSetzen(liste, still = false) {
+  /* Theken bleiben, wo sie sind (oder kommen aus der Vorlage); alles andere wird ersetzt */
+  const theken = liste.some((m) => MASS[m[0]]?.fest) ? [] : MOEBEL.filter((m) => MASS[m[0]]?.fest);
   const alle = liste.filter((m) => MASS[m[0]]);
-  MOEBEL = [];
-  alle.forEach((m) => { if (!hindernis([m])) MOEBEL.push(m); });   /* nichts im Fluchtweg, nichts doppelt */
-  if (MOEBEL.length < alle.length) hinweis(`${alle.length - MOEBEL.length} Teile lagen im Fluchtweg oder übereinander und wurden weggelassen.`);
+  MOEBEL = [...theken];
+  alle.forEach((m) => { if (!hindernis([m])) MOEBEL.push(m); });   /* nichts im Fluchtweg, an Trägern oder doppelt */
+  thekenSicher();
+  const weg = alle.length + theken.length - MOEBEL.length;
+  if (weg > 0 && !still) hinweis(`${weg} Teile lagen im Fluchtweg, an einem Stahlträger oder übereinander und wurden weggelassen.`);
   WAHL = null; $("vorlagen-menue").hidden = true; $("vorlagen-knopf").setAttribute("aria-expanded", "false"); zeichnen(); merken(); }
-function laden(knopf, liste) { if (!passt(liste, true)) return; if (MOEBEL.length) zweimal(knopf, () => moebelSetzen(liste), "Ersetzen?"); else moebelSetzen(liste); }
-document.querySelectorAll("[data-vorlage]").forEach((b) => b.addEventListener("click", () => laden(b, STANDARD[b.dataset.vorlage]())));
+function laden(knopf, liste, still = false) { if (!passt(liste, true)) return; if (MOEBEL.some((m) => !MASS[m[0]]?.fest)) zweimal(knopf, () => moebelSetzen(liste, still), "Ersetzen?"); else moebelSetzen(liste, still); }
+document.querySelectorAll("[data-vorlage]").forEach((b) => b.addEventListener("click", () => laden(b, STANDARD[b.dataset.vorlage](), true)));
 $("vorlagen-knopf").onclick = () => { const auf = $("vorlagen-menue").hidden; if (auf) gruppeMenue(null); $("vorlagen-menue").hidden = !auf; $("vorlagen-knopf").setAttribute("aria-expanded", String(auf)); };
 
 function eigeneZeichnen() {
