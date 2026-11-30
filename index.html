@@ -208,6 +208,81 @@ tbody th{font-weight:400}
   </div>
 </div>
 
+<script>
+/* Notweg für ältere Browser (z. B. große Bildschirme und Fernseher): Läuft das normale Skript nicht,
+   holt dieses einfache Skript Anlagen und Aushang direkt aus der Datenbank und aktualisiert jede Minute.
+   Bewusst in altem JavaScript geschrieben, damit es überall läuft. */
+(function () {
+  var DB = "https://koernig-halle-sportanlagen-default-rtdb.europe-west1.firebasedatabase.app";
+  var ZUSTAENDE = { anlage: { aufgebaut: ["Aufgebaut", true], abgebaut: ["Abgebaut", false] }, tribuene: { eingefahren: ["Eingefahren", true], ausgefahren: ["Ausgefahren", false] } };
+  var OHNE = { anlage: "abgebaut", tribuene: "ausgefahren" };
+  var VERBEN = { anlage: { aus: "abgebaut", ein: "wieder aufgebaut" }, tribuene: { aus: "ausgefahren", ein: "eingefahren" } };
+  var TAGE = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."];
+  var standA = 0, standB = 0;
+  function el(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function zwei(n) { return (n < 10 ? "0" : "") + n; }
+  function satz(zeit, verb) {
+    var t = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(zeit || "");
+    if (!t) return "";
+    var tag = TAGE[new Date(Date.UTC(+t[1], +t[2] - 1, +t[3])).getUTCDay()];
+    return "Wird voraussichtlich am " + tag + ", " + t[3] + "." + t[2] + "." + (t[4] ? " um " + t[4] + ":" + t[5] + " Uhr" : "") + " " + verb + ".";
+  }
+  function zeile(m) {
+    var art = m.art === "tribuene" ? "tribuene" : "anlage";
+    var tab = ZUSTAENDE[art], z = tab[Object.prototype.hasOwnProperty.call(tab, m.status) ? m.status : OHNE[art]];
+    var v = VERBEN[art], liste = z[1] ? [satz(m.aus, v.aus), satz(m.ein, v.ein)] : [satz(m.ein, v.ein), satz(m.aus, v.aus)];
+    var termine = "";
+    for (var i = 0; i < liste.length; i++) if (liste[i]) termine += '<p class="termin">' + esc(liste[i]) + "</p>";
+    if (!termine) termine = '<p class="termin">Termine folgen.</p>';
+    var farbe = z[1] ? "gruen" : "rot";
+    if (art === "tribuene") return '<tr><th scope="row"><span class="anlage">' + esc(m.name) + '</span></th><td><span class="zustand">' + esc(z[0]) + '</span><p class="kasten ' + farbe + '">110 Meter Sprintgerade ' + (z[1] ? "nutzbar" : "nicht nutzbar") + "</p>" + termine + "</td></tr>";
+    return '<tr><th scope="row"><span class="anlage">' + esc(m.name) + "</span>" + (m.sub ? '<span class="sub">' + esc(m.sub) + "</span>" : "") + '</th><td><span class="pille ' + farbe + '">' + esc(z[0]) + "</span>" + termine + "</td></tr>";
+  }
+  function stand() {
+    var ms = Math.max(standA, standB), s = el("stand");
+    if (!s) return;
+    if (!ms) { s.textContent = "Stand: –"; return; }
+    var d = new Date(ms);
+    s.textContent = "Stand: " + zwei(d.getDate()) + "." + zwei(d.getMonth() + 1) + "." + d.getFullYear() + ", " + zwei(d.getHours()) + ":" + zwei(d.getMinutes()) + " Uhr";
+  }
+  function holen(pfad, fertig) {
+    var x = new XMLHttpRequest();
+    x.open("GET", DB + "/" + pfad + ".json", true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status === 200) { try { fertig(JSON.parse(x.responseText)); el("verbindung").hidden = true; } catch (e) {} }
+      else el("verbindung").hidden = false;
+    };
+    x.send();
+  }
+  function laden() {
+    if (window.HKH_LIVE) return;   /* das normale Skript läuft: nichts tun */
+    holen("matten", function (v) {
+      v = v || {};
+      var liste = [];
+      standA = 0;
+      for (var k in v) if (Object.prototype.hasOwnProperty.call(v, k) && v[k]) { liste.push(v[k]); if (typeof v[k].geaendert === "number" && v[k].geaendert > standA) standA = v[k].geaendert; }
+      liste.sort(function (a, b) { var ra = a.reihenfolge == null ? 99 : a.reihenfolge, rb = b.reihenfolge == null ? 99 : b.reihenfolge; return ra - rb || String(a.name).localeCompare(String(b.name)); });
+      var html = "";
+      for (var i = 0; i < liste.length; i++) html += zeile(liste[i]);
+      el("zeilen").innerHTML = html || '<tr><td colspan="2" class="leer">Noch keine Anlagen eingetragen.</td></tr>';
+      stand();
+    });
+    holen("aushang", function (a) {
+      a = a || {};
+      var text = String(a.text == null ? "" : a.text).replace(/^\s+|\s+$/g, "");
+      standB = typeof a.ts === "number" ? a.ts : 0;
+      var t = el("aushang-text");
+      t.textContent = text || "Infos folgen.";
+      t.className = text ? "aushang-text" : "aushang-text ohne";
+      stand();
+    });
+  }
+  /* Kurz warten: in neuen Browsern meldet sich das normale Skript vorher */
+  setTimeout(function () { laden(); setInterval(laden, 60000); }, 4000);
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, onValue, set, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -492,6 +567,7 @@ onValue(ref(db, "matten"), (snap) => {
   const v = snap.val() ?? {};
   const liste = sortiert(Object.entries(v).map(([key, m]) => ({ key, ...m })));
   standAnlagen = Object.values(v).reduce((max, m) => Math.max(max, typeof m?.geaendert === "number" ? m.geaendert : 0), 0);
+  window.HKH_LIVE = true;   /* der Notweg für alte Browser bleibt dann still */
   standZeigen();
   $("zeilen").innerHTML = liste.length
     ? liste.map(zeile).join("")
