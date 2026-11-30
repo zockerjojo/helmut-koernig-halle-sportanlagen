@@ -275,14 +275,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
         <div class="stapel" id="eigene-liste" style="gap:6px"></div>
         <div class="sr-leiste"><button class="knopf" id="vorlage-speichern" type="button">Aktuellen Plan als Vorlage speichern</button></div>
       </div>
-      <div class="sr-menue-kopf">Standard</div>
-      <div class="sr-leiste">
-        <button class="knopf" data-vorlage="theater" type="button">Theater</button>
-        <button class="knopf" data-vorlage="parlament" type="button">Parlament</button>
-        <button class="knopf" data-vorlage="u" type="button">U-Form</button>
-        <button class="knopf" data-vorlage="tafel" type="button">Tafel</button>
-        <button class="knopf" data-vorlage="leer" type="button">Leer</button>
-      </div>
+
     </div>
   </section>
 
@@ -290,12 +283,12 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
     <svg id="saal" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan des Seminarraums mit Tischen, Stühlen und Türen">
       <defs><pattern id="raster" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="var(--line)" stroke-width="0.4"/></pattern></defs>
       <g id="welt">
-        <polygon points="-48.9,-148 128.5,-148 128.5,0 75.1,0 65.2,-81.8 -10.1,-68.7" fill="#fffff0" stroke="none"/>
-        <polygon class="raster-teil" points="-48.9,-148 128.5,-148 128.5,0 75.1,0 65.2,-81.8 -10.1,-68.7" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
+        <polygon points="-48.9,-148 128.5,-148 128.5,0 75.1,0 73.2,-33.6 72.4,-43.4 72.1,-46 70.4,-55.4 65.2,-81.8 -10.1,-68.7" fill="#fffff0" stroke="none"/>
+        <polygon class="raster-teil" points="-48.9,-148 128.5,-148 128.5,0 75.1,0 73.2,-33.6 72.4,-43.4 72.1,-46 70.4,-55.4 65.2,-81.8 -10.1,-68.7" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
         <!-- Räume am Foyer, vereinfacht nach dem Architektenplan -->
-        <polygon points="-10.1,-68.7 65.2,-81.8 75.1,0 33.5,0 28.6,-33.1 -1.8,-28.9" fill="#ececec" stroke="#757575" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="-10.1,-68.7 65.2,-81.8 70.4,-55.4 72.1,-46 72.4,-43.4 73.2,-33.6 75.1,0 33.5,0 28.6,-33.1 -1.8,-28.9" fill="#ececec" stroke="#757575" stroke-width="1.4" stroke-linejoin="round"/>
         <text x="33" y="-52" text-anchor="middle" font-size="4.6" fill="#6d6d66" font-family="Barlow, sans-serif">WC-Anlage</text><text x="33" y="-47" text-anchor="middle" font-size="3.5999999999999996" fill="#8a8a82" font-family="Barlow, sans-serif">WC B · WC H · PuMi · WC D</text>
-        <g aria-label="Türen der WC-Anlage zum Foyer"><title>Türen der WC-Anlage – bitte frei lassen</title><line x1="68.47" y1="-54.8" x2="69.56" y2="-45.8" stroke="#fffff0" stroke-width="1.8"/><path d="M68.47 -54.8L59.47 -53.71A9.07 9.07 0 0 0 69.56 -45.80" fill="none" stroke="#6d6d66" stroke-width="0.5"/><text x="58.0" y="-48.7" text-anchor="middle" font-size="3.6" fill="#6d6d66" font-family="Barlow, sans-serif">WC H</text><path d="M70.2 -50.3h3" stroke="#6d6d66" stroke-width="0.5"/><line x1="69.87" y1="-43.2" x2="70.96" y2="-34.2" stroke="#fffff0" stroke-width="1.8"/><path d="M69.87 -43.2L60.87 -42.11A9.07 9.07 0 0 0 70.96 -34.20" fill="none" stroke="#6d6d66" stroke-width="0.5"/><text x="59.4" y="-37.1" text-anchor="middle" font-size="3.6" fill="#6d6d66" font-family="Barlow, sans-serif">WC D</text><path d="M71.6 -38.7h3" stroke="#6d6d66" stroke-width="0.5"/></g>
+        <g aria-label="Türen der WC-Anlage zum Foyer"><title>Türen der WC-Anlage</title><line x1="72.1" y1="-46" x2="70.4" y2="-55.4" stroke="#fffff0" stroke-width="1.8"/><path d="M72.1 -46L62.70 -44.30A9.55 9.55 0 0 1 70.4 -55.4" fill="none" stroke="#6d6d66" stroke-width="0.5"/><text x="56" y="-52" text-anchor="middle" font-size="3.6" fill="#6d6d66" font-family="Barlow, sans-serif">WC H</text><line x1="72.4" y1="-43.4" x2="73.2" y2="-33.6" stroke="#fffff0" stroke-width="1.8"/><path d="M72.4 -43.4L62.60 -42.60A9.83 9.83 0 0 0 73.2 -33.6" fill="none" stroke="#6d6d66" stroke-width="0.5"/><text x="58" y="-36" text-anchor="middle" font-size="3.6" fill="#6d6d66" font-family="Barlow, sans-serif">WC D</text></g>
         <polygon points="-1.8,-28.9 28.6,-33.1 33.5,0 0,0" fill="#ececec" stroke="#757575" stroke-width="1.4" stroke-linejoin="round"/>
         <text x="15" y="-23" text-anchor="middle" font-size="4.6" fill="#6d6d66" font-family="Barlow, sans-serif">Nebenraum</text><text x="15" y="-18" text-anchor="middle" font-size="3.5999999999999996" fill="#8a8a82" font-family="Barlow, sans-serif">9,07 m²</text>
         <polygon points="131,-148 170,-148 170,-119 131,-119" fill="#ececec" stroke="#757575" stroke-width="1.4" stroke-linejoin="round"/>
@@ -455,7 +448,7 @@ const FLUCHT = [
 ];
 const RAUM = [[0, 0], [161.6, 0], [161.6, 179.9], [105.2, 290.3], [9.9, 290.3], [13.4, 268.1], [19.8, 171.1], [10.6, 88.9], [4.6, 36]];
 /* Foyer vor dem Saal, vereinfacht nach dem Plan (ohne WC-Block und Nebenräume) */
-const FOYER = [[-48.9, -148], [128.5, -148], [128.5, 0], [75.1, 0], [65.2, -81.8], [-10.1, -68.7]];
+const FOYER = [[-48.9, -148], [128.5, -148], [128.5, 0], [75.1, 0], [73.2, -33.6], [72.4, -43.4], [72.1, -46], [70.4, -55.4], [65.2, -81.8], [-10.1, -68.7]];
 const NEBENRAEUME = [
   [[131, -117], [170, -117], [170, -79], [131, -79]],   /* Trainerraum 1 */
   [[131, -77], [170, -77], [170, -29], [131, -29]],     /* Besprechung */
@@ -539,7 +532,7 @@ async function starten() {
 async function kundeStarten() {
   document.body.classList.add("kunde");
   zeigeBereich(true);
-  ["plan-auswahl", "plan-daten", "link-bereich", "plan-loeschen", "eigene-bereich"].forEach((k) => zeige(k, false));
+  ["plan-auswahl", "plan-daten", "link-bereich", "plan-loeschen", "eigene-bereich", "vorlagen-knopf"].forEach((k) => zeige(k, false));
   zeige("hilfe-knopf", true);
   $("titel").textContent = "Seminarraum planen";
   try { if (!auth.currentUser) await signInAnonymously(auth); }
@@ -569,7 +562,7 @@ function kundeFehler(text) {
 const TOUR = [
   { ziel: ["#kunde-info"], nur: "kunde", titel: "Willkommen", text: "Hier richten Sie den Seminarraum für Ihre Veranstaltung selbst ein. Diese Anleitung zeigt Ihnen Schritt für Schritt, wie das geht. Mit „Weiter“ kommen Sie zum nächsten Schritt." },
   { ziel: ["#plan-karte"], nur: "personal", titel: "Pläne", text: "Hier wählen Sie einen Plan aus oder legen mit „Neu“ einen an. Darunter tragen Sie den Namen und den Zeitraum ein. Bei „Maximal“ legen Sie fest, wie viele Stühle und Tische im Plan stehen dürfen. Leer bedeutet: beliebig viele." },
-  { ziel: ["#vorlagen-knopf"], titel: "Vorlagen", text: "Hier finden Sie fertige Aufstellungen, zum Beispiel Theater, Parlament oder U-Form. Eine Vorlage ist ein guter Start, den Sie danach beliebig anpassen können. Sie können den Raum aber auch ganz von vorne selbst aufbauen. Dann wählen Sie „Leer“ oder fügen einfach Tische und Stühle hinzu.", extra: " Eigene Aufstellungen lassen sich hier außerdem als Vorlage speichern, umbenennen und löschen." },
+  { ziel: ["#vorlagen-knopf"], nur: "personal", titel: "Vorlagen", text: "Hier speichern Sie eine fertige Aufstellung als Vorlage und laden sie später wieder. Vorlagen lassen sich auch umbenennen, überschreiben und löschen." },
   { ziel: ["#neu-stuhl", "#neu-tisch", "#neu-bildschirm", "#neu-pult", "#neu-stehtisch", "#neu-kuehlschrank"], titel: "Einzelne Teile", text: "Diese Knöpfe setzen ein einzelnes Teil in die Mitte des Bildes: Stuhl, Tisch, Bildschirm, Rednerpult (80 × 80 cm), runden Stehtisch oder Getränkekühlschrank (60 × 60 cm). Von dort ziehen Sie das Teil an die gewünschte Stelle. Bildschirme lassen sich wie Tische drehen; die helle Kante zeigt die Bildseite." },
   { ziel: ['[data-gruppe="stuhlreihe"]', '[data-gruppe="tischreihe"]', '[data-gruppe="insel"]'], titel: "Reihen und Tischinseln", text: "Hiermit fügen Sie mehrere Teile auf einmal ein: eine Stuhlreihe, eine Tischreihe oder eine Tischinsel aus 2 bis 4 zusammengestellten Tischen. Für einen einzelnen Tisch mit Stühlen wählen Sie „Tischreihe“ mit einem Tisch. Es öffnet sich eine Vorschau. Dort tippen Sie die Stühle an, die nicht gebraucht werden. Diese werden rot und kommen nicht mit. Zum Schluss tippen Sie auf „Einfügen“." },
   { ziel: ["#neu-notiz"], titel: "Notiz", text: "Mit diesem Knopf setzen Sie einen Hinweis an eine bestimmte Stelle im Raum, zum Beispiel „Rednerpult hier“. Der Hinweis erscheint als nummerierte Stecknadel. Den Text sehen Sie, wenn Sie die Nadel antippen oder nah genug heranzoomen." },
@@ -1223,6 +1216,23 @@ $("kopieren").onclick = () => {
   const dy = ids.length > 1 ? Math.max(...ys) - Math.min(...ys) + 10 : (teile[0][0] === "t" ? 10 : 0), dx = ids.length > 1 ? 0 : (teile[0][0] === "t" ? 0 : 6);
   const tischStelle = Math.max(0, teile.findIndex((m) => m[0] === "t"));
   const start = MOEBEL.length;
+  /* Gruppe mit Tischen: die Kopie kommt genau 1,065 m (Tischkante zu Tischkante) daneben, quer zur Reihe */
+  const tische = ids.filter((j) => MOEBEL[j][0] === "t");
+  if (ids.length > 1 && tische.length) {
+    if (!passt(teile)) return;
+    const [ax, ay] = drehe(0, 1, MOEBEL[tische[0]][3]);
+    let lo = Infinity, hi = -Infinity;
+    tische.forEach((j) => ecken(MOEBEL[j]).forEach(([x, y]) => { const v = x * ax + y * ay; lo = Math.min(lo, v); hi = Math.max(hi, v); }));
+    const weg = hi - lo + 10.65;
+    for (const seite of [1, -1]) {
+      const neu = teile.map((m) => [m[0], Math.round((m[1] + ax * weg * seite) * 100) / 100, Math.round((m[2] + ay * weg * seite) * 100) / 100, m[3], g]);
+      if (!neu.every((m) => imRaum(m[1], m[2])) || hindernis(neu)) continue;
+      neu.forEach((m) => MOEBEL.push(m));
+      PWAHL = null; WAHL = start + tischStelle; zeichnen(); merken();
+      return;
+    }
+    hinweis("Im Abstand von 1,065 m ist kein Platz. Die Kopie steht an der nächsten freien Stelle.");
+  }
   if (teileSetzen(teile, (Math.min(...xs) + Math.max(...xs)) / 2 + dx, (Math.min(...ys) + Math.max(...ys)) / 2 + dy)) { WAHL = start + tischStelle; zeichnen(); }
 };
 $("loesen").onclick = () => { if (WAHL === null) return; const g = MOEBEL[WAHL][4]; MOEBEL.forEach((m) => { if (m[4] === g) m.length = 4; }); zeichnen(); merken(); };
