@@ -2,7 +2,7 @@
 // Sie laufen bei Google, sobald sich in der Datenbank der Aushang oder eine Anlage ändert,
 // und schicken dann eine Nachricht an alle Geräte, bei denen die Glocke an ist.
 // Hochladen: im Ordner der Seite "firebase deploy --only functions" (siehe README.md).
-const { onValueWritten } = require("firebase-functions/v2/database");
+const { onValueWritten, onValueCreated } = require("firebase-functions/v2/database");
 const { initializeApp } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
 const { getMessaging } = require("firebase-admin/messaging");
@@ -55,4 +55,30 @@ exports.anlagePush = onValueWritten({ ref: "/matten/{key}", ...ORT }, async (e) 
   const terminNeu = (vorher.aus ?? null) !== (m.aus ?? null) || (vorher.ein ?? null) !== (m.ein ?? null);
   if (!statusNeu && !terminNeu) return;
   await senden(TITEL, TEXT, "neuigkeiten");
+});
+
+/* Nachrichten ans Personal: Eine neue Nachricht für eine Person geht an alle Geräte, auf denen diese Person
+   in den Einstellungen „Benachrichtigungen“ eingeschaltet hat (push/personen/<Person>/<Schlüssel>). */
+exports.nachrichtPush = onValueCreated({ ref: "/nachrichten/{bid}/{nid}", ...ORT }, async (e) => {
+  const n = e.data.val();
+  if (!n || typeof n.text !== "string" || n.gelesen) return;
+  const { bid, nid } = e.params;
+  const db = getDatabase();
+  const abos = (await db.ref(`push/personen/${bid}`).get()).val() ?? {};
+  const tokens = Object.keys(abos);
+  if (!tokens.length) return;
+  const text = n.text.length > 180 ? n.text.slice(0, 177) + "…" : n.text;
+  const antwort = await getMessaging().sendEachForMulticast({
+    tokens,
+    webpush: {
+      notification: { title: `Neue Nachricht von ${n.von || "?"}`, body: text, icon: SEITE + "bilder/symbol-192.png", tag: `hkh-nachricht-${nid}` },
+      fcmOptions: { link: SEITE + "Nachrichten" },
+    },
+  });
+  const weg = {};
+  antwort.responses.forEach((r, j) => {
+    const code = r.error?.code ?? "";
+    if (!r.success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test(code)) weg[tokens[j]] = null;
+  });
+  if (Object.keys(weg).length) await db.ref(`push/personen/${bid}`).update(weg);
 });

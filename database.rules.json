@@ -666,6 +666,20 @@
             ".validate": false
           }
         }
+      },
+      "personen": {
+        "$bid": {
+          "$token": {
+            ".write": "((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && root.child('geraete').child(auth.uid).child('benutzer').val() === $bid)",
+            ".validate": "$token.length >= 20 && $token.length <= 400 && newData.hasChildren(['ts'])",
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+            },
+            "$anderes": {
+              ".validate": false
+            }
+          }
+        }
       }
     },
     "anhaenge": {

@@ -23,7 +23,7 @@ export async function unterstuetzt() {
 
 export const istAn = () => !!merkerLesen() && "Notification" in window && Notification.permission === "granted";
 
-async function schluesselHolen() {
+export async function schluesselHolen() {
   const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: "./" });
   await navigator.serviceWorker.ready;
   const m = await import(MESSAGING);
@@ -44,6 +44,10 @@ export async function ausschalten() {
   const token = merkerLesen();
   merkerSetzen("");
   if (token) { try { await remove(ref(getDatabase(getApp()), `push/abos/${token}`)); } catch (e) { console.error(e); } }
+  /* Der Schlüssel wird auch für die Nachrichten ans Personal gebraucht (Einstellungen → Benachrichtigungen). Dann bleibt er. */
+  let personal = false;
+  try { personal = localStorage.getItem("hkh-melden") === "1"; } catch (e) {}
+  if (personal) return;
   try { const m = await import(MESSAGING); await m.deleteToken(m.getMessaging(getApp())); } catch (e) { console.error(e); }
 }
 
