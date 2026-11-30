@@ -309,7 +309,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
         <polygon points="131,-28 170,-28 170,0 131,0" fill="#fffff0" stroke="#757575" stroke-width="1.4" stroke-linejoin="round"/>
         <polygon class="raster-teil" points="131,-28 170,-28 170,0 131,0" fill="url(#raster)" stroke="none"/>
         <text x="150.5" y="-22" text-anchor="middle" font-size="5" fill="#6d6d66" font-family="Barlow, sans-serif">Teeküche</text><text x="150.5" y="-17" text-anchor="middle" font-size="4" fill="#8a8a82" font-family="Barlow, sans-serif">15,66 m²</text>
-        <g fill="none" stroke="#8a8a8a" stroke-width="0.45"><path d="M131 -98L141 -98A10 10 0 0 1 131 -88"/><path d="M131 -70L141 -70A10 10 0 0 1 131 -60"/><path d="M131 -20L141 -20A10 10 0 0 1 131 -10"/></g><g stroke="#fffff0" stroke-width="1.6"><line x1="131" y1="-97.3" x2="131" y2="-88.7"/><line x1="131" y1="-69.3" x2="131" y2="-60.7"/><line x1="131" y1="-19.3" x2="131" y2="-10.7"/></g>
+        <g fill="none" stroke="#8a8a8a" stroke-width="0.45"><path d="M131 -88L141 -88A10 10 0 0 0 131 -98"/><path d="M131 -70L141 -70A10 10 0 0 1 131 -60"/><path d="M131 -10L141 -10A10 10 0 0 0 131 -20"/></g><g stroke="#fffff0" stroke-width="1.6"><line x1="131" y1="-97.3" x2="131" y2="-88.7"/><line x1="131" y1="-69.3" x2="131" y2="-60.7"/><line x1="131" y1="-19.3" x2="131" y2="-10.7"/></g>
         <text x="50" y="-118" text-anchor="middle" font-size="9" font-weight="600" fill="#c9c9bd" font-family="Barlow, sans-serif">Foyer</text>
         <polygon points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="#fffff0" stroke="none"/>
         <polygon id="raster-flaeche" class="raster-teil" points="0,0 161.6,0 161.6,179.9 105.2,290.3 9.9,290.3 13.4,268.1 19.8,171.1 10.6,88.9 4.6,36" fill="url(#raster)" stroke="#757575" stroke-width="2.2" stroke-linejoin="round"/>
@@ -431,10 +431,10 @@ const TUER = [
   { id: "e1", name: "Eingang 1", a: [-17.6, -148, 3.5, -148], fluegel: 2, innen: 1, aussen: true },
   { id: "e2", name: "Eingang 2", a: [30, -148, 51, -148], fluegel: 2, innen: 1, aussen: true },
   { id: "e3", name: "Eingang 3", a: [80.7, -148, 101.8, -148], fluegel: 2, innen: 1, aussen: true },
-  { id: "s1", name: "Foyer-Tür zur Tribüne 1", a: [-43.4, -136.8, -39.6, -129], fluegel: 1, innen: -1 },
-  { id: "s2", name: "Foyer-Tür zur Tribüne 2", a: [-34.5, -118.5, -30.0, -109.3], fluegel: 1, innen: -1 },
-  { id: "s3", name: "Foyer-Tür zur Tribüne 3", a: [-25.4, -100, -21.3, -91.6], fluegel: 1, innen: -1 },
-  { id: "s4", name: "Foyer-Tür zur Tribüne 4", a: [-17.1, -83, -13.0, -74.6], fluegel: 1, innen: -1 },
+  { id: "s1", name: "Foyer-Doppeltür zur Tribüne 1", a: [-43.5, -137, -36.2, -122], fluegel: 2, innen: -1 },
+  { id: "s2", name: "Foyer-Doppeltür zur Tribüne 2", a: [-33.0, -115.6, -25.6, -100.4], fluegel: 2, innen: -1 },
+  { id: "s3", name: "Foyer-Doppeltür zur Tribüne 3", a: [-21.3, -91.6, -13.9, -76.4], fluegel: 2, innen: -1 },
+  { id: "tr", name: "Tür zur Treppe (T30)", a: [128.5, -143, 128.5, -133], fluegel: 1, innen: 1 },
 ];
 /* Fluchtweg von der Foyer-Tür zur Tür nach draußen, in zwei konvexe Stücke geteilt */
 const FLUCHT = [
