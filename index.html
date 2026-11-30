@@ -76,8 +76,9 @@ tbody th{font-weight:400}
   tbody th, tbody td{display:block; border:0; padding:0}
   tbody th{padding-bottom:8px}
 }
-/* Zugang für das Personal. Die Fenster erscheinen nur, wenn der runde Knopf gedrückt gehalten wird. */
+/* Zugang für das Personal. Die Fenster erscheinen nur, wenn der runde Knopf gedrückt gehalten oder 5-mal schnell angetippt wird. */
 .thema-knopf{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation}
+#dunkel{touch-action:none}
 .schleier{position:fixed; top:0; right:0; bottom:0; left:0; z-index:10; display:flex; flex-direction:column; align-items:center; padding:96px 16px 16px; background:var(--schleier); overflow:auto}
 .fenster{width:100%; max-width:420px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:16px; box-shadow:0 12px 32px rgba(0,0,0,.28)}
 .fenster-kopf{display:flex; flex-direction:column; gap:6px}
@@ -302,22 +303,53 @@ let gemerkt = null;
 try { gemerkt = localStorage.getItem("hkh-thema"); } catch (e) {}
 thema(gemerkt ? gemerkt === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
 
-/* Kurz tippen schaltet hell und dunkel um. Wird der Knopf gedrückt gehalten, öffnet sich der Zugang für das Personal. */
+/* Kurz tippen schaltet hell und dunkel um. Den Zugang für das Personal öffnen zwei Wege:
+   den Knopf 2 Sekunden gedrückt halten oder ihn 5-mal schnell hintereinander antippen
+   (für große Touch-Bildschirme, auf denen das Halten nicht zuverlässig klappt). */
 const HALTEN_MS = 2000;
+const TIPPEN_ANZAHL = 5;
+const TIPPEN_ABSTAND_MS = 1500;
 const knopf = $("dunkel");
 let halteUhr = 0;
 let gehalten = false;
+let tippen = 0;
+let letztesTippen = 0;
+let themaVorTippen = null;
 knopf.addEventListener("click", () => {
   if (gehalten) { gehalten = false; return; }
+  const jetzt = Date.now();
+  if (jetzt - letztesTippen > TIPPEN_ABSTAND_MS) { tippen = 0; themaVorTippen = wurzel.dataset.theme; }
+  letztesTippen = jetzt;
+  tippen += 1;
+  if (tippen >= TIPPEN_ANZAHL) {
+    tippen = 0;
+    letztesTippen = 0;
+    thema(themaVorTippen === "dark");
+    zugangOeffnen();
+    return;
+  }
   thema(wurzel.dataset.theme !== "dark");
 });
-knopf.addEventListener("pointerdown", (e) => {
-  if (e.pointerType === "mouse" && e.button !== 0) return;
+function halteStart() {
   gehalten = false;
   clearTimeout(halteUhr);
-  halteUhr = setTimeout(() => { gehalten = true; zugangOeffnen(); }, HALTEN_MS);
-});
-["pointerup", "pointerleave", "pointercancel"].forEach((name) => knopf.addEventListener(name, () => clearTimeout(halteUhr)));
+  halteUhr = setTimeout(() => { gehalten = true; tippen = 0; zugangOeffnen(); }, HALTEN_MS);
+}
+const halteEnde = () => clearTimeout(halteUhr);
+if (window.PointerEvent) {
+  knopf.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    halteStart();
+  });
+  knopf.addEventListener("pointerup", halteEnde);
+  knopf.addEventListener("pointercancel", halteEnde);
+  /* Auf Touch-Bildschirmen rutscht der Finger leicht vom Knopf. Das bricht das Halten nicht mehr ab. */
+  knopf.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") halteEnde(); });
+} else {
+  knopf.addEventListener("touchstart", halteStart, { passive: true });
+  knopf.addEventListener("mousedown", (e) => { if (e.button === 0) halteStart(); });
+  ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach((name) => knopf.addEventListener(name, halteEnde));
+}
 knopf.addEventListener("contextmenu", (e) => e.preventDefault());
 
 /* Zugang für das Personal: Gedrückt halten öffnet immer nur die Eingabe des Zugangscodes.
