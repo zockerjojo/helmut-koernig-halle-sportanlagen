@@ -19,7 +19,7 @@ const CSS = `
 .hkh-schalter[aria-expanded="true"]{background:var(--l-akzent); border-color:var(--l-akzent); color:var(--l-auf-akzent)}
 .hkh-band{position:fixed; z-index:59; left:max(12px, env(safe-area-inset-left)); right:calc(max(12px, env(safe-area-inset-right)) + 60px); bottom:max(12px, env(safe-area-inset-bottom)); height:52px; display:flex; align-items:center; gap:4px; padding:4px; border-radius:16px; border:1px solid var(--l-line); background:var(--l-panel); color:var(--l-ink); box-shadow:var(--l-schatten); transform:translateY(calc(100% + 24px)); opacity:0; pointer-events:none; transition:transform .2s ease, opacity .2s ease}
 .hkh-leiste[data-offen="true"] .hkh-band{transform:none; opacity:1; pointer-events:auto}
-@media (min-width:900px){ .hkh-band{left:auto; width:min(560px, calc(100vw - 96px))} }
+@media (min-width:900px){ .hkh-band{left:auto; width:auto; max-width:calc(100vw - 96px)} .hkh-wer{flex:0 1 auto} }   /* so breit wie nötig: der Name bleibt ganz sichtbar */
 .hkh-sym{flex:none; width:44px; height:42px; border-radius:12px; border:0; background:none; color:var(--l-ink); display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; text-decoration:none; -webkit-tap-highlight-color:transparent}
 .hkh-sym:hover{background:color-mix(in srgb, var(--l-ink) 8%, transparent)}
 .hkh-sym[aria-current="page"]{background:var(--l-akzent); color:var(--l-auf-akzent)}
