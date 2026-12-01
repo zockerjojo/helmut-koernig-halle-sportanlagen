@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796157618">
-<link rel="modulepreload" href="./js/leiste.js?v=1796157618">
+<link rel="modulepreload" href="./js/zugang.js?v=1796160087">
+<link rel="modulepreload" href="./js/leiste.js?v=1796160087">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -170,7 +170,7 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
   <section class="karte" id="push-karte">
     <div class="karte-kopf">
       <h2 style="margin:0; font-family:var(--display); font-weight:600; font-size:26px; line-height:1">Push-Nachricht</h2>
-      <p class="muted">Schickt allen, die auf der Startseite die Glocke eingeschaltet haben, „Es gibt Neuigkeiten“. Beim Speichern der Anlagen geht keine Push-Nachricht raus.</p>
+      <p class="muted">Schickt allen, die auf der Startseite die Glocke eingeschaltet haben, „Es gibt Neuigkeiten“. Beim Speichern von Anlagen oder Aushang geht keine Push-Nachricht raus. Am besten erst alles eintragen und speichern, dann senden.</p>
     </div>
     <div class="werkzeuge">
       <button class="knopf primaer" id="push-senden" type="button"><svg class="push-sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg><span id="push-text">Push senden</span></button>
@@ -205,8 +205,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, onValue, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfZusatz } from "./js/zugang.js?v=1796157618";
-import { leisteStarten } from "./js/leiste.js?v=1796157618";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfZusatz } from "./js/zugang.js?v=1796160087";
+import { leisteStarten } from "./js/leiste.js?v=1796160087";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
