@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796154471">
-<link rel="modulepreload" href="./js/leiste.js?v=1796154471">
+<link rel="modulepreload" href="./js/zugang.js?v=1796157618">
+<link rel="modulepreload" href="./js/leiste.js?v=1796157618">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -123,6 +123,9 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 /* Speichern-Leiste: erscheint, sobald etwas geändert wurde, immer unten sichtbar (über der Personal-Leiste) */
 .speicher-leiste{position:fixed; z-index:58; left:max(12px, env(safe-area-inset-left)); right:max(12px, env(safe-area-inset-right)); bottom:calc(max(12px, env(safe-area-inset-bottom)) + var(--hkh-leiste-h, 62px)); max-width:640px; margin:0 auto; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 16px; border-radius:16px; border:1px solid var(--accent); background:var(--panel); box-shadow:0 6px 24px rgba(20,32,27,.22)}
 .speicher-leiste[hidden]{display:none}
+#push-senden{display:inline-flex; align-items:center; gap:8px}
+#push-senden .push-sym{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+#push-senden.bestaetigen{background:#B3261E; border-color:#B3261E; color:#fff}
 .speicher-text{flex:1 1 auto; min-width:0; font-size:14px; font-weight:600; color:var(--ink)}
 .speicher-text.fehler{color:var(--fehler)}
 body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(safe-area-inset-bottom))}
@@ -158,11 +161,23 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
 
 <section id="panel" class="stapel" hidden>
   <div class="kopfzeile"><h1>Einstellungen Sportanlagen</h1></div>
-  <p class="muted">Änderungen erscheinen auf der öffentlichen Anzeige, sobald du unten auf „Speichern“ drückst.</p>
+  <p class="muted">Änderungen erscheinen auf der öffentlichen Anzeige, sobald du unten auf „Speichern“ drückst. Eine Push-Nachricht geht nur über den Knopf „Push senden“ raus.</p>
   <div class="werkzeuge">
     <button class="knopf primaer" id="startliste" type="button" hidden>Startliste anlegen</button>
     <span class="meldung" id="startliste-meldung" aria-live="polite"></span>
   </div>
+
+  <section class="karte" id="push-karte">
+    <div class="karte-kopf">
+      <h2 style="margin:0; font-family:var(--display); font-weight:600; font-size:26px; line-height:1">Push-Nachricht</h2>
+      <p class="muted">Schickt allen, die auf der Startseite die Glocke eingeschaltet haben, „Es gibt Neuigkeiten“. Beim Speichern der Anlagen geht keine Push-Nachricht raus.</p>
+    </div>
+    <div class="werkzeuge">
+      <button class="knopf primaer" id="push-senden" type="button"><svg class="push-sym" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg><span id="push-text">Push senden</span></button>
+      <span class="meldung" id="push-meldung" aria-live="polite"></span>
+    </div>
+    <p class="muted" id="push-stand" style="font-size:14px"></p>
+  </section>
 
   <section class="karte" id="aushang-karte" hidden>
     <div class="karte-kopf">
@@ -190,8 +205,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, onValue, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfZusatz } from "./js/zugang.js?v=1796154471";
-import { leisteStarten } from "./js/leiste.js?v=1796154471";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfZusatz } from "./js/zugang.js?v=1796157618";
+import { leisteStarten } from "./js/leiste.js?v=1796157618";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -252,7 +267,48 @@ async function starten() {
   $("aushang-karte").hidden = !darfZusatz(s, "sportanlagen", "aushang");
   zeigeBereich(true);
   aushangHoeren();
+  pushHoeren();
 }
+/* ---- Push-Nachricht nur auf Knopfdruck ----
+   Erstes Tippen fragt nach, zweites Tippen (innerhalb von 5 Sekunden) sendet.
+   Die Firebase-Funktion anfragePush verschickt die Nachricht, sobald push/anfrage geschrieben wird. */
+let pushFrage = null, pushHoertSchon = false;
+function pushZurueck() {
+  clearTimeout(pushFrage); pushFrage = null;
+  $("push-senden").classList.remove("bestaetigen");
+  $("push-text").textContent = "Push senden";
+}
+$("push-senden").addEventListener("click", async () => {
+  const knopf = $("push-senden");
+  if (!pushFrage) {
+    knopf.classList.add("bestaetigen");
+    $("push-text").textContent = "Wirklich senden? Nochmal tippen";
+    $("push-meldung").textContent = "";
+    pushFrage = setTimeout(pushZurueck, 5000);
+    return;
+  }
+  pushZurueck();
+  knopf.disabled = true;
+  $("push-meldung").textContent = "Wird gesendet …";
+  try {
+    await set(ref(db, "push/anfrage"), { ts: serverTimestamp(), von: (ICH?.name || "").slice(0, 40) });
+    $("push-meldung").textContent = "Push-Nachricht gesendet.";
+  } catch (err) {
+    console.error(err);
+    $("push-meldung").textContent = /permission/i.test(String(err?.code || err?.message)) ? "Gerade erst gesendet. Bitte kurz warten." : "Senden hat nicht geklappt.";
+  } finally {
+    setTimeout(() => { knopf.disabled = false; }, 2000);
+  }
+});
+function pushHoeren() {
+  if (pushHoertSchon) return;
+  pushHoertSchon = true;
+  onValue(ref(db, "push/anfrage"), (snap) => {
+    const v = snap.val();
+    $("push-stand").textContent = v?.ts ? `Zuletzt gesendet: ${new Date(v.ts).toLocaleDateString("de-DE")} um ${new Date(v.ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr${v.von ? ` von ${v.von}` : ""}` : "";
+  }, () => {});
+}
+
 /* ---- Aushang am Sportlereingang ---- */
 let ICH = null;
 let aushangHoertSchon = false;

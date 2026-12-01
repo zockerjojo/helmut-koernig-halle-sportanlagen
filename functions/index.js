@@ -1,6 +1,6 @@
 // Firebase-Funktionen für die Push-Nachrichten der Startseite.
 // Sie laufen bei Google, sobald sich in der Datenbank der Aushang oder eine Anlage ändert,
-// und schicken dann eine Nachricht an alle Geräte, bei denen die Glocke an ist.
+// (Aushang) oder jemand auf „Push senden“ drückt (Anlagen), und schicken dann eine Nachricht an alle Geräte, bei denen die Glocke an ist.
 // Hochladen: im Ordner der Seite "firebase deploy --only functions" (siehe README.md).
 const { onValueWritten, onValueCreated } = require("firebase-functions/v2/database");
 const { initializeApp } = require("firebase-admin/app");
@@ -46,14 +46,12 @@ exports.aushangPush = onValueWritten({ ref: "/aushang/text", ...ORT }, async (e)
   await senden(TITEL, TEXT, "neuigkeiten");
 });
 
-/* Anlagen und Tribüne: nur wenn sich Status oder ein Termin wirklich ändert. */
-exports.anlagePush = onValueWritten({ ref: "/matten/{key}", ...ORT }, async (e) => {
-  const vorher = e.data.before.val() ?? {};
-  const m = e.data.after.val();
-  if (!m || !m.name) return;
-  const statusNeu = (vorher.status ?? null) !== (m.status ?? null);
-  const terminNeu = (vorher.aus ?? null) !== (m.aus ?? null) || (vorher.ein ?? null) !== (m.ein ?? null);
-  if (!statusNeu && !terminNeu) return;
+/* Anlagen und Tribüne: Push nur auf Knopfdruck auf der Seite „Einstellungen Sportanlagen“
+   (zweimal tippen zum Bestätigen). Die Seite schreibt dafür push/anfrage. Speichern allein schickt nichts. */
+exports.anfragePush = onValueWritten({ ref: "/push/anfrage/ts", ...ORT }, async (e) => {
+  const vorher = e.data.before.val();
+  const nachher = e.data.after.val();
+  if (!nachher || nachher === vorher) return;
   await senden(TITEL, TEXT, "neuigkeiten");
 });
 
