@@ -257,6 +257,22 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
 /* Die Knöpfe zum Zoomen und Drehen liegen in einer Leiste unter dem Plan, nicht mehr darauf */
 #svg{top:0 !important;bottom:auto !important;height:calc(100% - 54px) !important}
 .zoom,.map.zrow .zoom{position:absolute;left:0 !important;right:0;bottom:0;top:auto;height:54px;flex-direction:row !important;justify-content:flex-end !important;align-items:center;gap:6px;padding:0 8px;border-top:1px solid var(--line);background:var(--panel)}
+#druck{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  html,body{background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important;height:auto !important;overflow:visible !important}
+  body>*:not(#druck){display:none !important}
+  #druck{display:block !important;font-family:Barlow,system-ui,sans-serif;color:#000}
+  #druck h1{margin:0 0 1mm;font-size:18pt;line-height:1.1}
+  #druck .d-zeile{margin:0 0 3mm;font-size:11pt;color:#333}
+  #druck svg{display:block;width:100%;height:auto;max-height:150mm}
+  #druck .d-leg{margin:3mm 0 0;font-size:10pt}
+  #druck .d-leg span{display:inline-block;margin-right:5mm}
+  #druck .d-leg i{display:inline-block;width:9pt;height:9pt;border-radius:50%;margin-right:1.5mm;vertical-align:-1pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #druck h2{margin:4mm 0 1mm;font-size:12pt}
+  #druck ol{margin:0;font-size:10pt}
+  #druck .d-fuss{margin-top:3mm;font-size:8pt;color:#555}
+}
 </style>
 </head>
 <body>
@@ -300,10 +316,11 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
         <span class="knob" aria-hidden="true"></span><span class="opt o1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13" /> <path d="M9 4v13" /> <path d="M15 7v13" /></svg></span><span class="opt o2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /> <path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></span>
       </button>
       <div class="mehr">
-        <button class="b sym" id="mehr-knopf" type="button" title="Mehr: Notizen, Umschalten, Herunterladen, Zurücksetzen" aria-label="Mehr: Notizen, Umschalten, Herunterladen, Zurücksetzen" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6l16 0" /> <path d="M4 12l16 0" /> <path d="M4 18l16 0" /></svg><span class="mehr-zahl" id="mehr-zahl" hidden></span></button>
+        <button class="b sym" id="mehr-knopf" type="button" title="Mehr: Notizen, Umschalten, Drucken, Herunterladen, Zurücksetzen" aria-label="Mehr: Notizen, Umschalten, Drucken, Herunterladen, Zurücksetzen" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6l16 0" /> <path d="M4 12l16 0" /> <path d="M4 18l16 0" /></svg><span class="mehr-zahl" id="mehr-zahl" hidden></span></button>
         <div class="mmenu" id="mehr-menu" role="menu" aria-label="Mehr">
           <button class="ghost" id="open-notes" role="menuitem">Notizen (0)</button>
           <button class="ghost" id="btn-offen" type="button" role="menuitemcheckbox" aria-pressed="false">Umschalten nicht gereinigte Bereiche</button>
+          <button class="ghost" id="btn-drucken" type="button" role="menuitem">Plan drucken</button>
           <button class="ghost" id="btn-bild" type="button" role="menuitem">Plan herunterladen</button>
           <button class="ghost danger" id="open-reset" role="menuitem">Zurücksetzen</button>
         </div>
@@ -600,7 +617,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796052786";
+var ZUGANG="./js/zugang.js?v=1796139744";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -693,7 +710,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe};
-      import("./js/leiste.js?v=1796052786").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796139744").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));
@@ -1341,6 +1358,53 @@ function planBild(){
   }catch(e){try{console.error(e)}catch(x){}say("Das Bild konnte nicht erstellt werden.",true);fertig()}
 }
 $("btn-bild").addEventListener("click",planBild);
+
+/* ---------- Plan drucken ---------- */
+/* Wie beim Herunterladen: der Plan bekommt feste Farben und liegt immer quer.
+   Darunter stehen die Farben der Personen und die Notizen. */
+function planDrucken(){
+  try{
+    var cs=getComputedStyle(document.documentElement);
+    var v=function(n,e){return (cs.getPropertyValue(n)||"").trim()||e};
+    var farbig=map.classList.contains("color");
+    var klon=svg.cloneNode(true);
+    klon.removeAttribute("id");
+    klon.setAttribute("viewBox","0 0 "+W0+" "+H0);
+    klon.removeAttribute("width");klon.removeAttribute("height");klon.removeAttribute("style");
+    klon.setAttribute("preserveAspectRatio","xMidYMid meet");
+    var alle=klon.querySelectorAll("[id]");
+    for(var i=0;i<alle.length;i++)alle[i].id="druck-"+alle[i].id;
+    var verweise=klon.querySelectorAll("*");
+    for(var k=0;k<verweise.length;k++){
+      var at=verweise[k].attributes;
+      for(var a=0;a<at.length;a++){
+        if(at[a].value.indexOf("url(#")>=0)verweise[k].setAttribute(at[a].name,at[a].value.replace(/url\(#/g,"url(#druck-"));
+        else if((at[a].name==="href"||at[a].name==="xlink:href")&&at[a].value.charAt(0)==="#")verweise[k].setAttribute(at[a].name,"#druck-"+at[a].value.slice(1));
+      }
+    }
+    var welt=klon.querySelector("#druck-world");
+    if(welt)welt.removeAttribute("transform");
+    var pt=klon.querySelectorAll("#druck-pins text");
+    for(var j=0;j<pt.length;j++)pt[j].removeAttribute("transform");
+    var stil=document.createElementNS(NS,"style");
+    stil.textContent=bildStil(farbig,function(n,e){return n==="--panel"?"#FFFFFF":n==="--ink"?"#14201B":n==="--ink-2"?"#55635C":n==="--line"?"#C3CCC6":e}).replace(/#(paint|free|pins)\b/g,"#druck-$1");
+    klon.insertBefore(stil,klon.firstChild);
+    var esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+    var d=$("druck");
+    if(!d){d=document.createElement("div");d.id="druck";d.setAttribute("aria-hidden","true");document.body.appendChild(d)}
+    var jetzt=new Date();
+    d.innerHTML="<h1>Hallenreinigung</h1><p class=\"d-zeile\">"+esc($("prog").textContent)+" \u00b7 Stand "+jetzt.toLocaleDateString("de-DE")+", "+jetzt.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr</p>";
+    d.appendChild(klon);
+    var leute=Object.keys(NAMEN).sort(function(a,b){return String(NAMEN[a].name||"").localeCompare(String(NAMEN[b].name||""),"de")});
+    if(leute.length)d.insertAdjacentHTML("beforeend","<p class=\"d-leg\">"+leute.map(function(b){return "<span><i style=\"background:"+esc(NAMEN[b].farbe||"#6B7770")+"\"></i>"+esc(NAMEN[b].name||"?")+"</span>"}).join("")+"</p>");
+    if(notes.length)d.insertAdjacentHTML("beforeend","<h2>Notizen</h2><ol>"+notes.map(function(n){return "<li>"+esc(n.t)+(n.by!=null&&n.by!==""?" ("+esc(person(n.by).n)+")":"")+"</li>"}).join("")+"</ol>");
+    d.insertAdjacentHTML("beforeend","<p class=\"d-fuss\">Helmut-K\u00f6rnig-Halle \u00b7 Reinigungsplan</p>");
+    var weg=function(){d.innerHTML="";window.removeEventListener("afterprint",weg)};
+    window.addEventListener("afterprint",weg);
+    setTimeout(function(){window.print()},50);
+  }catch(e){try{console.error(e)}catch(x){}say("Der Plan konnte nicht gedruckt werden.",true)}
+}
+$("btn-drucken").addEventListener("click",planDrucken);
 
 /* ---------- Start ---------- */
 var had=load();
