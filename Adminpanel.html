@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796052786">
-<link rel="modulepreload" href="./js/leiste.js?v=1796052786">
-<link rel="modulepreload" href="./js/feier.js?v=1796052786">
+<link rel="modulepreload" href="./js/zugang.js?v=1796135717">
+<link rel="modulepreload" href="./js/leiste.js?v=1796135717">
+<link rel="modulepreload" href="./js/feier.js?v=1796135717">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -68,6 +68,9 @@ h3{margin:0; font-size:15px; font-weight:600}
 .feld{display:flex; flex-direction:column; gap:6px; font-size:15px; color:var(--ink-2)}
 input[type="password"], input[type="text"]{font:inherit; font-size:16px; color:var(--ink); background:var(--weiss); min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; min-width:0}
 :root[data-theme="dark"] input[type="password"], :root[data-theme="dark"] input[type="text"]{background:#0E1512}
+select#f-gruss-art{font:inherit; font-size:16px; color:var(--ink); background:var(--weiss); min-height:44px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; width:100%}
+:root[data-theme="dark"] select#f-gruss-art{background:#0E1512}
+input[type="text"]:disabled{opacity:.5}
 .feld-eingabe{position:relative; display:flex}
 .feld-eingabe input{padding-right:52px}
 .augen-knopf{position:absolute; top:0; right:0; bottom:0; width:48px; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:0 10px 10px 0; background:none; color:var(--ink-2); cursor:pointer}
@@ -275,6 +278,31 @@ details.klapp > summary::-webkit-details-marker{display:none}
           <p class="meldung fehler" id="f-feier-fehler" role="alert"></p>
         </div>
       </details>
+      <details class="klapp" id="f-gruss">
+        <summary class="knopf klein">Animation beim Anmelden am Tablet</summary>
+        <div class="feier-inhalt">
+          <p class="notfall">Meldet sich diese Person am Tablet an (QR-Code, NFC oder Code), erscheint zuerst diese kurze Animation mit dem Text. Danach kommen Aufgaben und Nachrichten. Hat die Person in ihren Einstellungen „Animation zeigen“ ausgeschaltet, kommt keine.</p>
+          <label class="feld" for="f-gruss-art">Animation
+            <select id="f-gruss-art">
+              <option value="zufall">Jedes Mal zufällig</option>
+              <option value="start">Startschuss</option>
+              <option value="logo">Logo-Puzzle</option>
+              <option value="ziel">Zielband</option>
+              <option value="tafel">Anzeigetafel</option>
+              <option value="licht">Flutlicht</option>
+              <option value="stab">Stabhochsprung</option>
+              <option value="keine">Keine Animation</option>
+            </select>
+          </label>
+          <label class="feld" for="f-gruss-text">Text
+            <input id="f-gruss-text" type="text" maxlength="80" autocomplete="off">
+          </label>
+          <p class="notfall">{name} wird durch den Namen ersetzt. Leer lassen für den passenden Standardtext der Animation.</p>
+          <p class="notfall" id="f-gruss-aus" hidden>Diese Person hat die Animationen in ihren Einstellungen ausgeschaltet. Darum sieht sie am Tablet keine.</p>
+          <div class="aktionen"><button class="knopf klein" id="f-gruss-vorschau" type="button">Vorschau abspielen</button></div>
+          <p class="meldung fehler" id="f-gruss-fehler" role="alert"></p>
+        </div>
+      </details>
       <p class="meldung fehler" id="f-fehler" role="alert"></p>
       <div class="aktionen">
         <button class="knopf" id="f-abbrechen" type="button">Abbrechen</button>
@@ -344,9 +372,10 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796052786";
-import { leisteStarten } from "./js/leiste.js?v=1796052786";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796052786";
+} from "./js/zugang.js?v=1796135717";
+import { leisteStarten } from "./js/leiste.js?v=1796135717";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796135717";
+import { begruessungZeigen, ARTEN as GRUSS_ARTEN, textFuer as grussText } from "./js/begruessung.js?v=1796135717";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -793,6 +822,60 @@ $("f-feier-vorschau").addEventListener("click", () => {
   feierSpielen(konfig);
 });
 
+/* ---- Animation beim Anmelden am Tablet (begruessung/<Person>) ---- */
+let grussGeaendert = false;
+function grussPlatzhalter() {
+  const art = $("f-gruss-art").value;
+  const a = GRUSS_ARTEN.find((x) => x.id === art);
+  $("f-gruss-text").placeholder = a ? a.text : art === "zufall" ? "Standardtext der jeweiligen Animation" : "";
+  $("f-gruss-text").disabled = art === "keine";
+}
+async function grussLaden(bid) {
+  try {
+    const g = (await get(ref(db, `begruessung/${bid}`))).val() ?? {};
+    if (bearbeite !== bid || grussGeaendert) return;
+    $("f-gruss-art").value = g.art || "zufall";
+    $("f-gruss-text").value = g.text || "";
+    $("f-gruss-aus").hidden = g.aus !== true;
+    grussPlatzhalter();
+  } catch (err) {
+    console.error(err);
+    if (bearbeite === bid) $("f-gruss-fehler").textContent = "Die Einstellungen konnten nicht geladen werden.";
+  }
+}
+function grussFormular(bid) {
+  grussGeaendert = false;
+  $("f-gruss").open = false;
+  $("f-gruss-fehler").textContent = "";
+  $("f-gruss-art").value = "zufall";
+  $("f-gruss-text").value = "";
+  $("f-gruss-aus").hidden = true;
+  grussPlatzhalter();
+  if (bid) grussLaden(bid);
+}
+async function grussSpeichern(bid) {
+  if (!grussGeaendert) return true;
+  try {
+    await update(ref(db), { [`begruessung/${bid}/art`]: $("f-gruss-art").value, [`begruessung/${bid}/text`]: $("f-gruss-text").value.trim().slice(0, 80) });
+    grussGeaendert = false;
+    return true;
+  } catch (err) {
+    console.error(err);
+    $("f-gruss").open = true;
+    $("f-gruss-fehler").textContent = istRechteFehler(err) ? "Das darfst du nicht." : "Die Anmelde-Animation konnte nicht gespeichert werden.";
+    return false;
+  }
+}
+$("f-gruss").addEventListener("input", () => { grussGeaendert = true; });
+$("f-gruss").addEventListener("change", () => { grussGeaendert = true; grussPlatzhalter(); });
+$("f-gruss-vorschau").addEventListener("click", () => {
+  const art = $("f-gruss-art").value;
+  if (art === "keine") { $("f-gruss-fehler").textContent = "Bei „Keine Animation“ gibt es nichts zu zeigen."; return; }
+  $("f-gruss-fehler").textContent = "";
+  const name = $("f-name").value.trim() || "Name";
+  begruessungZeigen({ name, art, text: $("f-gruss-text").value });
+});
+
 function formularOeffnen(bid) {
   bearbeite = bid;
   $("f-rechte-block").open = false;
@@ -809,6 +892,7 @@ function formularOeffnen(bid) {
   $("formular").hidden = false;
   $("formular").scrollIntoView({ behavior: "smooth", block: "start" });
   feierFormular(bid);
+  grussFormular(bid);
   if (nurAnimation) $("f-feier").open = true;
   else setTimeout(() => $("f-name").focus(), 60);
 }
@@ -821,7 +905,7 @@ async function animationSpeichern() {
   if (feierGeaendert && !feierLesen()) { feierMeldung("Bitte mindestens einen Text eintragen."); return; }
   $("f-speichern").disabled = true;
   try {
-    if (await feierSpeichern(bearbeite)) {
+    if (await feierSpeichern(bearbeite) && await grussSpeichern(bearbeite)) {
       $("formular").hidden = true;
       bearbeite = null;
       $("listen-meldung").textContent = "Animation gespeichert.";
@@ -854,6 +938,7 @@ $("formular").addEventListener("submit", async (e) => {
         [`namen/${bid}`]: { name, farbe },
       });
       if (!(await feierSpeichern(bid))) return;
+      if (!(await grussSpeichern(bid))) return;
       $("formular").hidden = true; bearbeite = null;
       $("listen-meldung").textContent = "Gespeichert."; $("listen-meldung").classList.remove("fehler");
     } catch (err) {
@@ -879,6 +964,7 @@ $("formular").addEventListener("submit", async (e) => {
       [`namen/${bid}`]: { name, farbe },
     });
     if (!(await feierSpeichern(bid))) return;
+    if (!(await grussSpeichern(bid))) return;
     $("formular").hidden = true;
     bearbeite = null;
     $("listen-meldung").textContent = alt ? "Gespeichert." : "Benutzer angelegt.";

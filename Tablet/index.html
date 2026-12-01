@@ -172,9 +172,9 @@ body{overflow:hidden}
     </form>
   </div>
 </div>
-<script src="./js/qrcode.js?v=1796052786"></script>
+<script src="./js/qrcode.js?v=1796135717"></script>
 <script type="module">
-import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796052786";
+import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796135717";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const $ = (id) => document.getElementById(id);
 const SONNE = `<path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />`, MOND = `<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" />`;
@@ -208,7 +208,7 @@ function rahmen(name) {
   f.className = "rahmen weg";
   f.title = name;
   f.setAttribute("allow", "fullscreen; screen-wake-lock");
-  f.src = `./Tablet/${name}.html?v=1796052786`;
+  f.src = `./Tablet/${name}.html?v=1796135717`;
   f.addEventListener("load", () => themaSetzen(dunkel(), false));
   $("rahmen-box").appendChild(f);
   wache(f, 0);
@@ -342,6 +342,16 @@ async function neueNachrichten(bid) {
   } catch (err) { return []; }
 }
 const aufgabenSatz = (n, wo) => `Du hast noch ${n} offene ${n === 1 ? "Aufgabe" : "Aufgaben"} im ${wo}.`;
+/* Begrüßungs-Animation nach dem Anmelden (QR-Code, NFC oder Code). Art und Text legt der Admin pro Person fest.
+   Hat die Person „Animation zeigen“ ausgeschaltet, gibt es keine. Danach kommt das Willkommen mit den Nachrichten. */
+async function begruessen(p) {
+  try {
+    const g = (await get(ref(db, `begruessung/${p.bid}`))).val() ?? {};
+    if (g.aus === true || g.art === "keine") return;
+    const modul = await import("./js/begruessung.js?v=1796135717");
+    await modul.begruessungZeigen({ name: p.name, art: g.art || "zufall", text: g.text || "" });
+  } catch (err) { console.error(err); }
+}
 async function willkommenZeigen(p) {
   willkommenZu();
   const nr = willkommenNr;
@@ -462,7 +472,7 @@ async function anmeldungFertig() {
     tafelZu();
     if (uid) await anfrageLoeschen(uid);
     await neuAufbauen();
-    if (person) willkommenZeigen(person);
+    if (person) { await begruessen(person); if (person) willkommenZeigen(person); }
   } finally { fertigLaeuft = false; }
 }
 
