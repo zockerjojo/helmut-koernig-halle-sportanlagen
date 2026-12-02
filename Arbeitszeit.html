@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796225608">
-<link rel="modulepreload" href="./js/leiste.js?v=1796225608">
-<link rel="modulepreload" href="./js/dienst.js?v=1796225608">
+<link rel="modulepreload" href="./js/zugang.js?v=1796241995">
+<link rel="modulepreload" href="./js/leiste.js?v=1796241995">
+<link rel="modulepreload" href="./js/dienst.js?v=1796241995">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -88,6 +88,29 @@ input[type="password"], input[type="text"], input[type="date"], input[type="time
 .person .stand{max-width:100%; font-size:12px; font-weight:600; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .hinweis-klein{margin:0; font-size:13px; color:var(--ink-2)}
 @media (max-width:560px){ .leute{grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:5px} .person{padding:4px 7px} .person .name{font-size:14px; gap:5px} .person .stand{font-size:11px} .karte.leute-karte{padding:12px} }
+
+/* Gewählte Person im Dienst: austragen */
+.auswahl{display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; border:2px solid var(--an-rand); background:var(--an-bg); color:var(--an-ink)}
+.auswahl[hidden], .auswahl [hidden]{display:none}
+.auswahl .text{font-size:15px; font-weight:600; min-width:0}
+.auswahl .aktionen{display:flex; gap:8px; flex-wrap:wrap}
+.knopf.rot{background:#C62828; border-color:#C62828; color:#FFFFFF}
+:root[data-theme="dark"] .knopf.rot{background:#D64541; border-color:#D64541}
+
+/* Verlauf */
+.kopf-rechts{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+#verlauf-knopf{display:inline-flex; align-items:center; gap:6px}
+#verlauf-knopf svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+#verlauf-knopf[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.v-filter{display:flex; gap:6px; flex-wrap:wrap}
+.v-filter button{min-height:34px; padding:4px 12px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font:600 13px/1 var(--body); cursor:pointer}
+.v-filter button[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--panel)}
+.verlauf{display:flex; flex-direction:column; max-height:340px; overflow-y:auto; margin:0; padding:0; list-style:none}
+.verlauf li{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line)}
+.verlauf li:last-child{border-bottom:0}
+.verlauf .farbe{width:11px; height:11px; margin-top:5px; border-radius:50%; border:1px solid var(--ink); flex:none}
+.verlauf .zeile{display:flex; flex-direction:column; gap:1px; min-width:0; font-size:15px}
+.verlauf .wann{font-size:13px; color:var(--ink-2)}
 
 /* Umschalter zwischen den Hallen: HKH und ESZ */
 .hallen{display:inline-flex; padding:3px; gap:3px; border:1px solid var(--line); border-radius:999px; background:var(--panel)}
@@ -168,17 +191,33 @@ button.eintrag{cursor:pointer}
 
 <section id="panel" class="stapel" hidden>
   <div class="kopfzeile"><h1>Arbeitszeiterfassung</h1>
-    <div class="hallen" id="hallen" role="group" aria-label="Halle wählen">
-      <button type="button" data-halle="hkh" aria-pressed="true" title="Helmut-Körnig-Halle">HKH</button>
-      <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
+    <div class="kopf-rechts">
+      <button class="knopf klein" id="verlauf-knopf" type="button" aria-pressed="false" aria-controls="verlauf-karte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Verlauf</button>
+      <div class="hallen" id="hallen" role="group" aria-label="Halle wählen">
+        <button type="button" data-halle="hkh" aria-pressed="true" title="Helmut-Körnig-Halle">HKH</button>
+        <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
+      </div>
     </div>
   </div>
+
+  <section class="karte" id="verlauf-karte" aria-labelledby="verlauf-titel" hidden>
+    <h2 id="verlauf-titel">Verlauf</h2>
+    <p class="hinweis-klein">Wer hat wann den Dienst begonnen oder beendet, wer wurde ausgetragen, welche Zeiten wurden geändert. Die neuesten stehen oben.</p>
+    <div class="v-filter" id="v-filter" role="group" aria-label="Verlauf filtern"></div>
+    <ul class="verlauf" id="v-liste"></ul>
+    <p class="muted" id="v-leer" hidden>Keine Einträge in dieser Auswahl.</p>
+  </section>
 
   <section class="karte leute-karte" aria-labelledby="leute-titel">
     <h2 id="leute-titel">Wer ist im Dienst?</h2>
     <div class="leute" id="leute"></div>
+    <div class="auswahl" id="auswahl" aria-live="polite" hidden>
+      <span class="text" id="auswahl-text"></span>
+      <div class="aktionen" id="aus-start"><button class="knopf klein rot" type="button" id="austragen">Aus dem Dienst austragen</button></div>
+      <div class="aktionen" id="aus-frage" hidden><button class="knopf klein" type="button" id="aus-nein">Abbrechen</button><button class="knopf klein rot" type="button" id="aus-ja">Ja, jetzt austragen</button></div>
+    </div>
     <p class="muted" id="leute-leer" hidden>Die Arbeitszeiterfassung ist hier noch für niemanden eingeschaltet. Das geht im Admin Panel bei jedem Mitarbeiter.</p>
-    <p class="hinweis-klein">Grün: im Dienst. Rot: nicht im Dienst. Antippen zeigt unten den Kalender.</p>
+    <p class="hinweis-klein" id="leute-hinweis">Grün: im Dienst. Rot: nicht im Dienst. Antippen zeigt unten den Kalender.</p>
   </section>
 
   <section class="karte" id="kalender-karte" aria-labelledby="kal-titel" hidden>
@@ -227,10 +266,10 @@ button.eintrag{cursor:pointer}
 </div>
 
 <script type="module">
-import { query, orderByChild, startAt, endAt, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796225608";
-import { leisteStarten } from "./js/leiste.js?v=1796225608";
-import { uhrzeit, dauerText } from "./js/dienst.js?v=1796225608";
+import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796241995";
+import { leisteStarten } from "./js/leiste.js?v=1796241995";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796241995";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -274,6 +313,7 @@ $("hallen").addEventListener("click", (e) => {
   try { localStorage.setItem("hkh-halle", HALLE); } catch (err) {}
   hallenKnoepfe();
   leuteZeichnen();
+  verlaufZeichnen();
 });
 let gewaehlt = "", monat = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let eintraege = {}, eintraegeAb = null;
@@ -293,10 +333,12 @@ async function starten() {
   zeigeBereich(true);
   leisteStarten(s, "arbeitszeit");
   $("nachtragen").hidden = !DARF_AENDERN;
+  if (DARF_AENDERN) $("leute-hinweis").textContent = "Grün: im Dienst. Rot: nicht im Dienst. Antippen zeigt unten den Kalender. Wer im Dienst ist, lässt sich nach dem Antippen auch austragen.";
   NAMEN = await namen();
   onValue(ref(db, "namen"), (sn) => { NAMEN = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, () => {});
   onValue(ref(db, "arbeitszeit/personen"), (sn) => { AKTIV = sn.val() ?? {}; leuteZeichnen(); }, (err) => fehlerZeigen(err));
   onValue(ref(db, "arbeitszeit/status"), (sn) => { STATUS = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, (err) => fehlerZeigen(err));
+  onValue(query(ref(db, "arbeitszeit/verlauf"), orderByChild("ts"), limitToLast(400)), (sn) => { VERLAUF = sn.val() ?? {}; verlaufZeichnen(); }, (err) => console.error(err));
   setInterval(() => { leuteZeichnen(); kalenderZeichnen(); }, 60000);
 }
 async function fehlerZeigen(err) {
@@ -328,14 +370,101 @@ function leuteZeichnen() {
       <span class="name"><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</span>
       <span class="stand">${esc(text)}</span></button>`.replace('class="person', `title="${esc(p.name + ": " + (st?.seit ? "im Dienst " + text : "nicht im Dienst"))}" class="person`);
   }).join("");
+  auswahlZeichnen();
 }
+/* Ist die angetippte Person im Dienst, kann sie mit dem Recht „Zeiten ändern“ ausgetragen werden */
+function auswahlZeichnen() {
+  const st = STATUS[gewaehlt];
+  const zeigen = DARF_AENDERN && !!gewaehlt && !!st?.seit && halleVon(gewaehlt) === HALLE;
+  if (!zeigen) { $("auswahl").hidden = true; $("aus-frage").hidden = true; $("aus-start").hidden = false; return; }
+  const name = NAMEN[gewaehlt]?.name || "Unbekannt";
+  $("auswahl-text").textContent = $("aus-frage").hidden
+    ? `${name} ist seit ${uhrzeit(st.seit)} Uhr im Dienst (${dauerText(Date.now() - st.seit)}).`
+    : `${name} jetzt aus dem Dienst austragen? Als Ende wird die aktuelle Uhrzeit eingetragen.`;
+  $("auswahl").hidden = false;
+}
+$("austragen").addEventListener("click", () => { $("aus-start").hidden = true; $("aus-frage").hidden = false; auswahlZeichnen(); $("aus-ja").focus(); });
+$("aus-nein").addEventListener("click", () => { $("aus-frage").hidden = true; $("aus-start").hidden = false; auswahlZeichnen(); $("austragen").focus(); });
+$("aus-ja").addEventListener("click", async () => {
+  const bid = gewaehlt, st = STATUS[bid];
+  if (!st?.eintrag) return;
+  const name = NAMEN[bid]?.name || "Unbekannt";
+  $("aus-ja").disabled = true;
+  try {
+    await update(ref(db), {
+      [`arbeitszeit/eintraege/${bid}/${st.eintrag}/ende`]: serverTimestamp(),
+      [`arbeitszeit/eintraege/${bid}/${st.eintrag}/geaendert`]: { von: ICH.name || "Admin", um: serverTimestamp() },
+      [`arbeitszeit/status/${bid}`]: null,
+      ...verlaufPaar(ICH.name || "Admin", "ausgetragen", bid, `im Dienst seit ${uhrzeit(st.seit)} Uhr`),
+    });
+    $("aus-frage").hidden = true; $("aus-start").hidden = false;
+    $("kal-meldung").textContent = `${name} ist aus dem Dienst ausgetragen.`;
+  } catch (err) {
+    console.error(err);
+    $("auswahl-text").textContent = istRechteFehler(err) ? "Keine Berechtigung zum Austragen." : "Austragen hat nicht geklappt. Bitte noch einmal versuchen.";
+  } finally {
+    $("aus-ja").disabled = false;
+  }
+});
+
+/* ---- Verlauf ---- */
+let VERLAUF = {}, vFilter = "alle";
+const V_FILTER = [["alle", "Alle"], ["begonnen", "Begonnen"], ["beendet", "Beendet"], ["ausgetragen", "Ausgetragen"], ["zeiten", "Zeiten geändert"], ["schalter", "Ein-/Ausgeschaltet"]];
+const V_GRUPPE = { geaendert: "zeiten", nachgetragen: "zeiten", geloescht: "zeiten", an: "schalter", aus: "schalter" };
+function zeitText(ts) {
+  if (!ts) return "";
+  const d = new Date(ts), uhr = uhrzeit(ts);
+  const tag = (x) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(x);
+  if (tag(d) === tag(new Date())) return `Heute, ${uhr} Uhr`;
+  if (tag(d) === tag(new Date(Date.now() - 86400000))) return `Gestern, ${uhr} Uhr`;
+  return `${d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" })}, ${uhr} Uhr`;
+}
+function verlaufSatz(v) {
+  const p = NAMEN[v.person]?.name || "Unbekannt", wer = v.wer || "?", t = v.titel ? ` ${v.titel}` : "";
+  const selbst = wer === p;
+  switch (v.was) {
+    case "begonnen": return selbst ? `<strong>${esc(p)}</strong> hat den Dienst begonnen${esc(t)}.` : `<strong>${esc(wer)}</strong> hat den Dienst für ${esc(p)} begonnen${esc(t)}.`;
+    case "beendet": return selbst ? `<strong>${esc(p)}</strong> hat den Dienst beendet${esc(t)}.` : `<strong>${esc(wer)}</strong> hat den Dienst für ${esc(p)} beendet${esc(t)}.`;
+    case "ausgetragen": return `<strong>${esc(wer)}</strong> hat ${esc(p)} aus dem Dienst ausgetragen${v.titel ? ` (${esc(v.titel)})` : ""}.`;
+    case "nachgetragen": return `<strong>${esc(wer)}</strong> hat bei ${esc(p)} einen Dienst nachgetragen${v.titel ? `: ${esc(v.titel)}` : ""}.`;
+    case "geaendert": return `<strong>${esc(wer)}</strong> hat bei ${esc(p)} Zeiten geändert${v.titel ? `: ${esc(v.titel)}` : ""}.`;
+    case "geloescht": return `<strong>${esc(wer)}</strong> hat bei ${esc(p)} einen Dienst gelöscht${v.titel ? `: ${esc(v.titel)}` : ""}.`;
+    case "an": return `<strong>${esc(wer)}</strong> hat die Arbeitszeiterfassung für ${esc(p)} eingeschaltet.`;
+    case "aus": return `<strong>${esc(wer)}</strong> hat die Arbeitszeiterfassung für ${esc(p)} ausgeschaltet.`;
+    default: return `<strong>${esc(wer)}</strong>: ${esc(v.was)} ${esc(p)}${esc(t)}`;
+  }
+}
+function verlaufZeichnen() {
+  if ($("verlauf-karte").hidden) return;
+  $("v-filter").innerHTML = V_FILTER.map(([w, t]) => `<button type="button" data-filter="${w}" aria-pressed="${vFilter === w}">${esc(t)}</button>`).join("");
+  const reihe = Object.values(VERLAUF)
+    .filter((v) => v && v.was && v.person && halleVon(v.person) === HALLE && (vFilter === "alle" || v.was === vFilter || V_GRUPPE[v.was] === vFilter))
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 150);
+  $("v-liste").innerHTML = reihe.map((v) =>
+    `<li><span class="farbe" style="background:${esc(NAMEN[v.person]?.farbe || "#55635C")}"></span><span class="zeile"><span>${verlaufSatz(v)}</span><span class="wann">${esc(zeitText(v.ts))}</span></span></li>`
+  ).join("");
+  $("v-leer").hidden = reihe.length > 0;
+}
+$("v-filter").addEventListener("click", (e) => {
+  const k = e.target.closest("[data-filter]");
+  if (!k) return;
+  vFilter = k.dataset.filter;
+  verlaufZeichnen();
+});
+$("verlauf-knopf").addEventListener("click", () => {
+  const auf = $("verlauf-karte").hidden;
+  $("verlauf-karte").hidden = !auf;
+  $("verlauf-knopf").setAttribute("aria-pressed", String(auf));
+  verlaufZeichnen();
+});
 $("leute").addEventListener("click", (e) => {
   const b = e.target.closest("[data-bid]");
   if (!b || b.dataset.bid === gewaehlt) return;
   gewaehlt = b.dataset.bid;
+  $("aus-frage").hidden = true; $("aus-start").hidden = false;
   leuteZeichnen();
   eintraegeHoeren();
-  $("kalender-karte").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!(DARF_AENDERN && STATUS[gewaehlt]?.seit)) $("kalender-karte").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 /* ---- Kalender ---- */
@@ -459,7 +588,10 @@ $("t-form").addEventListener("submit", async (e) => {
   if (ende !== null && ende < beginn) { fehler.textContent = "Das Ende liegt vor dem Beginn."; return; }
   if (beginn > Date.now() + 60000 || (ende ?? 0) > Date.now() + 60000) { fehler.textContent = "Zeiten in der Zukunft gehen nicht."; return; }
   const geaendert = { von: ICH.name || "Admin", um: serverTimestamp() };
-  const aenderung = {};
+  const tagText = (ts) => new Date(ts).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+  const spanne = `${tagText(beginn)} ${uhrzeit(beginn)}–${ende === null ? "läuft" : uhrzeit(ende)} Uhr`;
+  const vorher = x ? ` (vorher ${uhrzeit(x.beginn)}–${x.ende ? uhrzeit(x.ende) : "läuft"})` : "";
+  const aenderung = { ...verlaufPaar(ICH.name || "Admin", bearb.neu ? "nachgetragen" : "geaendert", bid, bearb.neu ? spanne : spanne + vorher) };
   if (bearb.neu) {
     const id = push(ref(db, `arbeitszeit/eintraege/${bid}`)).key;
     aenderung[`arbeitszeit/eintraege/${bid}/${id}`] = { beginn, ende, quelle: "nachgetragen", geaendert };
@@ -489,7 +621,9 @@ $("t-nein").addEventListener("click", () => { $("t-rueckfrage").hidden = true; }
 $("t-ja").addEventListener("click", async () => {
   if (!bearb?.id) return;
   const bid = gewaehlt;
+  const x = eintraege[bearb.id];
   const aenderung = { [`arbeitszeit/eintraege/${bid}/${bearb.id}`]: null };
+  if (x?.beginn) Object.assign(aenderung, verlaufPaar(ICH.name || "Admin", "geloescht", bid, `${new Date(x.beginn).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" })} ${uhrzeit(x.beginn)}–${x.ende ? uhrzeit(x.ende) : "läuft"} Uhr`));
   if (STATUS[bid]?.eintrag === bearb.id) aenderung[`arbeitszeit/status/${bid}`] = null;
   try {
     await update(ref(db), aenderung);

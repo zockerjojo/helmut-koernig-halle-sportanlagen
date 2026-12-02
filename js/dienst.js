@@ -3,7 +3,7 @@
 // Am Tablet in der Halle wird der Standort nicht geprüft. Auf Handy und PC (auch über den QR-Code
 // oder den NFC-Aufkleber an der Wand) geht es nur, wenn der Standort in der Halle liegt.
 // Beginn und Ende setzt immer die Uhr des Servers, nie die des Geräts; das prüft auch die Datenbank.
-import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1796225608";
+import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1796241995";
 import { push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 /* Mitte der Helmut-Körnig-Halle, Strobelallee 40, Dortmund */
@@ -59,20 +59,30 @@ export function aktivHoeren(bid, wenn) {
 export function statusHoeren(bid, wenn) {
   return onValue(ref(db, `arbeitszeit/status/${bid}`), (s) => wenn(s.val()), () => wenn(null));
 }
-export async function dienstBeginnen(bid, quelle) {
+/* Verlauf: wer hat wann was getan. Einträge kommen nur dazu, nichts wird geändert. */
+export const QUELLE_TEXT = { tablett: "am Tablet", qr: "per QR-Code", nfc: "per NFC", seite: "auf der Website", nachgetragen: "nachgetragen" };
+export function verlaufPaar(wer, was, person, titel = "") {
+  const id = push(ref(db, "arbeitszeit/verlauf")).key;
+  const e = { wer: String(wer || "Admin").slice(0, 60), was, person, ts: serverTimestamp() };
+  if (titel) e.titel = String(titel).slice(0, 200);
+  return { [`arbeitszeit/verlauf/${id}`]: e };
+}
+export async function dienstBeginnen(bid, quelle, wer) {
   const id = push(ref(db, `arbeitszeit/eintraege/${bid}`)).key;
   await update(ref(db), {
     [`arbeitszeit/eintraege/${bid}/${id}`]: { beginn: serverTimestamp(), quelle },
     [`arbeitszeit/status/${bid}`]: { seit: serverTimestamp(), eintrag: id, quelle },
+    ...verlaufPaar(wer, "begonnen", bid, QUELLE_TEXT[quelle] || ""),
   });
   return (await get(ref(db, `arbeitszeit/eintraege/${bid}/${id}`))).val();
 }
-export async function dienstBeenden(bid, status, quelle) {
+export async function dienstBeenden(bid, status, quelle, wer) {
   const id = status.eintrag;
   await update(ref(db), {
     [`arbeitszeit/eintraege/${bid}/${id}/ende`]: serverTimestamp(),
     [`arbeitszeit/eintraege/${bid}/${id}/quelleEnde`]: quelle,
     [`arbeitszeit/status/${bid}`]: null,
+    ...verlaufPaar(wer, "beendet", bid, QUELLE_TEXT[quelle] || ""),
   });
   return (await get(ref(db, `arbeitszeit/eintraege/${bid}/${id}`))).val();
 }
@@ -167,10 +177,10 @@ export async function dienstWechseln(sitz, status, { tablett = TABLETT, quelle =
   }
   try {
     if (!status) {
-      const e = await dienstBeginnen(sitz.bid, quelle);
+      const e = await dienstBeginnen(sitz.bid, quelle, sitz.name);
       fensterZeigen({ art: "start", titel: vorname ? `${vorname}, dein Dienst hat begonnen.` : "Dein Dienst hat begonnen.", zeilen: [`Beginn: ${uhrzeit(e?.beginn ?? Date.now())} Uhr`] });
     } else {
-      const e = await dienstBeenden(sitz.bid, status, quelle);
+      const e = await dienstBeenden(sitz.bid, status, quelle, sitz.name);
       const b = e?.beginn ?? status.seit, en = e?.ende ?? Date.now();
       fensterZeigen({ art: "ende", titel: vorname ? `${vorname}, dein Dienst ist beendet.` : "Dein Dienst ist beendet.", zeilen: [`${uhrzeit(b)} – ${uhrzeit(en)} Uhr`, dauerText(en - b)], dauer: 4500 });
     }
