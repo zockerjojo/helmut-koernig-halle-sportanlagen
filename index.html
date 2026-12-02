@@ -356,10 +356,10 @@ knopf.addEventListener("contextmenu", (e) => e.preventDefault());
    Die Bereiche erreicht man danach über die Personal-Leiste unten rechts. Die Anmeldung wird erst hier nachgeladen, damit die Anzeige für Sportler schlank bleibt. */
 let zugangModul = null;
 let vorherFokus = null;
-const ladeZugang = async () => (zugangModul ??= await import("./js/zugang.js?v=1796209745"));
+const ladeZugang = async () => (zugangModul ??= await import("./js/zugang.js?v=1796218281"));
 /* Personal-Leiste unten rechts. Für Sportler bleibt davon nichts sichtbar. */
 async function leisteZeigen(s) {
-  try { (await import("./js/leiste.js?v=1796209745")).leisteStarten(s, ""); } catch (err) { console.error(err); }
+  try { (await import("./js/leiste.js?v=1796218281")).leisteStarten(s, ""); } catch (err) { console.error(err); }
 }
 /* War auf diesem Gerät schon jemand angemeldet, erscheint das Symbol gleich beim Öffnen,
    ohne den Hell/Dunkel-Knopf gedrückt zu halten. Das Merkzeichen setzt die Anmeldung. */
@@ -534,7 +534,7 @@ const db = getDatabase(app);
 /* ---- Glocke: Push-Nachrichten bei neuem Aushang oder geänderter Anlage ---- */
 const glocke = $("glocke");
 let pushModul = null;
-const ladePush = async () => (pushModul ??= await import("./js/push.js?v=1796209745"));
+const ladePush = async () => (pushModul ??= await import("./js/push.js?v=1796218281"));
 let hinweisUhr = 0;
 function pushHinweis(text, dauer = 9000) {
   const el = $("push-hinweis");
