@@ -595,6 +595,9 @@
         "halle": {
           ".validate": "newData.isString() && (newData.val() === 'hkh' || newData.val() === 'esz')"
         },
+        "reihe": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+        },
         "$anderes": {
           ".validate": false
         }
@@ -641,6 +644,9 @@
         },
         "halle": {
           ".validate": "newData.isString() && (newData.val() === 'hkh' || newData.val() === 'esz')"
+        },
+        "reihe": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
         },
         "$anderes": {
           ".validate": false

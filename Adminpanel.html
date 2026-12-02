@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796241995">
-<link rel="modulepreload" href="./js/leiste.js?v=1796241995">
-<link rel="modulepreload" href="./js/feier.js?v=1796241995">
+<link rel="modulepreload" href="./js/zugang.js?v=1796246610">
+<link rel="modulepreload" href="./js/leiste.js?v=1796246610">
+<link rel="modulepreload" href="./js/feier.js?v=1796246610">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -89,6 +89,17 @@ details.nutzer > summary::-webkit-details-marker{display:none}
 details.nutzer > summary:hover{background:var(--panel)}
 .pfeil{margin-left:auto; flex:none; width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; color:var(--ink-2); transition:transform .15s}
 details[open] > summary .pfeil{transform:rotate(90deg)}
+/* Reihenfolge ändern: Pfeile hoch/runter statt Aufklappen */
+#reihenfolge{display:inline-flex; align-items:center; gap:6px}
+#reihenfolge svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+#reihenfolge[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.schieben{display:none; gap:6px; margin-left:auto}
+#liste.sortieren .schieben{display:inline-flex}
+#liste.sortieren summary .pfeil{display:none}
+#liste.sortieren details.nutzer > summary{cursor:default}
+.schieben button{width:40px; height:40px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.schieben button:disabled{opacity:.35; cursor:default}
+.schieben svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
 .inhalt{padding:12px 14px 14px; display:flex; flex-direction:column; gap:12px; border-top:1px solid var(--line)}
 .punkt{width:22px; height:22px; border-radius:50%; border:1px solid var(--ink); flex:none}
 .nname{font-family:var(--display); font-weight:600; font-size:22px; text-transform:uppercase; line-height:1}
@@ -210,7 +221,6 @@ details.klapp > summary::-webkit-details-marker{display:none}
     <div class="spalte voll-nur" id="spalte-links">
     <section class="karte voll-nur" id="k-besucher">
       <h2>Besucher</h2>
-      <p class="muted">Gezählt wird die öffentliche Anzeige, jedes Gerät einmal pro Tag. Die Personal-Seiten zählen nicht mit.</p>
       <div class="zahlen" id="besucher-zahlen"></div>
       <div class="balken" id="besucher-tage"></div>
     </section>
@@ -226,6 +236,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
           <button type="button" data-halle="hkh" aria-pressed="true" title="Helmut-Körnig-Halle">HKH</button>
           <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
         </div>
+        <button class="knopf voll-nur" id="reihenfolge" type="button" aria-pressed="false" title="Reihenfolge der Benutzer ändern"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4v16"/><path d="M4 7l3 -3l3 3"/><path d="M17 20v-16"/><path d="M14 17l3 3l3 -3"/></svg>Reihenfolge</button>
         <button class="knopf primaer voll-nur" id="neu" type="button">+ Benutzer hinzufügen</button>
       </div>
       <div id="liste" class="stapel" style="margin-top:0"></div>
@@ -252,7 +263,6 @@ details.klapp > summary::-webkit-details-marker{display:none}
           <input id="f-code" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="letter-spacing:.1em">
         </span>
       </label>
-      <p class="muted voll-nur" style="font-size:14px">Mindestens 6 Zeichen. Der Code wird nur hier gezeigt, gib ihn der Person persönlich weiter.</p>
 
       <details class="klapp voll-nur" id="f-rechte-block">
         <summary class="knopf klein">Was darf die Person?</summary>
@@ -264,7 +274,6 @@ details.klapp > summary::-webkit-details-marker{display:none}
       <details class="klapp" id="f-feier">
         <summary class="knopf klein">Animation beim Erledigen</summary>
         <div class="feier-inhalt">
-          <p class="notfall">Wenn diese Person eine Aufgabe abhakt, erscheint diese Feier auf dem Bildschirm.</p>
           <label class="kreuz"><input id="f-feier-an" type="checkbox"><span class="txt">Feier anzeigen</span></label>
           <div class="feld">Schrift
             <div class="kreuze">
@@ -283,7 +292,6 @@ details.klapp > summary::-webkit-details-marker{display:none}
             </div>
           </div>
           <div class="feld">Texte
-            <p class="notfall">Bei jeder erledigten Aufgabe wird einer davon zufällig gewählt. Emojis gehen einfach mit rein, zum Beispiel 🎉.</p>
             <div id="f-feier-texte" class="feier-texte"></div>
             <div class="aktionen"><button class="knopf klein" id="f-feier-neu" type="button">Text hinzufügen</button></div>
           </div>
@@ -303,7 +311,6 @@ details.klapp > summary::-webkit-details-marker{display:none}
       <div class="kopfzeile">
         <div>
           <h2>Sicherungen</h2>
-          <p class="notfall">Nur für den Notfall. Jede Nacht um 0 Uhr, die sieben neuesten bleiben.</p>
         </div>
         <details class="sicher">
           <summary class="knopf klein">Sicherungen öffnen</summary>
@@ -323,7 +330,6 @@ details.klapp > summary::-webkit-details-marker{display:none}
       <div class="kopfzeile">
         <div>
           <h2>Tablets</h2>
-          <p class="notfall">Freigeschaltete Tablets. Abgemeldete Geräte brauchen danach den Admin-Code.</p>
         </div>
         <details class="sicher" id="tablets-block">
           <summary class="knopf klein">Tablets öffnen</summary>
@@ -342,7 +348,6 @@ details.klapp > summary::-webkit-details-marker{display:none}
       <div class="kopfzeile">
         <div>
           <h2>Verlauf</h2>
-          <p class="notfall">Verlauf der Aufgaben endgültig löschen.</p>
         </div>
         <div>
           <div class="aktionen">
@@ -360,10 +365,10 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796241995";
-import { leisteStarten } from "./js/leiste.js?v=1796241995";
-import { verlaufPaar } from "./js/dienst.js?v=1796241995";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796241995";
+} from "./js/zugang.js?v=1796246610";
+import { leisteStarten } from "./js/leiste.js?v=1796246610";
+import { verlaufPaar } from "./js/dienst.js?v=1796246610";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796246610";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -435,7 +440,7 @@ async function starten() {
   $("panel").classList.toggle("nur-animation", nurAnimation);
   $("wer").innerHTML = nurAnimation
     ? `Animation beim Erledigen. Angemeldet als <strong>${esc(ich.name)}</strong>`
-    : `Benutzer, Codes und Rechte. Angemeldet als <strong>${esc(ich.name)}</strong>${ich.bid ? "" : " · über den Admin-Code"}`;
+    : `Angemeldet als <strong>${esc(ich.name)}</strong>${ich.bid ? "" : " · über den Admin-Code"}`;
   zeige("panel");
   horchen();
 }
@@ -488,7 +493,9 @@ $("f-halle").addEventListener("click", (e) => {
 
 /* ---- Benutzerliste ---- */
 const geraeteVon = (bid) => Object.values(geraete).filter((g) => g && g.benutzer === bid).length;
-const sortiert = () => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).filter((b) => halleVon(b) === HALLE).sort((a, b) => (a.name || "").localeCompare(b.name || "", "de"));
+/* Reihenfolge: zuerst die von Hand gesetzte (reihe), sonst nach Namen */
+const nachReihe = (a, b) => (typeof a.reihe === "number" ? a.reihe : 1e9) - (typeof b.reihe === "number" ? b.reihe : 1e9) || (a.name || "").localeCompare(b.name || "", "de", { numeric: true });
+const sortiert = () => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).filter((b) => halleVon(b) === HALLE).sort(nachReihe);
 
 /* Kurze Namen für die Marken in der zugeklappten Zeile */
 const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", seminarraum: "Seminarraum", dienstplan: "Dienstplan bearbeiten", arbeitszeit: "Arbeitszeit", admin: "Admin" };
@@ -519,7 +526,7 @@ function zeichneListe() {
   const alle = sortiert();
   $("liste-leer").hidden = alle.length > 0;
   $("liste-leer").textContent = `Noch keine Benutzer bei ${HALLEN_NAME[HALLE]}.`;
-  $("liste").innerHTML = alle.map((b) => {
+  $("liste").innerHTML = alle.map((b, i) => {
     const offen = $("liste").querySelector(`details[data-bid="${b.bid}"]`)?.open ? " open" : "";
     const n = geraeteVon(b.bid);
     const selbst = b.bid === ich?.bid;
@@ -529,14 +536,15 @@ function zeichneListe() {
         <span class="nname">${esc(b.name || "Ohne Namen")}</span>
         ${b.gesperrt ? '<span class="marke-klein sperre">Code gesperrt</span>' : ""}
         ${marken(b)}
+        <span class="schieben"><button type="button" data-hoch="${esc(b.bid)}" aria-label="${esc((b.name || "") + " nach oben")}" title="Nach oben"${i === 0 ? " disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6 -6l6 6"/></svg></button><button type="button" data-runter="${esc(b.bid)}" aria-label="${esc((b.name || "") + " nach unten")}" title="Nach unten"${i === alle.length - 1 ? " disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></button></span>
         <svg class="pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </summary>
       <div class="inhalt">
         <div class="code">Code <code data-code="${esc(b.bid)}">${"•".repeat(Math.min(14, (b.code || "").length || 8))}</code>
           <button class="knopf klein" type="button" data-zeigen="${esc(b.bid)}">Anzeigen</button>
         </div>
-        <p class="muted" style="font-size:14px">${esc(beschreibung(b))} · ${n === 1 ? "1 Gerät angemeldet" : n + " Geräte angemeldet"}${selbst ? " · Das bist du." : ""}</p>
-        <label class="kreuz zeit-schalter"><input type="checkbox" data-zeit="${esc(b.bid)}"${zeitAn[b.bid] === true ? " checked" : ""}><span class="txt"><strong>Arbeitszeiterfassung</strong><br><span class="muted" style="font-size:14px">Zeigt dieser Person den Knopf „Dienst beginnen“ neben dem Logo.</span></span></label>
+        <p class="muted" style="font-size:14px">${n === 1 ? "1 Gerät angemeldet" : n + " Geräte angemeldet"}${selbst ? " · Das bist du." : ""}</p>
+        <label class="kreuz zeit-schalter"><input type="checkbox" data-zeit="${esc(b.bid)}"${zeitAn[b.bid] === true ? " checked" : ""}><span class="txt"><strong>Arbeitszeiterfassung</strong></span></label>
         <div class="aktionen">
           <button class="knopf klein sym-knopf" type="button" data-bearbeiten="${esc(b.bid)}" title="Bearbeiten" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /> <path d="M13.5 6.5l4 4" /></svg></button>
           <button class="knopf klein sym-knopf" type="button" data-abmelden="${esc(b.bid)}"${selbst || n === 0 ? " disabled" : ""} title="Alle Geräte abmelden${n ? ` (${n} angemeldet)` : ""}" aria-label="Alle Geräte abmelden${n ? `, ${n} angemeldet` : ""}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" /> <path d="M9 12h12l-3 -3" /> <path d="M18 15l3 -3" /></svg>${n ? `<span class="sym-zahl">${n}</span>` : ""}</button>
@@ -557,7 +565,7 @@ function zeichneListe() {
 
 /* Nur die Animation: die Namen aller Benutzer, dahinter ein Knopf zum Bearbeiten der Feier. */
 function zeichneListeNurAnimation() {
-  const alle = Object.entries(namenListe).map(([bid, n]) => ({ bid, ...n })).filter((b) => halleVon(b) === HALLE).sort((a, b) => (a.name || "").localeCompare(b.name || "", "de"));
+  const alle = Object.entries(namenListe).map(([bid, n]) => ({ bid, ...n })).filter((b) => halleVon(b) === HALLE).sort(nachReihe);
   $("liste-leer").hidden = alle.length > 0;
   $("liste-leer").textContent = `Noch keine Benutzer bei ${HALLEN_NAME[HALLE]}.`;
   $("liste").innerHTML = alle.map((b) => `<div class="nutzer-zeile">
@@ -567,6 +575,36 @@ function zeichneListeNurAnimation() {
     </div>`).join("");
 }
 
+/* Reihenfolge ändern */
+$("reihenfolge").addEventListener("click", () => {
+  const an = !$("liste").classList.contains("sortieren");
+  $("liste").classList.toggle("sortieren", an);
+  $("reihenfolge").setAttribute("aria-pressed", String(an));
+  if (an) $("liste").querySelectorAll("details[open]").forEach((d) => { d.open = false; });
+  $("listen-meldung").textContent = an ? "Mit den Pfeilen die Reihenfolge ändern. Danach wieder auf „Reihenfolge“ tippen." : "";
+});
+$("liste").addEventListener("click", async (e) => {
+  const k = e.target.closest("[data-hoch], [data-runter]");
+  if (!k) {
+    if ($("liste").classList.contains("sortieren") && e.target.closest("summary")) e.preventDefault();
+    return;
+  }
+  e.preventDefault(); e.stopPropagation();
+  const bid = k.dataset.hoch || k.dataset.runter;
+  const reihe = sortiert().map((b) => b.bid);
+  const i = reihe.indexOf(bid), j = k.dataset.hoch ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= reihe.length) return;
+  [reihe[i], reihe[j]] = [reihe[j], reihe[i]];
+  const werte = {};
+  reihe.forEach((id, n) => {
+    if (benutzer[id]?.reihe !== (n + 1) * 10) werte[`benutzer/${id}/reihe`] = (n + 1) * 10;
+    const b = benutzer[id];
+    if (b) werte[`namen/${id}`] = { name: b.name || "Ohne Namen", farbe: b.farbe || "#55635C", ...(b.halle ? { halle: b.halle } : {}), reihe: (n + 1) * 10 };
+  });
+  if (await schreiben(werte, `${benutzer[bid]?.name || "Benutzer"} ${k.dataset.hoch ? "nach oben" : "nach unten"} verschoben.`)) {
+    requestAnimationFrame(() => $("liste").querySelector(`[data-${k.dataset.hoch ? "hoch" : "runter"}="${bid}"]:not(:disabled)`)?.focus());
+  }
+});
 $("liste").addEventListener("change", async (e) => {
   const z = e.target.closest("[data-zeit]");
   if (!z) return;
@@ -647,8 +685,8 @@ $("f-farben").addEventListener("click", (e) => {
 });
 /* Ein Kästchen. schluessel ist "bereich" für einen Bereich oder "bereich:recht" für ein Unterrecht. */
 function kreuz(schluessel, name, zusatz, an, gesperrt) {
-  return `<label class="kreuz"><input type="checkbox" data-recht="${esc(schluessel)}"${an ? " checked" : ""}${gesperrt ? " disabled" : ""}>
-    <span class="txt"><span>${esc(name)}</span>${zusatz ? `<span class="zusatz">${esc(zusatz)}</span>` : ""}</span></label>`;
+  return `<label class="kreuz"${zusatz ? ` title="${esc(zusatz)}"` : ""}><input type="checkbox" data-recht="${esc(schluessel)}"${an ? " checked" : ""}${gesperrt ? " disabled" : ""}>
+    <span class="txt"><span>${esc(name)}</span></span></label>`;
 }
 /* Die Arbeitsplan-Rechte in der gewohnten Gliederung: eigene und fremde Aufgaben. */
 const AP_GRUPPEN = [
@@ -677,13 +715,13 @@ function rechteZeichnen(rechte, gesperrt) {
       ).join("") + `<h3 style="margin-top:4px">Veranstaltungen</h3>` + (ZUSATZRECHTE.veranstaltung ?? []).filter((z) => z.id.startsWith("vorlage")).map((z) => kreuz(`veranstaltung:${z.id}`, z.name, z.zusatz, tun[z.id] === true, gesperrt)).join("")
         + (ZUSATZRECHTE.veranstaltung ?? []).filter((z) => !z.id.startsWith("vorlage")).map((z) => kreuz(`veranstaltung:${z.id}`, z.name, z.zusatz, tun[z.id] === true, gesperrt)).join("");
     } else if (f.id === "admin") {
-      unter = `<p class="muted" style="font-size:13px">Ein Admin hat überall alle Rechte, auch alle Unterrechte.</p>`;
+      unter = "";
     } else {
       unter = (ZUSATZRECHTE[f.id] ?? []).map((z) => kreuz(`${f.id}:${z.id}`, z.name, z.zusatz, tun[z.id] === true, gesperrt)).join("");
     }
     if (f.fuerAlle) {
       /* Ansehen darf jeder mit Code, hier gibt es nur die Unterrechte. */
-      return `<div class="bereich-block"><h3 style="margin:4px 0 2px">${esc(f.name)}</h3><p class="muted" style="font-size:13px;margin:0 0 6px">${esc(f.zusatz)}</p>
+      return `<div class="bereich-block"><h3 style="margin:4px 0 6px">${esc(f.name)}</h3>
       <div class="unter" data-unter="${f.id}">${unter}</div></div>`;
     }
     return `<div class="bereich-block">${kreuz(f.id, f.name, f.zusatz, an, gesperrt)}
@@ -931,6 +969,7 @@ $("formular").addEventListener("submit", async (e) => {
     angelegt: alt?.angelegt ?? Date.now(),
     rechte,
     halle: fHalle,
+    ...(typeof alt?.reihe === "number" ? { reihe: alt.reihe } : {}),
   };
   // Wird der Code geändert, sind die alten Geräte nicht mehr gültig.
   if (alt && alt.code !== code) eintrag.stand = Date.now();
@@ -939,7 +978,7 @@ $("formular").addEventListener("submit", async (e) => {
     await update(ref(db), {
       [`benutzer/${bid}`]: eintrag,
       [`kennungen/${bid}`]: true,
-      [`namen/${bid}`]: { name, farbe, halle: fHalle },
+      [`namen/${bid}`]: { name, farbe, halle: fHalle, ...(typeof alt?.reihe === "number" ? { reihe: alt.reihe } : {}) },
     });
     if (!(await feierSpeichern(bid))) return;
     $("formular").hidden = true;

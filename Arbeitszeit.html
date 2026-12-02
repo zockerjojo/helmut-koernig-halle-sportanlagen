@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796241995">
-<link rel="modulepreload" href="./js/leiste.js?v=1796241995">
-<link rel="modulepreload" href="./js/dienst.js?v=1796241995">
+<link rel="modulepreload" href="./js/zugang.js?v=1796246610">
+<link rel="modulepreload" href="./js/leiste.js?v=1796246610">
+<link rel="modulepreload" href="./js/dienst.js?v=1796246610">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -267,9 +267,9 @@ button.eintrag{cursor:pointer}
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796241995";
-import { leisteStarten } from "./js/leiste.js?v=1796241995";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796241995";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796246610";
+import { leisteStarten } from "./js/leiste.js?v=1796246610";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796246610";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -352,8 +352,8 @@ async function fehlerZeigen(err) {
 function personen() {
   const alle = new Set([...Object.keys(AKTIV).filter((bid) => AKTIV[bid] === true), ...Object.keys(STATUS)]);
   return [...alle].filter((bid) => halleVon(bid) === HALLE)
-    .map((bid) => ({ bid, name: NAMEN[bid]?.name || "Unbekannt", farbe: NAMEN[bid]?.farbe || "#55635C" }))
-    .sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
+    .map((bid) => ({ bid, name: NAMEN[bid]?.name || "Unbekannt", farbe: NAMEN[bid]?.farbe || "#55635C", reihe: typeof NAMEN[bid]?.reihe === "number" ? NAMEN[bid].reihe : 1e9 }))
+    .sort((a, b) => a.reihe - b.reihe || a.name.localeCompare(b.name, "de", { numeric: true }));
 }
 function leuteZeichnen() {
   const liste = personen();

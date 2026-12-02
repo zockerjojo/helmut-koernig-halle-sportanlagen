@@ -122,9 +122,13 @@ tbody th{font-weight:400}
   .seite > .verbindung{grid-column:1; grid-row:5}
   .seite > .hinweis-block{grid-column:2; grid-row:3; align-self:start}
 }
-/* Ab 1600 px etwas mehr Breite; das Tablett bleibt unverändert */
+/* Am PC (nicht am Tablett): die Anlagen-Tabelle in der Mitte, der Hinweis darunter */
+@media (min-width:1000px){
+  html:not(.tablett) .seite{display:flex; max-width:980px}
+  html:not(.tablett) .seite > .hinweis-block{margin-top:10px}
+}
 @media (min-width:1600px){
-  html:not(.tablett) .seite{max-width:1440px; grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr); column-gap:40px}
+  html:not(.tablett) .seite{max-width:1080px}
 }
 /* Glocke für Push-Nachrichten links neben Hell/Dunkel; durchgestrichen = aus */
 .kopf-knoepfe{display:flex; gap:10px; flex:none; align-items:center}
@@ -356,10 +360,10 @@ knopf.addEventListener("contextmenu", (e) => e.preventDefault());
    Die Bereiche erreicht man danach über die Personal-Leiste unten rechts. Die Anmeldung wird erst hier nachgeladen, damit die Anzeige für Sportler schlank bleibt. */
 let zugangModul = null;
 let vorherFokus = null;
-const ladeZugang = async () => (zugangModul ??= await import("./js/zugang.js?v=1796241995"));
+const ladeZugang = async () => (zugangModul ??= await import("./js/zugang.js?v=1796246610"));
 /* Personal-Leiste unten rechts. Für Sportler bleibt davon nichts sichtbar. */
 async function leisteZeigen(s) {
-  try { (await import("./js/leiste.js?v=1796241995")).leisteStarten(s, ""); } catch (err) { console.error(err); }
+  try { (await import("./js/leiste.js?v=1796246610")).leisteStarten(s, ""); } catch (err) { console.error(err); }
 }
 /* War auf diesem Gerät schon jemand angemeldet, erscheint das Symbol gleich beim Öffnen,
    ohne den Hell/Dunkel-Knopf gedrückt zu halten. Das Merkzeichen setzt die Anmeldung. */
@@ -534,7 +538,7 @@ const db = getDatabase(app);
 /* ---- Glocke: Push-Nachrichten bei neuem Aushang oder geänderter Anlage ---- */
 const glocke = $("glocke");
 let pushModul = null;
-const ladePush = async () => (pushModul ??= await import("./js/push.js?v=1796241995"));
+const ladePush = async () => (pushModul ??= await import("./js/push.js?v=1796246610"));
 let hinweisUhr = 0;
 function pushHinweis(text, dauer = 9000) {
   const el = $("push-hinweis");
