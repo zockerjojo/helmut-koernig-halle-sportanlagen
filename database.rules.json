@@ -592,6 +592,9 @@
             }
           }
         },
+        "halle": {
+          ".validate": "newData.isString() && (newData.val() === 'hkh' || newData.val() === 'esz')"
+        },
         "$anderes": {
           ".validate": false
         }
@@ -635,6 +638,9 @@
         },
         "farbe": {
           ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+        },
+        "halle": {
+          ".validate": "newData.isString() && (newData.val() === 'hkh' || newData.val() === 'esz')"
         },
         "$anderes": {
           ".validate": false

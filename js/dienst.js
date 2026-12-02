@@ -3,7 +3,7 @@
 // Am Tablet in der Halle wird der Standort nicht geprüft. Auf Handy und PC (auch über den QR-Code
 // oder den NFC-Aufkleber an der Wand) geht es nur, wenn der Standort in der Halle liegt.
 // Beginn und Ende setzt immer die Uhr des Servers, nie die des Geräts; das prüft auch die Datenbank.
-import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1796219557";
+import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1796225608";
 import { push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 /* Mitte der Helmut-Körnig-Halle, Strobelallee 40, Dortmund */
@@ -86,10 +86,10 @@ const CSS = `
 .hkh-dienst svg{flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .hkh-dienst:focus-visible{outline:3px solid #17694B; outline-offset:3px}
 .hkh-dienst[hidden]{display:none}
-.hkh-dienst.gross{min-height:56px; padding:8px 24px 8px 18px; font-size:20px; margin-left:22px}
+.hkh-dienst.gross{min-height:56px; padding:8px 24px 8px 18px; font-size:20px; margin:4px auto 0}
 .hkh-dienst.gross svg{width:26px; height:26px}
 @media (max-width:560px){
-  .hkh-dienst{margin-left:12px; padding:6px 12px 6px 10px; font-size:14px; gap:6px} .hkh-dienst svg{width:18px; height:18px}
+  .hkh-dienst:not(.gross){margin-left:12px; padding:6px 12px 6px 10px; font-size:14px; gap:6px} .hkh-dienst:not(.gross) svg{width:18px; height:18px}
   /* Auf dem Handy ist neben dem Logo nur Platz für den Knopf: der Schriftzug daneben geht so lange weg */
   body.hkh-dienst-da .hkh-marke, body.hkh-dienst-da .logo-link .marke{display:none}
 }

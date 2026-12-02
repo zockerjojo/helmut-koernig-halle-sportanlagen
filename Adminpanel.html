@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796219557">
-<link rel="modulepreload" href="./js/leiste.js?v=1796219557">
-<link rel="modulepreload" href="./js/feier.js?v=1796219557">
+<link rel="modulepreload" href="./js/zugang.js?v=1796225608">
+<link rel="modulepreload" href="./js/leiste.js?v=1796225608">
+<link rel="modulepreload" href="./js/feier.js?v=1796225608">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -64,6 +64,12 @@ h3{margin:0; font-size:15px; font-weight:600}
 .nutzer-zeile{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line)}
 .nutzer-zeile .nname{flex:1; min-width:0; font-weight:600}
 .kopfzeile{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+/* Umschalter zwischen den Hallen: HKH und ESZ, jede mit eigenen Benutzern */
+.hallen{display:inline-flex; padding:3px; gap:3px; border:1px solid var(--line); border-radius:999px; background:var(--panel)}
+.hallen button{min-width:62px; min-height:36px; padding:4px 14px; border:0; border-radius:999px; background:none; color:var(--ink); font:600 15px/1 var(--body); letter-spacing:.06em; cursor:pointer}
+.hallen button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent)}
+.hallen button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+#k-benutzer .kopfzeile h2{margin-right:auto}
 .anmeldung{max-width:420px; margin:48px auto 0; display:flex; flex-direction:column; gap:16px}
 .feld{display:flex; flex-direction:column; gap:6px; font-size:15px; color:var(--ink-2)}
 input[type="password"], input[type="text"]{font:inherit; font-size:16px; color:var(--ink); background:var(--weiss); min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; min-width:0}
@@ -216,6 +222,10 @@ details.klapp > summary::-webkit-details-marker{display:none}
     <section class="karte" id="k-benutzer">
       <div class="kopfzeile">
         <h2>Benutzer</h2>
+        <div class="hallen" id="hallen" role="group" aria-label="Halle wählen">
+          <button type="button" data-halle="hkh" aria-pressed="true" title="Helmut-Körnig-Halle">HKH</button>
+          <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
+        </div>
         <button class="knopf primaer voll-nur" id="neu" type="button">+ Benutzer hinzufügen</button>
       </div>
       <div id="liste" class="stapel" style="margin-top:0"></div>
@@ -228,6 +238,12 @@ details.klapp > summary::-webkit-details-marker{display:none}
       <label class="feld voll-nur">Name
         <input id="f-name" type="text" maxlength="40" autocomplete="off">
       </label>
+      <div class="feld voll-nur" id="f-halle-feld">Halle
+        <div class="hallen" id="f-halle" role="group" aria-label="Halle des Benutzers">
+          <button type="button" data-halle="hkh" aria-pressed="true" title="Helmut-Körnig-Halle">HKH</button>
+          <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
+        </div>
+      </div>
       <div class="feld voll-nur">Farbe des Benutzers
         <div class="farben" id="f-farben"></div>
       </div>
@@ -344,9 +360,9 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796219557";
-import { leisteStarten } from "./js/leiste.js?v=1796219557";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796219557";
+} from "./js/zugang.js?v=1796225608";
+import { leisteStarten } from "./js/leiste.js?v=1796225608";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796225608";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -444,9 +460,34 @@ function horchen() {
   tabletsStarten();
 }
 
+/* ---- Hallen: HKH und ESZ haben jede ihre eigenen Benutzer ---- */
+const HALLEN_NAME = { hkh: "HKH", esz: "ESZ" };
+let HALLE = "hkh", fHalle = "hkh";
+try { if (localStorage.getItem("hkh-halle") === "esz") HALLE = "esz"; } catch (e) {}
+const halleVon = (b) => (b?.halle === "esz" ? "esz" : "hkh");
+function hallenKnoepfe(id, wert) {
+  document.querySelectorAll(`#${id} [data-halle]`).forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.halle === wert)));
+}
+hallenKnoepfe("hallen", HALLE);
+$("hallen").addEventListener("click", (e) => {
+  const k = e.target.closest("[data-halle]");
+  if (!k || k.dataset.halle === HALLE) return;
+  HALLE = k.dataset.halle;
+  try { localStorage.setItem("hkh-halle", HALLE); } catch (err) {}
+  hallenKnoepfe("hallen", HALLE);
+  $("listen-meldung").textContent = "";
+  if (nurAnimation) zeichneListeNurAnimation(); else zeichneListe();
+});
+$("f-halle").addEventListener("click", (e) => {
+  const k = e.target.closest("[data-halle]");
+  if (!k) return;
+  fHalle = k.dataset.halle;
+  hallenKnoepfe("f-halle", fHalle);
+});
+
 /* ---- Benutzerliste ---- */
 const geraeteVon = (bid) => Object.values(geraete).filter((g) => g && g.benutzer === bid).length;
-const sortiert = () => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).sort((a, b) => (a.name || "").localeCompare(b.name || "", "de"));
+const sortiert = () => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).filter((b) => halleVon(b) === HALLE).sort((a, b) => (a.name || "").localeCompare(b.name || "", "de"));
 
 /* Kurze Namen für die Marken in der zugeklappten Zeile */
 const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", seminarraum: "Seminarraum", dienstplan: "Dienstplan bearbeiten", arbeitszeit: "Arbeitszeit", admin: "Admin" };
@@ -476,6 +517,7 @@ function beschreibung(b) {
 function zeichneListe() {
   const alle = sortiert();
   $("liste-leer").hidden = alle.length > 0;
+  $("liste-leer").textContent = `Noch keine Benutzer bei ${HALLEN_NAME[HALLE]}.`;
   $("liste").innerHTML = alle.map((b) => {
     const offen = $("liste").querySelector(`details[data-bid="${b.bid}"]`)?.open ? " open" : "";
     const n = geraeteVon(b.bid);
@@ -514,8 +556,9 @@ function zeichneListe() {
 
 /* Nur die Animation: die Namen aller Benutzer, dahinter ein Knopf zum Bearbeiten der Feier. */
 function zeichneListeNurAnimation() {
-  const alle = Object.entries(namenListe).map(([bid, n]) => ({ bid, ...n })).sort((a, b) => (a.name || "").localeCompare(b.name || "", "de"));
+  const alle = Object.entries(namenListe).map(([bid, n]) => ({ bid, ...n })).filter((b) => halleVon(b) === HALLE).sort((a, b) => (a.name || "").localeCompare(b.name || "", "de"));
   $("liste-leer").hidden = alle.length > 0;
+  $("liste-leer").textContent = `Noch keine Benutzer bei ${HALLEN_NAME[HALLE]}.`;
   $("liste").innerHTML = alle.map((b) => `<div class="nutzer-zeile">
       <span class="punkt" style="background:${esc(b.farbe || "#55635C")}"></span>
       <span class="nname">${esc(b.name || "Ohne Namen")}</span>
@@ -818,6 +861,9 @@ function formularOeffnen(bid) {
   $("f-code").value = b?.code ?? "";
   farbe = b?.farbe ?? FARBEN[0];
   farbenZeichnen();
+  fHalle = b ? halleVon(b) : HALLE;
+  hallenKnoepfe("f-halle", fHalle);
+  $("f-halle-feld").hidden = selbst || nurAnimation;
   if (!nurAnimation) rechteZeichnen(b ? b.rechte : NEU_VORGABE, selbst);
   $("f-selbst").hidden = !selbst;
   $("f-fehler").textContent = "";
@@ -866,7 +912,7 @@ $("formular").addEventListener("submit", async (e) => {
     try {
       await update(ref(db), {
         [`benutzer/${bid}/name`]: name, [`benutzer/${bid}/farbe`]: farbe, [`benutzer/${bid}/code`]: code,
-        [`namen/${bid}`]: { name, farbe },
+        [`namen/${bid}/name`]: name, [`namen/${bid}/farbe`]: farbe,
       });
       if (!(await feierSpeichern(bid))) return;
       $("formular").hidden = true; bearbeite = null;
@@ -883,6 +929,7 @@ $("formular").addEventListener("submit", async (e) => {
     gesperrt: alt?.gesperrt === true,
     angelegt: alt?.angelegt ?? Date.now(),
     rechte,
+    halle: fHalle,
   };
   // Wird der Code geändert, sind die alten Geräte nicht mehr gültig.
   if (alt && alt.code !== code) eintrag.stand = Date.now();
@@ -891,12 +938,12 @@ $("formular").addEventListener("submit", async (e) => {
     await update(ref(db), {
       [`benutzer/${bid}`]: eintrag,
       [`kennungen/${bid}`]: true,
-      [`namen/${bid}`]: { name, farbe },
+      [`namen/${bid}`]: { name, farbe, halle: fHalle },
     });
     if (!(await feierSpeichern(bid))) return;
     $("formular").hidden = true;
     bearbeite = null;
-    $("listen-meldung").textContent = alt ? "Gespeichert." : "Benutzer angelegt.";
+    $("listen-meldung").textContent = (alt ? "Gespeichert." : "Benutzer angelegt.") + (fHalle !== HALLE ? ` Steht jetzt bei ${HALLEN_NAME[fHalle]}.` : "");
     $("listen-meldung").classList.remove("fehler");
   } catch (err) {
     console.error(err);

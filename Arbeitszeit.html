@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796219557">
-<link rel="modulepreload" href="./js/leiste.js?v=1796219557">
-<link rel="modulepreload" href="./js/dienst.js?v=1796219557">
+<link rel="modulepreload" href="./js/zugang.js?v=1796225608">
+<link rel="modulepreload" href="./js/leiste.js?v=1796225608">
+<link rel="modulepreload" href="./js/dienst.js?v=1796225608">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -75,15 +75,24 @@ input[type="password"], input[type="text"], input[type="date"], input[type="time
 .karte{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; min-width:0}
 #panel{margin-top:22px}
 
-/* Wer ist im Dienst: grün im Dienst, rot nicht im Dienst */
-.leute{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px}
-.person{display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:78px; padding:12px 14px; border-radius:14px; border:2px solid var(--aus-rand); background:var(--aus-bg); color:var(--aus-ink); font:inherit; text-align:left; cursor:pointer}
+/* Wer ist im Dienst: grün im Dienst, rot nicht im Dienst. Klein, damit auch viele Leute auf einen Blick passen. */
+.karte.leute-karte{padding:14px 16px; gap:10px}
+.karte.leute-karte h2{font-size:22px}
+.leute{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px}
+.person{display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0; padding:5px 9px; border-radius:9px; border:2px solid var(--aus-rand); background:var(--aus-bg); color:var(--aus-ink); font:inherit; text-align:left; cursor:pointer}
 .person.an{border-color:var(--an-rand); background:var(--an-bg); color:var(--an-ink)}
-.person[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
-.person .name{display:flex; align-items:center; gap:8px; font-weight:600; font-size:18px; line-height:1.15; color:var(--ink)}
+.person[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.person .name{display:flex; align-items:center; gap:6px; max-width:100%; font-weight:600; font-size:15px; line-height:1.2; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 :root[data-theme="dark"] .person .name{color:#FFFFFF}
-.person .farbe{flex:none; width:14px; height:14px; border-radius:50%; border:1px solid var(--ink)}
-.person .stand{font-size:14px; font-weight:600}
+.person .farbe{flex:none; width:10px; height:10px; border-radius:50%; border:1px solid var(--ink)}
+.person .stand{max-width:100%; font-size:12px; font-weight:600; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hinweis-klein{margin:0; font-size:13px; color:var(--ink-2)}
+@media (max-width:560px){ .leute{grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:5px} .person{padding:4px 7px} .person .name{font-size:14px; gap:5px} .person .stand{font-size:11px} .karte.leute-karte{padding:12px} }
+
+/* Umschalter zwischen den Hallen: HKH und ESZ */
+.hallen{display:inline-flex; padding:3px; gap:3px; border:1px solid var(--line); border-radius:999px; background:var(--panel)}
+.hallen button{min-width:62px; min-height:36px; padding:4px 14px; border:0; border-radius:999px; background:none; color:var(--ink); font:600 15px/1 var(--body); letter-spacing:.06em; cursor:pointer}
+.hallen button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent)}
 
 /* Kalender */
 .kal-kopf{display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap}
@@ -104,16 +113,23 @@ button.eintrag{cursor:pointer}
 .eintrag.offen{border-style:dashed}
 .eintrag .geaendert{font-weight:500; opacity:.8}
 .tag .stunden{margin-top:auto; font-size:12px; color:var(--ink-2); font-variant-numeric:tabular-nums}
-/* Schmale Bildschirme: die Tage als Liste, leere Tage weg */
+/* Schmale Bildschirme: dasselbe Monatsraster wie am PC, nur enger */
+.eintrag .bis{white-space:nowrap}
 @media (max-width:760px){
-  .wochentage{display:none}
-  .kal{display:flex; flex-direction:column; gap:6px}
-  .tag{min-height:0}
-  .tag.leer:not(.heute), .tag.fremd{display:none}
-  .tag .nr .kurz{display:none}
-  .tag .nr .lang{display:inline}
-  .eintrag{font-size:15px; padding:6px 10px}
+  .karte#kalender-karte{padding:14px 10px}
+  .wochentage, .kal{gap:3px}
+  .wochentage span{font-size:11px; letter-spacing:0}
+  .tag{min-height:70px; gap:2px; padding:3px; border-radius:7px}
+  .tag.heute{padding:2px}
+  .tag .nr{font-size:12px}
+  .tag .plus{width:20px; height:20px; font-size:15px}
+  .eintrag{padding:2px 3px; border-radius:5px; font-size:10.5px; line-height:1.15; white-space:normal; text-align:center}
+  .eintrag .von, .eintrag .bis{display:block}
+  .eintrag .strich{display:none}
+  .tag .stunden{font-size:10px; text-align:center}
+  .monat strong{min-width:120px; font-size:20px}
 }
+@media (max-width:380px){ .eintrag{font-size:9.5px; padding:2px 1px} .tag .plus{display:none} }
 
 /* Fenster zum Ändern */
 .tafel{position:fixed; inset:0; z-index:150; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(8,14,11,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
@@ -151,13 +167,18 @@ button.eintrag{cursor:pointer}
 </section>
 
 <section id="panel" class="stapel" hidden>
-  <div class="kopfzeile"><h1>Arbeitszeiterfassung</h1></div>
+  <div class="kopfzeile"><h1>Arbeitszeiterfassung</h1>
+    <div class="hallen" id="hallen" role="group" aria-label="Halle wählen">
+      <button type="button" data-halle="hkh" aria-pressed="true" title="Helmut-Körnig-Halle">HKH</button>
+      <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
+    </div>
+  </div>
 
-  <section class="karte" aria-labelledby="leute-titel">
+  <section class="karte leute-karte" aria-labelledby="leute-titel">
     <h2 id="leute-titel">Wer ist im Dienst?</h2>
     <div class="leute" id="leute"></div>
-    <p class="muted" id="leute-leer" hidden>Die Arbeitszeiterfassung ist noch für niemanden eingeschaltet. Das geht im Admin Panel bei jedem Mitarbeiter.</p>
-    <p class="muted" style="font-size:14px">Grün: im Dienst. Rot: nicht im Dienst. Antippen zeigt unten den Kalender dieser Person.</p>
+    <p class="muted" id="leute-leer" hidden>Die Arbeitszeiterfassung ist hier noch für niemanden eingeschaltet. Das geht im Admin Panel bei jedem Mitarbeiter.</p>
+    <p class="hinweis-klein">Grün: im Dienst. Rot: nicht im Dienst. Antippen zeigt unten den Kalender.</p>
   </section>
 
   <section class="karte" id="kalender-karte" aria-labelledby="kal-titel" hidden>
@@ -207,9 +228,9 @@ button.eintrag{cursor:pointer}
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796219557";
-import { leisteStarten } from "./js/leiste.js?v=1796219557";
-import { uhrzeit, dauerText } from "./js/dienst.js?v=1796219557";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796225608";
+import { leisteStarten } from "./js/leiste.js?v=1796225608";
+import { uhrzeit, dauerText } from "./js/dienst.js?v=1796225608";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -239,6 +260,21 @@ function zeigeBereich(angemeldet) {
 
 let ICH = null, DARF_AENDERN = false;
 let NAMEN = {}, AKTIV = {}, STATUS = {};
+let HALLE = "hkh";
+try { if (localStorage.getItem("hkh-halle") === "esz") HALLE = "esz"; } catch (e) {}
+const halleVon = (bid) => (NAMEN[bid]?.halle === "esz" ? "esz" : "hkh");
+function hallenKnoepfe() {
+  document.querySelectorAll("#hallen [data-halle]").forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.halle === HALLE)));
+}
+hallenKnoepfe();
+$("hallen").addEventListener("click", (e) => {
+  const k = e.target.closest("[data-halle]");
+  if (!k || k.dataset.halle === HALLE) return;
+  HALLE = k.dataset.halle;
+  try { localStorage.setItem("hkh-halle", HALLE); } catch (err) {}
+  hallenKnoepfe();
+  leuteZeichnen();
+});
 let gewaehlt = "", monat = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let eintraege = {}, eintraegeAb = null;
 
@@ -273,9 +309,9 @@ async function fehlerZeigen(err) {
 /* ---- Wer ist im Dienst ---- */
 function personen() {
   const alle = new Set([...Object.keys(AKTIV).filter((bid) => AKTIV[bid] === true), ...Object.keys(STATUS)]);
-  return [...alle]
+  return [...alle].filter((bid) => halleVon(bid) === HALLE)
     .map((bid) => ({ bid, name: NAMEN[bid]?.name || "Unbekannt", farbe: NAMEN[bid]?.farbe || "#55635C" }))
-    .sort((a, b) => a.name.localeCompare(b.name, "de"));
+    .sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
 }
 function leuteZeichnen() {
   const liste = personen();
@@ -287,10 +323,10 @@ function leuteZeichnen() {
   $("kalender-karte").hidden = !gewaehlt;
   $("leute").innerHTML = liste.map((p) => {
     const st = STATUS[p.bid];
-    const text = st?.seit ? `Im Dienst seit ${uhrzeit(st.seit)} Uhr · ${dauerText(Date.now() - st.seit)}` : "Nicht im Dienst";
+    const text = st?.seit ? `seit ${uhrzeit(st.seit)} · ${dauerText(Date.now() - st.seit)}` : "Nicht im Dienst";
     return `<button type="button" class="person${st?.seit ? " an" : ""}" data-bid="${esc(p.bid)}" aria-pressed="${p.bid === gewaehlt}">
       <span class="name"><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</span>
-      <span class="stand">${esc(text)}</span></button>`;
+      <span class="stand">${esc(text)}</span></button>`.replace('class="person', `title="${esc(p.name + ": " + (st?.seit ? "im Dienst " + text : "nicht im Dienst"))}" class="person`);
   }).join("");
 }
 $("leute").addEventListener("click", (e) => {
@@ -351,7 +387,7 @@ function kalenderZeichnen() {
       const offen = !x.ende;
       const text = `${uhrzeit(x.beginn)}–${offen ? "läuft" : uhrzeit(x.ende)}`;
       const titel = `${text}${offen ? "" : " Uhr"} · ${dauerText(dauerVon(x))}${x.geaendert ? ` · geändert von ${x.geaendert.von}` : ""}`;
-      const inhalt = `${esc(text)}${x.geaendert ? ' <span class="geaendert" aria-hidden="true">✎</span>' : ""}`;
+      const inhalt = `<span class="von">${esc(uhrzeit(x.beginn))}</span><span class="bis"><span class="strich">–</span>${esc(offen ? "läuft" : uhrzeit(x.ende))}${x.geaendert ? ' <span class="geaendert" aria-hidden="true">✎</span>' : ""}</span>`;
       return DARF_AENDERN
         ? `<button type="button" class="eintrag${offen ? " offen" : ""}" data-id="${esc(id)}" title="${esc(titel)}" aria-label="${esc(titel)}, ändern">${inhalt}</button>`
         : `<span class="eintrag${offen ? " offen" : ""}" title="${esc(titel)}">${inhalt}</span>`;

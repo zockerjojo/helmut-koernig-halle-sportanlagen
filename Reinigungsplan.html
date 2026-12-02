@@ -634,7 +634,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796219557";
+var ZUGANG="./js/zugang.js?v=1796225608";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -727,7 +727,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe};
-      import("./js/leiste.js?v=1796219557").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796225608").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));
@@ -1398,8 +1398,19 @@ function planDrucken(){
     stil.textContent=bildStil(farbig,function(n,e){return n==="--panel"?"#FFFFFF":n==="--ink"?"#14201B":n==="--ink-2"?"#55635C":n==="--line"?"#C3CCC6":e}).replace(/#(paint|free|pins)\b/g,"#druck-$1");
     klon.insertBefore(stil,klon.firstChild);
     var esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-    var d=$("druck");
-    if(!d){d=document.createElement("div");d.id="druck";d.setAttribute("aria-hidden","true");document.body.appendChild(d)}
+    /* Auf dem Tablet steckt die Seite in einem Rahmen. Manche Geräte drucken dann die ganze Hülle mit dunklem Hintergrund.
+       Darum wird dort in der Hülle selbst gedruckt, mit weißem Blatt und quer. */
+    var zw=window;
+    try{if(window.parent&&window.parent!==window&&window.parent.document&&window.parent.document.body)zw=window.parent}catch(x){zw=window}
+    var zd=zw.document;
+    if(zw!==window&&!zd.getElementById("druck-stil")){
+      var ds=zd.createElement("style");ds.id="druck-stil";
+      ds.textContent="#druck{display:none}@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important;height:auto !important;overflow:visible !important}body>*:not(#druck){display:none !important}#druck{display:block !important;font-family:Barlow,system-ui,sans-serif;color:#000;background:#fff}#druck h1{margin:0 0 1mm;font-size:18pt;line-height:1.1;text-transform:none;letter-spacing:0;font-weight:600;color:#000}#druck .d-zeile{margin:0 0 3mm;font-size:11pt;color:#333}#druck svg{display:block;width:100%;height:auto;max-height:150mm}#druck .d-leg{margin:3mm 0 0;font-size:10pt}#druck .d-leg span{display:inline-block;margin-right:5mm}#druck .d-leg i{display:inline-block;width:9pt;height:9pt;border-radius:50%;margin-right:1.5mm;vertical-align:-1pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}#druck h2{margin:4mm 0 1mm;font-size:12pt}#druck ol{margin:0;font-size:10pt}#druck .d-fuss{margin-top:3mm;font-size:8pt;color:#555}}";
+      zd.head.appendChild(ds);
+    }
+    var d=zd.getElementById("druck");
+    if(!d){d=zd.createElement("div");d.id="druck";d.setAttribute("aria-hidden","true");zd.body.appendChild(d)}
+    if(zw!==window)klon=zd.importNode(klon,true);
     var jetzt=new Date();
     d.innerHTML="<h1>Hallenreinigung</h1><p class=\"d-zeile\">"+esc($("prog").textContent)+" \u00b7 Stand "+jetzt.toLocaleDateString("de-DE")+", "+jetzt.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr</p>";
     d.appendChild(klon);
@@ -1407,9 +1418,9 @@ function planDrucken(){
     if(leute.length)d.insertAdjacentHTML("beforeend","<p class=\"d-leg\">"+leute.map(function(b){return "<span><i style=\"background:"+esc(NAMEN[b].farbe||"#6B7770")+"\"></i>"+esc(NAMEN[b].name||"?")+"</span>"}).join("")+"</p>");
     if(notes.length)d.insertAdjacentHTML("beforeend","<h2>Notizen</h2><ol>"+notes.map(function(n){return "<li>"+esc(n.t)+(n.by!=null&&n.by!==""?" ("+esc(person(n.by).n)+")":"")+"</li>"}).join("")+"</ol>");
     d.insertAdjacentHTML("beforeend","<p class=\"d-fuss\">Helmut-K\u00f6rnig-Halle \u00b7 Reinigungsplan</p>");
-    var weg=function(){d.innerHTML="";window.removeEventListener("afterprint",weg)};
-    window.addEventListener("afterprint",weg);
-    setTimeout(function(){window.print()},50);
+    var weg=function(){d.innerHTML="";zw.removeEventListener("afterprint",weg)};
+    zw.addEventListener("afterprint",weg);
+    setTimeout(function(){zw.print()},50);
   }catch(e){try{console.error(e)}catch(x){}say("Der Plan konnte nicht gedruckt werden.",true)}
 }
 $("drucken").addEventListener("click",planDrucken);
