@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796246610">
-<link rel="modulepreload" href="./js/leiste.js?v=1796246610">
-<link rel="modulepreload" href="./js/feier.js?v=1796246610">
+<link rel="modulepreload" href="./js/zugang.js?v=1796247117">
+<link rel="modulepreload" href="./js/leiste.js?v=1796247117">
+<link rel="modulepreload" href="./js/feier.js?v=1796247117">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -107,6 +107,16 @@ details[open] > summary .pfeil{transform:rotate(90deg)}
 .marke-klein.an{border-color:var(--accent); color:var(--accent)}
 .marke-klein.aus{color:var(--ink-2); text-decoration:line-through}
 .marke-klein.sperre{border-color:var(--fehler); color:var(--fehler)}
+/* Rechte in der geöffneten Benutzerakte */
+.rechte-akte{display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid var(--line); border-radius:12px}
+.rechte-akte h3{margin:0; font-size:16px}
+.r-liste{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.r-liste li{display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:baseline}
+.r-liste .marke-klein{justify-self:start}
+.r-unter{font-size:13px; color:var(--ink-2); line-height:1.4}
+.r-nicht{display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-top:8px; border-top:1px solid var(--line)}
+.r-label{font-size:13px; font-weight:600; color:var(--ink-2); margin-right:4px}
+@media (max-width:560px){ .r-liste li{grid-template-columns:1fr; gap:3px} }
 .code{display:flex; align-items:center; gap:8px; font-size:15px; color:var(--ink-2); flex-wrap:wrap}
 .code code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; letter-spacing:.1em; color:var(--ink); word-break:break-all}
 .aktionen{display:flex; gap:8px; flex-wrap:wrap}
@@ -365,10 +375,10 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796246610";
-import { leisteStarten } from "./js/leiste.js?v=1796246610";
-import { verlaufPaar } from "./js/dienst.js?v=1796246610";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796246610";
+} from "./js/zugang.js?v=1796247117";
+import { leisteStarten } from "./js/leiste.js?v=1796247117";
+import { verlaufPaar } from "./js/dienst.js?v=1796247117";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796247117";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -508,6 +518,42 @@ function marken(b) {
   return bereiche + (b.rechte?.feier === true ? '<span class="marke-klein an">Animation</span>' : "")
     + `<span class="marke-klein ${zeitAn[b.bid] === true ? "an" : "aus"}">Zeiterfassung</span>`;
 }
+/* Die Rechte in der geöffneten Benutzerakte, geordnet: erst was die Person darf
+   (mit den Unterrechten daneben), dann wofür sie keinen Zugriff hat. */
+function unterNamen(f, tun) {
+  const liste = [];
+  if (f.id === "arbeitsplan" || f.id === "veranstaltung") {
+    for (const [titel, eintraege] of AP_GRUPPEN) {
+      const an = eintraege.filter(([id]) => tun[id] === true).map(([, name]) => name);
+      if (an.length) liste.push(titel ? `${titel}: ${an.join(", ")}` : an.join(", "));
+    }
+  }
+  for (const z of ZUSATZRECHTE[f.id] ?? []) if (tun[z.id] === true) liste.push(z.name);
+  return liste;
+}
+function rechteAkte(b) {
+  const r = b.rechte ?? {};
+  const darf = [], nicht = [];
+  for (const f of BEREICHE) {
+    const name = KURZ[f.id] ?? f.name;
+    if (r.admin === true) {
+      if (f.id === "admin") darf.unshift({ name, unter: ["Alle Rechte in allen Bereichen"] });
+      else darf.push({ name, unter: [] });
+      continue;
+    }
+    const tun = r[f.id + "_tun"] ?? {};
+    const an = f.fuerAlle ? tun.bearbeiten === true : r[f.id] === true;
+    if (an) darf.push({ name, unter: f.fuerAlle ? [] : unterNamen(f, tun) });
+    else nicht.push(name);
+  }
+  if (r.feier === true) darf.push({ name: "Animation", unter: ["Animation beim Erledigen einstellen"] });
+  if (zeitAn[b.bid] === true) darf.push({ name: "Zeiterfassung", unter: ["Dienst beginnen und beenden"] }); else nicht.push("Zeiterfassung");
+  return `<div class="rechte-akte">
+    <h3>Rechte</h3>
+    ${darf.length ? `<ul class="r-liste">${darf.map((d) => `<li><span class="marke-klein an">${esc(d.name)}</span>${d.unter.length ? `<span class="r-unter">${esc(d.unter.join(" · "))}</span>` : ""}</li>`).join("")}</ul>` : '<p class="muted" style="font-size:14px;margin:0">Keine Rechte.</p>'}
+    ${nicht.length ? `<div class="r-nicht"><span class="r-label">Kein Zugriff</span>${nicht.map((n) => `<span class="marke-klein aus">${esc(n)}</span>`).join("")}</div>` : ""}
+  </div>`;
+}
 function beschreibung(b) {
   if (b.rechte?.arbeitsplan !== true) return "Kein Zugriff auf den Arbeitsplan.";
   const t = b.rechte?.arbeitsplan_tun ?? {};
@@ -535,7 +581,6 @@ function zeichneListe() {
         <span class="punkt" style="background:${esc(b.farbe || "#55635C")}"></span>
         <span class="nname">${esc(b.name || "Ohne Namen")}</span>
         ${b.gesperrt ? '<span class="marke-klein sperre">Code gesperrt</span>' : ""}
-        ${marken(b)}
         <span class="schieben"><button type="button" data-hoch="${esc(b.bid)}" aria-label="${esc((b.name || "") + " nach oben")}" title="Nach oben"${i === 0 ? " disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6 -6l6 6"/></svg></button><button type="button" data-runter="${esc(b.bid)}" aria-label="${esc((b.name || "") + " nach unten")}" title="Nach unten"${i === alle.length - 1 ? " disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></button></span>
         <svg class="pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </summary>
@@ -543,6 +588,7 @@ function zeichneListe() {
         <div class="code">Code <code data-code="${esc(b.bid)}">${"•".repeat(Math.min(14, (b.code || "").length || 8))}</code>
           <button class="knopf klein" type="button" data-zeigen="${esc(b.bid)}">Anzeigen</button>
         </div>
+        ${rechteAkte(b)}
         <p class="muted" style="font-size:14px">${n === 1 ? "1 Gerät angemeldet" : n + " Geräte angemeldet"}${selbst ? " · Das bist du." : ""}</p>
         <label class="kreuz zeit-schalter"><input type="checkbox" data-zeit="${esc(b.bid)}"${zeitAn[b.bid] === true ? " checked" : ""}><span class="txt"><strong>Arbeitszeiterfassung</strong></span></label>
         <div class="aktionen">
