@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796199535">
-<link rel="modulepreload" href="./js/leiste.js?v=1796199535">
-<link rel="modulepreload" href="./js/feier.js?v=1796199535">
-<link rel="modulepreload" href="./js/archiv.js?v=1796199535">
+<link rel="modulepreload" href="./js/zugang.js?v=1796200616">
+<link rel="modulepreload" href="./js/leiste.js?v=1796200616">
+<link rel="modulepreload" href="./js/feier.js?v=1796200616">
+<link rel="modulepreload" href="./js/archiv.js?v=1796200616">
 <link rel="preload" as="image" href="./bilder/gelaende-aussen.webp">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=2">
 <style>
@@ -474,10 +474,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden } from "./js/zugang.js?v=1796199535";
-import { leisteStarten } from "./js/leiste.js?v=1796199535";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796199535";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796199535";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden } from "./js/zugang.js?v=1796200616";
+import { leisteStarten } from "./js/leiste.js?v=1796200616";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796200616";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796200616";
 
 const $ = (id) => document.getElementById(id);
 const darfAufgabe = (s, was, eigen, gemeinsam = false) => darfAufgabeBereich(s, was, eigen, gemeinsam, "veranstaltung");
@@ -691,10 +691,23 @@ const leeren = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 /* ---- Ansicht: Zoom und Verschieben ---- */
 const V = { z: 1, cx: PLAN.x + PLAN.w / 2, cy: PLAN.y + PLAN.h / 2 };
 const klemm = (w, min, max) => Math.min(max, Math.max(min, w));
-/* Zoom bis halb heraus, damit der Bereich um den Plan sichtbar und antippbar ist. Die Mitte darf
-   eine ganze Planbreite über den Rand hinauswandern. */
-const ZOOM_MIN = 0.5, ZOOM_MAX = 8, UMGEBUNG = 1;
+/* Wie beim Reinigungsplan: Herauszoomen geht nur, bis der ganze Plan zu sehen ist, und verschieben
+   lässt sich die Karte nur bis zum Rand des Plans. Liegt ein Eintrag außerhalb des Plans, zählt der
+   Bereich bis zu ihm dazu, damit er erreichbar bleibt. */
+const ZOOM_MIN = 1, ZOOM_MAX = 8, RAND = 16;
 let sicht = { x: PLAN.x, y: PLAN.y, w: PLAN.w, h: PLAN.h };
+function kartenGrenzen() {
+  let x0 = PLAN.x, y0 = PLAN.y, x1 = PLAN.x + PLAN.w, y1 = PLAN.y + PLAN.h;
+  const dazu = (x, y) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    x0 = Math.min(x0, x - 30); x1 = Math.max(x1, x + 30); y0 = Math.min(y0, y - 30); y1 = Math.max(y1, y + 30);
+  };
+  for (const e of Object.values(S.eintraege || {})) {
+    if (!e || !aufEtage(e)) continue;
+    if (e.art === "pfeil") { dazu(e.x1, e.y1); dazu(e.x2, e.y2); } else dazu(e.x, e.y);
+  }
+  return { x0, y0, x1, y1 };
+}
 function ansichtSetzen() {
   const r = svg.getBoundingClientRect();
   if (r.width < 2 || r.height < 2) return;
@@ -703,8 +716,9 @@ function ansichtSetzen() {
   if (ca > wa) { bh = PLAN.h * 1.03; bw = bh * ca; } else { bw = PLAN.w * 1.03; bh = bw / ca; }
   V.z = klemm(V.z, ZOOM_MIN, ZOOM_MAX);
   const w = bw / V.z, h = bh / V.z;
-  V.cx = klemm(V.cx, PLAN.x - UMGEBUNG * PLAN.w, PLAN.x + (1 + UMGEBUNG) * PLAN.w);
-  V.cy = klemm(V.cy, PLAN.y - UMGEBUNG * PLAN.h, PLAN.y + (1 + UMGEBUNG) * PLAN.h);
+  const g = kartenGrenzen();
+  V.cx = w >= g.x1 - g.x0 ? (g.x0 + g.x1) / 2 : klemm(V.cx, g.x0 + w / 2 - RAND, g.x1 - w / 2 + RAND);
+  V.cy = h >= g.y1 - g.y0 ? (g.y0 + g.y1) / 2 : klemm(V.cy, g.y0 + h / 2 - RAND, g.y1 - h / 2 + RAND);
   sicht = { x: V.cx - w / 2, y: V.cy - h / 2, w: w, h: h };
   svg.setAttribute("viewBox", `${sicht.x.toFixed(2)} ${sicht.y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
 }

@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796199535">
-<link rel="modulepreload" href="./js/leiste.js?v=1796199535">
+<link rel="modulepreload" href="./js/zugang.js?v=1796200616">
+<link rel="modulepreload" href="./js/leiste.js?v=1796200616">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -383,8 +383,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796199535";
-import { leisteStarten } from "./js/leiste.js?v=1796199535";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796200616";
+import { leisteStarten } from "./js/leiste.js?v=1796200616";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -971,14 +971,36 @@ function punkteZeichnen() {
   }).join("");
 }
 const punktLage = (p) => `translate(${p.x} ${p.y}) scale(${Math.max(0.25, Math.min(1.6, ansicht.w / SAAL.w))})`;
+/* Wie beim Reinigungsplan: herauszoomen geht nur bis zum ganzen Raum, und verschieben lässt sich das Bild
+   nur bis zum Rand. Liegt eine Notiz außerhalb, zählt der Bereich bis zu ihr dazu, damit sie erreichbar bleibt. */
+function ansichtKlemmen() {
+  const r = $("saal").getBoundingClientRect();
+  if (r.width < 2 || r.height < 2 || !(ansicht.w > 0) || !(ansicht.h > 0)) return;
+  let x0 = SAAL.x, y0 = SAAL.y, x1 = SAAL.x + SAAL.w, y1 = SAAL.y + SAAL.h;
+  PUNKTE.forEach((q) => {
+    if (!Number.isFinite(q?.x) || !Number.isFinite(q?.y)) return;
+    x0 = Math.min(x0, q.x - 12); x1 = Math.max(x1, q.x + 12); y0 = Math.min(y0, q.y - 20); y1 = Math.max(y1, q.y + 6);
+  });
+  /* Sichtbar ist mehr als der Ausschnitt, wenn das Bild breiter oder höher ist als der Raum */
+  const ea = r.width / r.height, va = ansicht.w / ansicht.h;
+  const sw = va < ea ? ansicht.h * ea : ansicht.w, sh = va < ea ? ansicht.h : ansicht.w / ea;
+  const RAND = 6;
+  let cx = ansicht.x + ansicht.w / 2, cy = ansicht.y + ansicht.h / 2;
+  cx = sw >= x1 - x0 ? (x0 + x1) / 2 : Math.min(Math.max(cx, x0 + sw / 2 - RAND), x1 - sw / 2 + RAND);
+  cy = sh >= y1 - y0 ? (y0 + y1) / 2 : Math.min(Math.max(cy, y0 + sh / 2 - RAND), y1 - sh / 2 + RAND);
+  ansicht.x = cx - ansicht.w / 2; ansicht.y = cy - ansicht.h / 2;
+}
 function ansichtSetzen() {
+  ansichtKlemmen();
   $("saal").setAttribute("viewBox", `${ansicht.x} ${ansicht.y} ${ansicht.w} ${ansicht.h}`);
   if ((ansicht.w < SAAL.w * 0.5) !== punkteNah) return punkteZeichnen();
   $("punkte").querySelectorAll("g[data-p]").forEach((g) => { const p = PUNKTE[+g.dataset.p]; if (p) g.setAttribute("transform", punktLage(p)); });
 }
 function ganzerSaal() { ansicht = { ...SAAL }; ansichtSetzen(); }
+/* Ändert sich die Größe (Handy gedreht, Fenster verändert), bleibt das Bild in seinen Grenzen. */
+addEventListener("resize", () => { if ($("saal").getBoundingClientRect().width > 2) ansichtSetzen(); });
 function zoomen(f, cx, cy) {
-  const nw = Math.min(Math.max(ansicht.w * f, 30), SAAL.w * 1.6), k = nw / ansicht.w;
+  const nw = Math.min(Math.max(ansicht.w * f, 30), SAAL.w), k = nw / ansicht.w;   /* weiter heraus als der ganze Raum geht nicht */
   cx ??= ansicht.x + ansicht.w / 2; cy ??= ansicht.y + ansicht.h / 2;
   ansicht = { x: cx - (cx - ansicht.x) * k, y: cy - (cy - ansicht.y) * k, w: nw, h: ansicht.h * k };
   ansichtSetzen();
