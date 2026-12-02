@@ -16,11 +16,11 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796200616">
-<link rel="modulepreload" href="./js/leiste.js?v=1796200616">
-<link rel="modulepreload" href="./js/feier.js?v=1796200616">
-<link rel="modulepreload" href="./js/archiv.js?v=1796200616">
-<link rel="preload" as="image" href="./bilder/gelaende-aussen.webp">
+<link rel="modulepreload" href="./js/zugang.js?v=1796207926">
+<link rel="modulepreload" href="./js/leiste.js?v=1796207926">
+<link rel="modulepreload" href="./js/feier.js?v=1796207926">
+<link rel="modulepreload" href="./js/archiv.js?v=1796207926">
+<link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=2">
 <style>
 :root{
@@ -340,8 +340,8 @@ html.tablett #alle-zeigen{display:none !important}
     <svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan der Halle, Ebene -4, mit Aufgaben und Pfeilen">
       <defs><filter id="etikett-schatten" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-opacity=".22"></feDropShadow></filter></defs>
       <g id="world">
-        <g id="ebene-halle"><image id="gelaende" href="./bilder/gelaende-aussen.webp" x="86.56" y="65.2" width="704.16" height="452.85" aria-hidden="true"></image><image id="plan" href="./bilder/hallenplan-ebene-4.svg?v=2" x="30.6" y="23" width="793" height="525.1" aria-hidden="true"></image></g>
-        <g id="ebene-aussen"><image id="gelaende-voll" href="./bilder/gelaende-voll-neu.webp" x="86.56" y="65.2" width="704.16" height="452.85" transform="rotate(180 438.64 291.625)" aria-hidden="true"></image><image id="neubau-eg" href="./bilder/neubau-eg.svg?v=2" x="86.56" y="65.2" width="704.16" height="452.85" aria-hidden="true"></image></g>
+        <g id="ebene-halle"><image id="gelaende" href="./bilder/ug-gelaende.svg?v=1" x="86.56" y="65.2" width="704.16" height="452.85" aria-hidden="true"></image><image id="plan" href="./bilder/hallenplan-ebene-4.svg?v=2" x="30.6" y="23" width="793" height="525.1" aria-hidden="true"></image></g>
+        <g id="ebene-aussen"><image id="eg-karte" href="./bilder/eg-karte.svg?v=1" x="86.56" y="65.2" width="704.16" height="452.85" aria-hidden="true"></image></g>
         <g id="pfeile"></g>
         <g id="punkte"></g>
         <g id="etiketten"></g>
@@ -474,10 +474,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden } from "./js/zugang.js?v=1796200616";
-import { leisteStarten } from "./js/leiste.js?v=1796200616";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796200616";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796200616";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden } from "./js/zugang.js?v=1796207926";
+import { leisteStarten } from "./js/leiste.js?v=1796207926";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796207926";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796207926";
 
 const $ = (id) => document.getElementById(id);
 const darfAufgabe = (s, was, eigen, gemeinsam = false) => darfAufgabeBereich(s, was, eigen, gemeinsam, "veranstaltung");
