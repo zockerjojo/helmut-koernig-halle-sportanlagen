@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="helmut-körnig-halle-sportanlagen/Dienst">
+<title>helmut-körnig-halle-sportanlagen/Dienst</title>
+<link rel="icon" type="image/png" href="./bilder/favicon.png">
+<link rel="apple-touch-icon" href="./bilder/symbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
+<link rel="modulepreload" href="./js/config.js">
+<link rel="modulepreload" href="./js/zugang.js?v=1796219557">
+<link rel="modulepreload" href="./js/leiste.js?v=1796219557">
+<link rel="modulepreload" href="./js/dienst.js?v=1796219557">
+<style>
+:root{
+  --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
+  --accent:#17694B; --on-accent:#FFFFFF; --fehler:#B3261E;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0F1512; --panel:#18211C; --ink:#E7EEE9; --ink-2:#9BAAA1; --line:#33413A;
+  --accent:#4CC38A; --on-accent:#06150E; --fehler:#F2766B;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.4}
+.wrap{max-width:640px; margin:0 auto; padding:0 20px 40px}
+.kopf{display:flex; justify-content:space-between; align-items:center; gap:12px 16px; flex-wrap:wrap; padding-top:24px}
+.logo-link{display:inline-flex; align-items:center; gap:10px; min-width:0; text-decoration:none; color:inherit; border-radius:6px}
+.hkh-kopf{display:inline-flex !important; align-items:center; gap:10px; min-width:0; flex:none; text-decoration:none; color:inherit; border-radius:6px}
+.hkh-kopf img{flex:none; display:block; height:34px !important; width:auto}
+.hkh-marke{display:flex; flex-direction:column; gap:2px; margin:0; font-family:var(--body); font-size:13px; font-weight:500; line-height:1.15; letter-spacing:.04em; text-transform:uppercase; color:var(--ink)}
+.knopf{font:inherit; font-size:15px; font-weight:600; min-height:44px; padding:8px 18px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.knopf.primaer{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+button:focus-visible, input:focus-visible, a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+h1{margin:0; font-family:var(--display); font-weight:600; font-size:clamp(34px, 9vw, 48px); line-height:1}
+.muted{margin:0; font-size:15px; color:var(--ink-2)}
+.meldung{margin:0; min-height:20px; font-size:14px; color:var(--ink-2)}
+.meldung.fehler{color:var(--fehler)}
+.stapel{display:flex; flex-direction:column; gap:16px}
+.anmeldung{max-width:420px; margin:48px auto 0; display:flex; flex-direction:column; gap:16px}
+.feld{display:flex; flex-direction:column; gap:6px; font-size:15px; color:var(--ink-2)}
+input[type="password"], input[type="text"]{font:inherit; font-size:16px; color:var(--ink); background:var(--panel); min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%}
+.karte{margin-top:26px; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:26px 22px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center}
+.wer{display:flex; align-items:center; gap:10px; font-family:var(--display); font-weight:600; font-size:32px; line-height:1.1}
+.punkt{flex:none; width:18px; height:18px; border-radius:50%; border:2px solid var(--ink)}
+.stand{font-size:20px; font-weight:600}
+.stand.an{color:#1E7E45}
+:root[data-theme="dark"] .stand.an{color:#4CC38A}
+#anker{display:block; height:0}
+.karte .hkh-dienst{margin:4px auto 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="kopf">
+  <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
+    <img src="./bilder/logo.png" alt="Dortmunder Sportstätten" width="480" height="241">
+    <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
+  </a>
+</header>
+
+<p class="muted" id="pruefung" style="margin-top:48px">Einen Moment …</p>
+
+<section id="anmeldung" class="anmeldung" hidden>
+  <h1>Dienst</h1>
+  <p class="muted">Bitte einmal mit deinem persönlichen Code anmelden. Danach reicht der QR-Code oder der NFC-Aufkleber.</p>
+  <form id="formular" class="stapel" novalidate>
+    <div class="feld">
+      <label for="code">Zugangscode</label>
+      <input id="code" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+    </div>
+    <button class="knopf primaer" id="anmelden-knopf" type="submit">Anmelden</button>
+    <p class="meldung fehler" id="anmeldung-fehler" role="alert"></p>
+  </form>
+</section>
+
+<section id="panel" hidden>
+  <h1 style="margin-top:22px">Dienst</h1>
+  <div class="karte">
+    <div class="wer"><span class="punkt" id="punkt"></span><span id="name"></span></div>
+    <div class="stand" id="stand"></div>
+    <span id="anker"></span>
+    <p class="muted" id="hinweis">Beginnen und beenden geht nur in der Halle. Dafür prüft das Handy einmal den Standort.</p>
+    <p class="meldung" id="aus" hidden></p>
+  </div>
+</section>
+</div>
+
+<script type="module">
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler } from "./js/zugang.js?v=1796219557";
+import { leisteStarten } from "./js/leiste.js?v=1796219557";
+import { dienstKnopf, aktivHoeren, statusHoeren, standortPruefen, uhrzeit, dauerText } from "./js/dienst.js?v=1796219557";
+
+const $ = (id) => document.getElementById(id);
+const wurzel = document.documentElement;
+let gemerkt = null;
+try { gemerkt = localStorage.getItem("hkh-thema"); } catch (e) {}
+wurzel.dataset.theme = (gemerkt ? gemerkt === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+window.addEventListener("hkh-thema", (e) => { wurzel.dataset.theme = e.detail?.dunkel ? "dark" : "light"; });
+
+/* Woher kommt man: QR-Code oder NFC-Aufkleber an der Wand (steht so in der Adresse) */
+const art = new URLSearchParams(location.search).get("quelle");
+const QUELLE = art === "qr" || art === "nfc" ? art : "web";
+
+function zeigeBereich(angemeldet) {
+  $("pruefung").hidden = true;
+  $("anmeldung").hidden = angemeldet;
+  $("panel").hidden = !angemeldet;
+}
+let status = null, takt = null;
+function standZeigen() {
+  $("stand").className = "stand" + (status ? " an" : "");
+  $("stand").textContent = status ? `Im Dienst seit ${uhrzeit(status.seit)} Uhr · ${dauerText(Date.now() - status.seit)}` : "Nicht im Dienst";
+}
+async function starten() {
+  let s = null;
+  try { s = await sitzung(); } catch (err) { console.error(err); }
+  if (!s || s.tablett) { zeigeBereich(false); return; }
+  zeigeBereich(true);
+  leisteStarten(s, "");
+  $("name").textContent = s.name || "Admin";
+  $("punkt").style.background = s.farbe || "#55635C";
+  if (!s.bid) {
+    $("stand").textContent = "";
+    $("hinweis").textContent = "Mit dem Admin-Code gibt es keine eigene Arbeitszeit. Bitte mit dem persönlichen Code anmelden.";
+    return;
+  }
+  /* Der große Knopf hier ersetzt den kleinen neben dem Logo */
+  dienstKnopf(s, { ziel: $("anker"), gross: true, quelle: QUELLE });
+  let vorgeprueft = false;
+  aktivHoeren(s.bid, (an) => {
+    $("hinweis").hidden = !an;
+    $("aus").hidden = an;
+    $("aus").textContent = an ? "" : "Für dich ist die Arbeitszeiterfassung nicht eingeschaltet. Das kann ein Admin im Admin Panel ändern.";
+    /* Den Standort schon beim Öffnen abfragen: dann geht das Antippen schneller */
+    if (an && !vorgeprueft) { vorgeprueft = true; standortPruefen().catch(() => {}); }
+  });
+  statusHoeren(s.bid, (st) => { status = st && st.eintrag ? st : null; standZeigen(); });
+  clearInterval(takt); takt = setInterval(standZeigen, 30000);
+}
+$("formular").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const feld = $("code"), knopf = $("anmelden-knopf"), fehler = $("anmeldung-fehler");
+  const code = feld.value.trim();
+  fehler.textContent = "";
+  if (!code) { fehler.textContent = "Bitte den Zugangscode eingeben."; return; }
+  knopf.disabled = true;
+  try {
+    await zugangAnmelden(code);
+    feld.value = "";
+    await starten();
+  } catch (err) {
+    console.error(err);
+    fehler.textContent = anmeldeFehler(err);
+    await abmelden().catch(() => {});
+  } finally {
+    knopf.disabled = false;
+  }
+});
+starten();
+</script>
+</body>
+</html>

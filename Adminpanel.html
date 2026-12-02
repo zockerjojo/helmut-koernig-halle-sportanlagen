@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796218281">
-<link rel="modulepreload" href="./js/leiste.js?v=1796218281">
-<link rel="modulepreload" href="./js/feier.js?v=1796218281">
+<link rel="modulepreload" href="./js/zugang.js?v=1796219557">
+<link rel="modulepreload" href="./js/leiste.js?v=1796219557">
+<link rel="modulepreload" href="./js/feier.js?v=1796219557">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -344,9 +344,9 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796218281";
-import { leisteStarten } from "./js/leiste.js?v=1796218281";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796218281";
+} from "./js/zugang.js?v=1796219557";
+import { leisteStarten } from "./js/leiste.js?v=1796219557";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796219557";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -372,6 +372,7 @@ let bearbeite = null;    // Kennung des Benutzers im Formular, oder null für ne
 let farbe = FARBEN[0];
 let nurAnimation = false; // Wer nur „Animation bearbeiten“ hat, sieht nur diesen Bereich
 let namenListe = {};      // Namen und Farben aller Benutzer, für alle lesbar
+let zeitAn = {};          // für wen die Arbeitszeiterfassung eingeschaltet ist
 
 /* ---- Anmeldung ---- */
 function zeige(welcher) {
@@ -437,6 +438,7 @@ function horchen() {
   }
   onValue(ref(db, "benutzer"), (s) => { benutzer = s.val() ?? {}; zeichneListe(); }, fehlerAnzeigen);
   onValue(ref(db, "geraete"), (s) => { geraete = s.val() ?? {}; zeichneListe(); }, fehlerAnzeigen);
+  onValue(ref(db, "arbeitszeit/personen"), (s) => { zeitAn = s.val() ?? {}; zeichneListe(); }, () => {});
   onValue(ref(db, "sicherungen"), (s) => { sicherungen = s.val() ?? {}; zeichneSicherungen(); }, () => {});
   onValue(ref(db, "besuche"), (s) => zeichneBesucher(s.val() ?? {}), () => {});
   tabletsStarten();
@@ -447,14 +449,15 @@ const geraeteVon = (bid) => Object.values(geraete).filter((g) => g && g.benutzer
 const sortiert = () => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).sort((a, b) => (a.name || "").localeCompare(b.name || "", "de"));
 
 /* Kurze Namen für die Marken in der zugeklappten Zeile */
-const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", seminarraum: "Seminarraum", dienstplan: "Dienstplan bearbeiten", admin: "Admin" };
+const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", seminarraum: "Seminarraum", dienstplan: "Dienstplan bearbeiten", arbeitszeit: "Arbeitszeit", admin: "Admin" };
 function marken(b) {
   const bereiche = BEREICHE.map((f) => {
     /* Beim Dienstplan zeigt die Marke, ob jemand bearbeiten darf (ansehen darf jeder). */
     const an = f.fuerAlle ? b.rechte?.[f.id + "_tun"]?.bearbeiten === true || b.rechte?.admin === true : b.rechte?.[f.id] === true;
     return `<span class="marke-klein ${an ? "an" : "aus"}">${esc(KURZ[f.id] ?? f.name)}</span>`;
   }).join("");
-  return bereiche + (b.rechte?.feier === true ? '<span class="marke-klein an">Animation</span>' : "");
+  return bereiche + (b.rechte?.feier === true ? '<span class="marke-klein an">Animation</span>' : "")
+    + `<span class="marke-klein ${zeitAn[b.bid] === true ? "an" : "aus"}">Zeiterfassung</span>`;
 }
 function beschreibung(b) {
   if (b.rechte?.arbeitsplan !== true) return "Kein Zugriff auf den Arbeitsplan.";
@@ -490,6 +493,7 @@ function zeichneListe() {
           <button class="knopf klein" type="button" data-zeigen="${esc(b.bid)}">Anzeigen</button>
         </div>
         <p class="muted" style="font-size:14px">${esc(beschreibung(b))} · ${n === 1 ? "1 Gerät angemeldet" : n + " Geräte angemeldet"}${selbst ? " · Das bist du." : ""}</p>
+        <label class="kreuz zeit-schalter"><input type="checkbox" data-zeit="${esc(b.bid)}"${zeitAn[b.bid] === true ? " checked" : ""}><span class="txt"><strong>Arbeitszeiterfassung</strong><br><span class="muted" style="font-size:14px">Zeigt dieser Person den Knopf „Dienst beginnen“ neben dem Logo.</span></span></label>
         <div class="aktionen">
           <button class="knopf klein sym-knopf" type="button" data-bearbeiten="${esc(b.bid)}" title="Bearbeiten" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /> <path d="M13.5 6.5l4 4" /></svg></button>
           <button class="knopf klein sym-knopf" type="button" data-abmelden="${esc(b.bid)}"${selbst || n === 0 ? " disabled" : ""} title="Alle Geräte abmelden${n ? ` (${n} angemeldet)` : ""}" aria-label="Alle Geräte abmelden${n ? `, ${n} angemeldet` : ""}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" /> <path d="M9 12h12l-3 -3" /> <path d="M18 15l3 -3" /></svg>${n ? `<span class="sym-zahl">${n}</span>` : ""}</button>
@@ -519,6 +523,15 @@ function zeichneListeNurAnimation() {
     </div>`).join("");
 }
 
+$("liste").addEventListener("change", async (e) => {
+  const z = e.target.closest("[data-zeit]");
+  if (!z) return;
+  const bid = z.dataset.zeit, an = z.checked;
+  const name = benutzer[bid]?.name || "diese Person";
+  const ok = await schreiben({ [`arbeitszeit/personen/${bid}`]: an ? true : null },
+    an ? `Arbeitszeiterfassung für ${name} eingeschaltet.` : `Arbeitszeiterfassung für ${name} ausgeschaltet.`);
+  if (!ok) z.checked = !an;
+});
 $("liste").addEventListener("click", async (e) => {
   const z = e.target.closest("[data-zeigen]");
   if (z) {
@@ -553,6 +566,8 @@ $("liste").addEventListener("click", async (e) => {
   if (ja) {
     const bid = ja.dataset.ja;
     const geloescht = await schreiben({ [`benutzer/${bid}`]: null, [`kennungen/${bid}`]: null, [`namen/${bid}`]: null }, "Benutzer gelöscht.");
+    /* Arbeitszeit: Schalter und laufenden Dienst entfernen; die erfassten Zeiten bleiben erhalten. */
+    if (geloescht) update(ref(db), { [`arbeitszeit/personen/${bid}`]: null, [`arbeitszeit/status/${bid}`]: null }).catch(() => {});
     /* Die Feier wird separat entfernt: schlägt das fehl, bleibt die Löschung trotzdem gültig. */
     if (geloescht) remove(ref(db, `feier/${bid}`)).catch(() => {});
     return;

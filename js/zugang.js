@@ -31,6 +31,7 @@ export const BEREICHE = [
   { id: "nachrichten", name: "Nachrichten", seite: "./Nachrichten", zusatz: "Nachrichten an Mitarbeiter senden, auch an alle" },
   { id: "seminarraum", name: "Seminarraum", seite: "./Seminarraum", zusatz: "Tische und Stühle im Seminarraum planen" },
   { id: "dienstplan", name: "Dienstplan", seite: "./Dienstplan", zusatz: "Ansehen und drucken kann jeder mit Code.", fuerAlle: true },
+  { id: "arbeitszeit", name: "Arbeitszeiterfassung", seite: "./Arbeitszeit", zusatz: "Sehen, wer im Dienst ist, und die Zeiten aller Mitarbeiter im Kalender" },
   { id: "admin", name: "Admin Panel", seite: "./Adminpanel", zusatz: "Benutzer, Codes, Rechte und Sicherungen" },
 ];
 
@@ -60,6 +61,9 @@ export const ZUSATZRECHTE = {
     { id: "prio", name: "Priorität ändern", zusatz: "Darf die Reihenfolge in „Alle Aufgaben“ umstellen." },
     { id: "vertreten", name: "Für andere Mitarbeiter eintragen", zusatz: "Kann umstellen, für wen Aufgaben angelegt werden." },
   ],
+  arbeitszeit: [
+    { id: "bearbeiten", name: "Zeiten ändern", zusatz: "Darf Beginn und Ende ändern, vergessene Dienste nachtragen, beenden und löschen." },
+  ],
 };
 
 /* Die Rechte innerhalb des Arbeitsplans. Die eigenen Aufgaben darf jeder abhaken,
@@ -74,11 +78,12 @@ export const AP_RECHTE = [
 export const VA_RECHTE = [...AP_RECHTE, "vorlageSpeichern", "vorlageLaden", "vorlageBearbeiten", "vorlageLoeschen"];
 
 const ALLES_ERLAUBT = {
-  reinigung: true, sportanlagen: true, arbeitsplan: true, veranstaltung: true, nachrichten: true, seminarraum: true, dienstplan: true, admin: true,
+  reinigung: true, sportanlagen: true, arbeitsplan: true, veranstaltung: true, nachrichten: true, seminarraum: true, dienstplan: true, arbeitszeit: true, admin: true,
   veranstaltung_tun: Object.fromEntries(VA_RECHTE.map((r) => [r, true])),
   reinigung_tun: { vertreten: true, uebermalen: true },
   sportanlagen_tun: { aushang: true },
   dienstplan_tun: { bearbeiten: true },
+  arbeitszeit_tun: { bearbeiten: true },
   arbeitsplan_tun: Object.fromEntries(AP_RECHTE.map((r) => [r, true])),
 };
 
@@ -107,7 +112,7 @@ function ersterNutzer() {
 /* Pausenraum-Tablet: Seiten unter /Tablet/ laufen ohne Code und nur zum Ansehen.
    Ein Admin schaltet das Tablett einmal frei, dann steht es unter "tabletts". */
 export const TABLETT = /^\/Tablett?(\/|$)/.test(location.pathname) || globalThis.HKH_TABLETT === true;
-const NUR_ANSEHEN = { reinigung: true, arbeitsplan: true, veranstaltung: true, seminarraum: true, dienstplan: true, reinigung_tun: {}, sportanlagen_tun: {}, arbeitsplan_tun: {}, veranstaltung_tun: {}, dienstplan_tun: {} };
+const NUR_ANSEHEN = { reinigung: true, arbeitsplan: true, veranstaltung: true, seminarraum: true, dienstplan: true, reinigung_tun: {}, sportanlagen_tun: {}, arbeitsplan_tun: {}, veranstaltung_tun: {}, dienstplan_tun: {}, arbeitszeit_tun: {} };
 async function tablettSitzung(user) {
   let t = null;
   try {
@@ -164,7 +169,7 @@ async function personSitzung(user) {
     istAdmin: rechte.admin === true,
     name: b.name ?? "",
     farbe: b.farbe ?? "#55635C",
-    rechte: { ...rechte, arbeitsplan_tun: rechte.arbeitsplan_tun ?? {}, veranstaltung_tun: rechte.veranstaltung_tun ?? {}, reinigung_tun: rechte.reinigung_tun ?? {}, sportanlagen_tun: rechte.sportanlagen_tun ?? {}, dienstplan_tun: rechte.dienstplan_tun ?? {} },
+    rechte: { ...rechte, arbeitsplan_tun: rechte.arbeitsplan_tun ?? {}, veranstaltung_tun: rechte.veranstaltung_tun ?? {}, reinigung_tun: rechte.reinigung_tun ?? {}, sportanlagen_tun: rechte.sportanlagen_tun ?? {}, dienstplan_tun: rechte.dienstplan_tun ?? {}, arbeitszeit_tun: rechte.arbeitszeit_tun ?? {} },
   };
 }
 

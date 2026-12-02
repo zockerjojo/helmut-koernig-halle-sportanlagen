@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="helmut-körnig-halle-sportanlagen/Arbeitszeit">
+<title>helmut-körnig-halle-sportanlagen/Arbeitszeit</title>
+<link rel="icon" type="image/png" href="./bilder/favicon.png">
+<link rel="apple-touch-icon" href="./bilder/symbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
+<link rel="modulepreload" href="./js/config.js">
+<link rel="modulepreload" href="./js/zugang.js?v=1796219557">
+<link rel="modulepreload" href="./js/leiste.js?v=1796219557">
+<link rel="modulepreload" href="./js/dienst.js?v=1796219557">
+<style>
+:root{
+  --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
+  --accent:#17694B; --on-accent:#FFFFFF; --fehler:#B3261E;
+  --an-bg:#DDF2E4; --an-rand:#1E7E45; --an-ink:#0F4D28;
+  --aus-bg:#FBE2E0; --aus-rand:#C62828; --aus-ink:#7A1612;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0F1512; --panel:#18211C; --ink:#E7EEE9; --ink-2:#9BAAA1; --line:#33413A;
+  --accent:#4CC38A; --on-accent:#06150E; --fehler:#F2766B;
+  --an-bg:#143823; --an-rand:#3DBE6E; --an-ink:#C9F2D8;
+  --aus-bg:#3D1715; --aus-rand:#E0574F; --aus-ink:#F8D0CC;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.4}
+.wrap{max-width:1180px; margin:0 auto; padding:0 20px 40px}
+.kopf{display:flex; justify-content:space-between; align-items:center; gap:12px 16px; flex-wrap:wrap; padding-top:24px}
+.logo-link{display:inline-flex; align-items:center; gap:10px; min-width:0; text-decoration:none; color:inherit; border-radius:6px}
+.logo-link img{flex:none; display:block; height:34px; width:auto}
+.logo-link:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+.hkh-kopf{display:inline-flex !important; align-items:center; gap:10px; min-width:0; flex:none; text-decoration:none; color:inherit; border-radius:6px}
+.hkh-kopf img{flex:none; display:block; height:34px !important; width:auto}
+.hkh-marke{display:flex; flex-direction:column; gap:2px; margin:0; font-family:var(--body); font-size:13px; font-weight:500; line-height:1.15; letter-spacing:.04em; text-transform:uppercase; color:var(--ink)}
+.knopf{font:inherit; font-size:15px; font-weight:600; min-height:44px; padding:8px 18px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.knopf.primaer{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.knopf.gefahr{border-color:var(--fehler); color:var(--fehler)}
+.knopf.klein{min-height:38px; padding:6px 14px; font-size:14px}
+.knopf:disabled{opacity:.55; cursor:default}
+.rund{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.rund svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+button:focus-visible, input:focus-visible, a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+h1{margin:0; font-family:var(--display); font-weight:600; font-size:clamp(32px, 8vw, 44px); line-height:1; text-wrap:balance}
+h2{margin:0; font-family:var(--display); font-weight:600; font-size:28px; line-height:1.05}
+.muted{margin:0; font-size:15px; color:var(--ink-2)}
+.meldung{margin:0; min-height:20px; font-size:14px; color:var(--ink-2)}
+.meldung.fehler{color:var(--fehler)}
+.stapel{display:flex; flex-direction:column; gap:16px}
+.anmeldung{max-width:420px; margin:48px auto 0; display:flex; flex-direction:column; gap:16px}
+.feld{display:flex; flex-direction:column; gap:6px; font-size:15px; color:var(--ink-2)}
+input[type="password"], input[type="text"], input[type="date"], input[type="time"]{font:inherit; font-size:16px; color:var(--ink); background:var(--panel); min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; width:100%}
+.feld-eingabe{position:relative; display:flex}
+.feld-eingabe input{padding-right:52px}
+.augen-knopf{position:absolute; top:0; right:0; bottom:0; width:48px; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:0 10px 10px 0; background:none; color:var(--ink-2); cursor:pointer}
+.augen-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.augen-knopf .auge-zu{display:none}
+.augen-knopf[aria-pressed="true"] .auge-auf{display:none}
+.augen-knopf[aria-pressed="true"] .auge-zu{display:block}
+.kopfzeile{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; border-bottom:2px solid var(--ink); padding-bottom:10px}
+.karte{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; min-width:0}
+#panel{margin-top:22px}
+
+/* Wer ist im Dienst: grün im Dienst, rot nicht im Dienst */
+.leute{display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px}
+.person{display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-height:78px; padding:12px 14px; border-radius:14px; border:2px solid var(--aus-rand); background:var(--aus-bg); color:var(--aus-ink); font:inherit; text-align:left; cursor:pointer}
+.person.an{border-color:var(--an-rand); background:var(--an-bg); color:var(--an-ink)}
+.person[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.person .name{display:flex; align-items:center; gap:8px; font-weight:600; font-size:18px; line-height:1.15; color:var(--ink)}
+:root[data-theme="dark"] .person .name{color:#FFFFFF}
+.person .farbe{flex:none; width:14px; height:14px; border-radius:50%; border:1px solid var(--ink)}
+.person .stand{font-size:14px; font-weight:600}
+
+/* Kalender */
+.kal-kopf{display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap}
+.monat{display:flex; align-items:center; gap:8px}
+.monat strong{min-width:150px; text-align:center; font-family:var(--display); font-weight:600; font-size:24px}
+.summe{font-size:15px; font-weight:600}
+.wochentage, .kal{display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px}
+.wochentage span{font-size:13px; font-weight:600; color:var(--ink-2); text-align:center; text-transform:uppercase; letter-spacing:.04em}
+.tag{position:relative; min-height:96px; display:flex; flex-direction:column; gap:4px; padding:6px; border:1px solid var(--line); border-radius:10px; background:var(--bg)}
+.tag.fremd{opacity:.35}
+.tag.heute{border:2px solid var(--accent); padding:5px}
+.tag .nr{display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:13px; font-weight:600; color:var(--ink-2)}
+.tag .nr .lang{display:none}
+.tag .plus{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink-2); font:600 18px/1 var(--body); cursor:pointer; opacity:.7}
+.tag .plus:hover, .tag .plus:focus-visible{opacity:1; color:var(--ink)}
+.eintrag{display:block; width:100%; padding:4px 6px; border-radius:8px; border:1px solid var(--an-rand); background:var(--an-bg); color:var(--an-ink); font:600 13px/1.2 var(--body); font-variant-numeric:tabular-nums; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+button.eintrag{cursor:pointer}
+.eintrag.offen{border-style:dashed}
+.eintrag .geaendert{font-weight:500; opacity:.8}
+.tag .stunden{margin-top:auto; font-size:12px; color:var(--ink-2); font-variant-numeric:tabular-nums}
+/* Schmale Bildschirme: die Tage als Liste, leere Tage weg */
+@media (max-width:760px){
+  .wochentage{display:none}
+  .kal{display:flex; flex-direction:column; gap:6px}
+  .tag{min-height:0}
+  .tag.leer:not(.heute), .tag.fremd{display:none}
+  .tag .nr .kurz{display:none}
+  .tag .nr .lang{display:inline}
+  .eintrag{font-size:15px; padding:6px 10px}
+}
+
+/* Fenster zum Ändern */
+.tafel{position:fixed; inset:0; z-index:150; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(8,14,11,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
+.tafel-karte{width:min(520px, 100%); max-height:100%; overflow:auto; padding:22px; border-radius:20px; border:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; gap:14px}
+.zeile2{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:10px}
+.aktionen{display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end}
+.aktionen .links{margin-right:auto}
+.rueckfrage{display:flex; flex-direction:column; gap:10px; padding:12px; border:1px solid var(--fehler); border-radius:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="kopf">
+  <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
+    <img src="./bilder/logo.png" alt="Dortmunder Sportstätten" width="480" height="241">
+    <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
+  </a>
+</header>
+
+<p class="muted" id="pruefung" style="margin-top:48px">Einen Moment …</p>
+
+<section id="anmeldung" class="anmeldung" hidden>
+  <h1>Anmelden</h1>
+  <form id="formular" class="stapel" novalidate>
+    <div class="feld">
+      <label for="code">Zugangscode</label>
+      <div class="feld-eingabe">
+        <input id="code" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <button class="augen-knopf" id="augen" type="button" aria-pressed="false" aria-label="Code anzeigen" title="Code anzeigen"><svg class="auge-auf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="auge-zu" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20C5 20 1 12 1 12a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button>
+      </div>
+    </div>
+    <button class="knopf primaer" id="anmelden-knopf" type="submit">Anmelden</button>
+    <p class="meldung fehler" id="anmeldung-fehler" role="alert"></p>
+  </form>
+</section>
+
+<section id="panel" class="stapel" hidden>
+  <div class="kopfzeile"><h1>Arbeitszeiterfassung</h1></div>
+
+  <section class="karte" aria-labelledby="leute-titel">
+    <h2 id="leute-titel">Wer ist im Dienst?</h2>
+    <div class="leute" id="leute"></div>
+    <p class="muted" id="leute-leer" hidden>Die Arbeitszeiterfassung ist noch für niemanden eingeschaltet. Das geht im Admin Panel bei jedem Mitarbeiter.</p>
+    <p class="muted" style="font-size:14px">Grün: im Dienst. Rot: nicht im Dienst. Antippen zeigt unten den Kalender dieser Person.</p>
+  </section>
+
+  <section class="karte" id="kalender-karte" aria-labelledby="kal-titel" hidden>
+    <div class="kal-kopf">
+      <h2 id="kal-titel">Kalender</h2>
+      <div class="monat">
+        <button class="rund" id="zurueck" type="button" aria-label="Vorheriger Monat" title="Vorheriger Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg></button>
+        <strong id="monat-name"></strong>
+        <button class="rund" id="vor" type="button" aria-label="Nächster Monat" title="Nächster Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="kal-kopf">
+      <span class="summe" id="summe"></span>
+      <button class="knopf klein" id="nachtragen" type="button" hidden>Dienst nachtragen</button>
+    </div>
+    <div class="wochentage" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+    <div class="kal" id="kal"></div>
+    <p class="meldung" id="kal-meldung" aria-live="polite"></p>
+  </section>
+</section>
+</div>
+
+<div class="tafel" id="tafel" role="dialog" aria-modal="true" aria-labelledby="t-titel" hidden>
+  <form class="tafel-karte" id="t-form" novalidate>
+    <h2 id="t-titel">Dienst ändern</h2>
+    <p class="muted" id="t-wer"></p>
+    <div class="feld">Beginn
+      <div class="zeile2"><input id="t-b-datum" type="date" required aria-label="Datum Beginn"><input id="t-b-zeit" type="time" required aria-label="Uhrzeit Beginn"></div>
+    </div>
+    <div class="feld">Ende
+      <div class="zeile2"><input id="t-e-datum" type="date" aria-label="Datum Ende"><input id="t-e-zeit" type="time" aria-label="Uhrzeit Ende"></div>
+      <span id="t-offen-hinweis" style="font-size:14px" hidden>Leer lassen, solange der Dienst noch läuft. Mit einer Uhrzeit wird der Dienst beendet.</span>
+    </div>
+    <p class="muted" id="t-geaendert" style="font-size:14px" hidden></p>
+    <p class="meldung fehler" id="t-fehler" role="alert"></p>
+    <div class="rueckfrage" id="t-rueckfrage" hidden>
+      <span>Diesen Dienst wirklich löschen?</span>
+      <div class="aktionen"><button class="knopf klein" type="button" id="t-nein">Abbrechen</button><button class="knopf klein gefahr" type="button" id="t-ja">Ja, löschen</button></div>
+    </div>
+    <div class="aktionen">
+      <button class="knopf gefahr links" type="button" id="t-loeschen">Löschen</button>
+      <button class="knopf" type="button" id="t-abbrechen">Abbrechen</button>
+      <button class="knopf primaer" type="submit" id="t-speichern">Speichern</button>
+    </div>
+  </form>
+</div>
+
+<script type="module">
+import { query, orderByChild, startAt, endAt, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796219557";
+import { leisteStarten } from "./js/leiste.js?v=1796219557";
+import { uhrzeit, dauerText } from "./js/dienst.js?v=1796219557";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const wurzel = document.documentElement;
+let gemerkt = null;
+try { gemerkt = localStorage.getItem("hkh-thema"); } catch (e) {}
+wurzel.dataset.theme = (gemerkt ? gemerkt === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+window.addEventListener("hkh-thema", (e) => { wurzel.dataset.theme = e.detail?.dunkel ? "dark" : "light"; });
+
+const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+const TAGE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+const pad = (n) => String(n).padStart(2, "0");
+const datumWert = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const zeitWert = (ts) => { const d = new Date(ts); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const ausFeldern = (datum, zeit) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datum || ""), z = /^(\d{1,2}):(\d{2})/.exec(zeit || "");
+  if (!m || !z) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +z[1], +z[2]).getTime();
+};
+const tagSchluessel = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+
+function zeigeBereich(angemeldet) {
+  $("pruefung").hidden = true;
+  $("anmeldung").hidden = angemeldet;
+  $("panel").hidden = !angemeldet;
+}
+
+let ICH = null, DARF_AENDERN = false;
+let NAMEN = {}, AKTIV = {}, STATUS = {};
+let gewaehlt = "", monat = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let eintraege = {}, eintraegeAb = null;
+
+async function starten() {
+  let s = null;
+  try { s = await sitzung(); } catch (err) { console.error(err); }
+  if (!s || s.tablett) { zeigeBereich(false); return; }
+  if (!darf(s, "arbeitszeit")) {
+    zeigeBereich(false);
+    $("anmeldung-fehler").textContent = "Dieser Zugang darf die Arbeitszeiterfassung nicht ansehen.";
+    leisteStarten(s, "arbeitszeit");
+    return;
+  }
+  ICH = s;
+  DARF_AENDERN = s.istAdmin || darfZusatz(s, "arbeitszeit", "bearbeiten");
+  zeigeBereich(true);
+  leisteStarten(s, "arbeitszeit");
+  $("nachtragen").hidden = !DARF_AENDERN;
+  NAMEN = await namen();
+  onValue(ref(db, "namen"), (sn) => { NAMEN = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, () => {});
+  onValue(ref(db, "arbeitszeit/personen"), (sn) => { AKTIV = sn.val() ?? {}; leuteZeichnen(); }, (err) => fehlerZeigen(err));
+  onValue(ref(db, "arbeitszeit/status"), (sn) => { STATUS = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, (err) => fehlerZeigen(err));
+  setInterval(() => { leuteZeichnen(); kalenderZeichnen(); }, 60000);
+}
+async function fehlerZeigen(err) {
+  console.error(err);
+  if (istRechteFehler(err)) {
+    $("kal-meldung").textContent = "Keine Berechtigung. Bitte neu anmelden.";
+  }
+}
+
+/* ---- Wer ist im Dienst ---- */
+function personen() {
+  const alle = new Set([...Object.keys(AKTIV).filter((bid) => AKTIV[bid] === true), ...Object.keys(STATUS)]);
+  return [...alle]
+    .map((bid) => ({ bid, name: NAMEN[bid]?.name || "Unbekannt", farbe: NAMEN[bid]?.farbe || "#55635C" }))
+    .sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
+function leuteZeichnen() {
+  const liste = personen();
+  $("leute-leer").hidden = liste.length > 0;
+  if (!liste.some((p) => p.bid === gewaehlt)) {
+    gewaehlt = liste.some((p) => p.bid === ICH?.bid) ? ICH.bid : (liste[0]?.bid ?? "");
+    eintraegeHoeren();
+  }
+  $("kalender-karte").hidden = !gewaehlt;
+  $("leute").innerHTML = liste.map((p) => {
+    const st = STATUS[p.bid];
+    const text = st?.seit ? `Im Dienst seit ${uhrzeit(st.seit)} Uhr · ${dauerText(Date.now() - st.seit)}` : "Nicht im Dienst";
+    return `<button type="button" class="person${st?.seit ? " an" : ""}" data-bid="${esc(p.bid)}" aria-pressed="${p.bid === gewaehlt}">
+      <span class="name"><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</span>
+      <span class="stand">${esc(text)}</span></button>`;
+  }).join("");
+}
+$("leute").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-bid]");
+  if (!b || b.dataset.bid === gewaehlt) return;
+  gewaehlt = b.dataset.bid;
+  leuteZeichnen();
+  eintraegeHoeren();
+  $("kalender-karte").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+/* ---- Kalender ---- */
+function monatsGrenzen() {
+  const a = new Date(monat.getFullYear(), monat.getMonth(), 1).getTime();
+  const e = new Date(monat.getFullYear(), monat.getMonth() + 1, 1).getTime();
+  return [a, e];
+}
+function eintraegeHoeren() {
+  if (eintraegeAb) { eintraegeAb(); eintraegeAb = null; }
+  eintraege = {};
+  if (!gewaehlt) { kalenderZeichnen(); return; }
+  const [a, e] = monatsGrenzen();
+  const q = query(ref(db, `arbeitszeit/eintraege/${gewaehlt}`), orderByChild("beginn"), startAt(a - 24 * 3600 * 1000), endAt(e - 1));
+  const fuer = gewaehlt;
+  eintraegeAb = onValue(q, (sn) => {
+    if (fuer !== gewaehlt) return;
+    eintraege = sn.val() ?? {};
+    kalenderZeichnen();
+  }, (err) => fehlerZeigen(err));
+  kalenderZeichnen();
+}
+const dauerVon = (e) => Math.max(0, (e.ende ?? Date.now()) - e.beginn);
+function kalenderZeichnen() {
+  if (!gewaehlt) return;
+  const name = NAMEN[gewaehlt]?.name || "Unbekannt";
+  $("kal-titel").textContent = `Kalender von ${name}`;
+  $("monat-name").textContent = `${MONATE[monat.getMonth()]} ${monat.getFullYear()}`;
+  const [a, e] = monatsGrenzen();
+  const imMonat = Object.entries(eintraege).filter(([, x]) => x && typeof x.beginn === "number" && x.beginn >= a && x.beginn < e)
+    .sort((x, y) => x[1].beginn - y[1].beginn);
+  const summe = imMonat.reduce((s, [, x]) => s + dauerVon(x), 0);
+  $("summe").textContent = `Summe im ${MONATE[monat.getMonth()]}: ${dauerText(summe)}`;
+  const proTag = {};
+  imMonat.forEach(([id, x]) => { (proTag[tagSchluessel(x.beginn)] ??= []).push([id, x]); });
+  /* Raster ab Montag der ersten Woche bis Sonntag der letzten */
+  const erster = new Date(a), start = new Date(erster);
+  start.setDate(1 - ((erster.getDay() + 6) % 7));
+  const letzter = new Date(e - 1), ende = new Date(letzter);
+  ende.setDate(letzter.getDate() + (6 - ((letzter.getDay() + 6) % 7)));
+  const heute = tagSchluessel(Date.now());
+  const zellen = [];
+  for (let d = new Date(start); d <= ende; d.setDate(d.getDate() + 1)) {
+    const k = tagSchluessel(d.getTime());
+    const fremd = d.getMonth() !== monat.getMonth();
+    const liste = fremd ? [] : (proTag[k] ?? []);
+    const tagSumme = liste.reduce((s, [, x]) => s + dauerVon(x), 0);
+    const chips = liste.map(([id, x]) => {
+      const offen = !x.ende;
+      const text = `${uhrzeit(x.beginn)}–${offen ? "läuft" : uhrzeit(x.ende)}`;
+      const titel = `${text}${offen ? "" : " Uhr"} · ${dauerText(dauerVon(x))}${x.geaendert ? ` · geändert von ${x.geaendert.von}` : ""}`;
+      const inhalt = `${esc(text)}${x.geaendert ? ' <span class="geaendert" aria-hidden="true">✎</span>' : ""}`;
+      return DARF_AENDERN
+        ? `<button type="button" class="eintrag${offen ? " offen" : ""}" data-id="${esc(id)}" title="${esc(titel)}" aria-label="${esc(titel)}, ändern">${inhalt}</button>`
+        : `<span class="eintrag${offen ? " offen" : ""}" title="${esc(titel)}">${inhalt}</span>`;
+    }).join("");
+    const lang = `${TAGE[d.getDay()]}, ${d.getDate()}. ${MONATE[d.getMonth()]}`;
+    zellen.push(`<div class="tag${fremd ? " fremd" : ""}${k === heute ? " heute" : ""}${liste.length ? "" : " leer"}"${fremd ? ' aria-hidden="true"' : ""}>
+      <div class="nr"><span class="kurz">${d.getDate()}</span><span class="lang">${esc(lang)}</span>${DARF_AENDERN && !fremd && d.getTime() <= Date.now() ? `<button type="button" class="plus" data-neu="${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}" aria-label="Dienst am ${esc(lang)} nachtragen" title="Dienst nachtragen">+</button>` : ""}</div>
+      ${chips}
+      ${liste.length ? `<span class="stunden">${esc(dauerText(tagSumme))}</span>` : ""}
+    </div>`);
+  }
+  $("kal").innerHTML = zellen.join("");
+}
+$("zurueck").addEventListener("click", () => { monat = new Date(monat.getFullYear(), monat.getMonth() - 1, 1); eintraegeHoeren(); });
+$("vor").addEventListener("click", () => { monat = new Date(monat.getFullYear(), monat.getMonth() + 1, 1); eintraegeHoeren(); });
+
+/* ---- Ändern, nachtragen, löschen ---- */
+let bearb = null;   // { id, neu }
+function tafelOeffnen(id, datum) {
+  if (!DARF_AENDERN || !gewaehlt) return;
+  const x = id ? eintraege[id] : null;
+  bearb = { id: id || "", neu: !id };
+  $("t-titel").textContent = id ? "Dienst ändern" : "Dienst nachtragen";
+  $("t-wer").textContent = NAMEN[gewaehlt]?.name || "";
+  const b = x?.beginn ?? null, en = x?.ende ?? null;
+  $("t-b-datum").value = b ? datumWert(b) : (datum || datumWert(Date.now()));
+  $("t-b-zeit").value = b ? zeitWert(b) : "";
+  $("t-e-datum").value = en ? datumWert(en) : (b ? "" : (datum || datumWert(Date.now())));
+  $("t-e-zeit").value = en ? zeitWert(en) : "";
+  const offen = !!x && !x.ende;
+  $("t-offen-hinweis").hidden = !offen;
+  $("t-geaendert").hidden = !x?.geaendert;
+  if (x?.geaendert) $("t-geaendert").textContent = `Zuletzt geändert von ${x.geaendert.von} am ${new Date(x.geaendert.um).toLocaleDateString("de-DE")} um ${uhrzeit(x.geaendert.um)} Uhr.`;
+  $("t-loeschen").hidden = !id;
+  $("t-rueckfrage").hidden = true;
+  $("t-fehler").textContent = "";
+  $("tafel").hidden = false;
+  setTimeout(() => (b ? $("t-b-zeit") : $("t-b-zeit")).focus(), 30);
+}
+function tafelZu() { $("tafel").hidden = true; bearb = null; }
+$("kal").addEventListener("click", (e) => {
+  const c = e.target.closest("[data-id]");
+  if (c) { tafelOeffnen(c.dataset.id); return; }
+  const n = e.target.closest("[data-neu]");
+  if (n) tafelOeffnen("", n.dataset.neu);
+});
+$("nachtragen").addEventListener("click", () => tafelOeffnen("", ""));
+$("t-abbrechen").addEventListener("click", tafelZu);
+$("tafel").addEventListener("click", (e) => { if (e.target === $("tafel")) tafelZu(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("tafel").hidden) tafelZu(); });
+$("t-b-datum").addEventListener("change", () => { if (!$("t-e-datum").value || bearb?.neu) $("t-e-datum").value = $("t-b-datum").value; });
+
+$("t-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!bearb) return;
+  const bid = gewaehlt, x = bearb.id ? eintraege[bearb.id] : null;
+  /* Unverändert gelassene Zeiten behalten ihre Sekunden */
+  const gleich = (ts, d, z) => typeof ts === "number" && datumWert(ts) === d && zeitWert(ts) === z;
+  const beginn = gleich(x?.beginn, $("t-b-datum").value, $("t-b-zeit").value) ? x.beginn : ausFeldern($("t-b-datum").value, $("t-b-zeit").value);
+  const endeLeer = !$("t-e-zeit").value;
+  const endeDatum = $("t-e-datum").value || $("t-b-datum").value;
+  let ende = endeLeer ? null : (gleich(x?.ende, endeDatum, $("t-e-zeit").value) ? x.ende : ausFeldern(endeDatum, $("t-e-zeit").value));
+  const fehler = $("t-fehler");
+  fehler.textContent = "";
+  if (!beginn) { fehler.textContent = "Bitte Datum und Uhrzeit für den Beginn eintragen."; return; }
+  const laeuft = !!x && !x.ende;
+  if (endeLeer && !laeuft) { fehler.textContent = "Bitte auch das Ende eintragen."; return; }
+  if (ende !== null && ende < beginn && Math.floor(ende / 60000) === Math.floor(beginn / 60000)) ende = beginn;   // gleiche Minute
+  if (ende !== null && ende < beginn) { fehler.textContent = "Das Ende liegt vor dem Beginn."; return; }
+  if (beginn > Date.now() + 60000 || (ende ?? 0) > Date.now() + 60000) { fehler.textContent = "Zeiten in der Zukunft gehen nicht."; return; }
+  const geaendert = { von: ICH.name || "Admin", um: serverTimestamp() };
+  const aenderung = {};
+  if (bearb.neu) {
+    const id = push(ref(db, `arbeitszeit/eintraege/${bid}`)).key;
+    aenderung[`arbeitszeit/eintraege/${bid}/${id}`] = { beginn, ende, quelle: "nachgetragen", geaendert };
+  } else {
+    const pfad = `arbeitszeit/eintraege/${bid}/${bearb.id}`;
+    aenderung[`${pfad}/beginn`] = beginn;
+    aenderung[`${pfad}/ende`] = ende;
+    aenderung[`${pfad}/geaendert`] = geaendert;
+    if (laeuft && ende !== null && STATUS[bid]?.eintrag === bearb.id) aenderung[`arbeitszeit/status/${bid}`] = null;   // damit ist der Dienst beendet
+    else if (laeuft && STATUS[bid]?.eintrag === bearb.id) aenderung[`arbeitszeit/status/${bid}/seit`] = beginn;
+  }
+  $("t-speichern").disabled = true;
+  try {
+    await update(ref(db), aenderung);
+    tafelZu();
+    $("kal-meldung").textContent = "Gespeichert.";
+    setTimeout(() => { if ($("kal-meldung").textContent === "Gespeichert.") $("kal-meldung").textContent = ""; }, 2500);
+  } catch (err) {
+    console.error(err);
+    fehler.textContent = istRechteFehler(err) ? "Keine Berechtigung zum Ändern." : "Speichern hat nicht geklappt. Bitte noch einmal versuchen.";
+  } finally {
+    $("t-speichern").disabled = false;
+  }
+});
+$("t-loeschen").addEventListener("click", () => { $("t-rueckfrage").hidden = false; $("t-ja").focus(); });
+$("t-nein").addEventListener("click", () => { $("t-rueckfrage").hidden = true; });
+$("t-ja").addEventListener("click", async () => {
+  if (!bearb?.id) return;
+  const bid = gewaehlt;
+  const aenderung = { [`arbeitszeit/eintraege/${bid}/${bearb.id}`]: null };
+  if (STATUS[bid]?.eintrag === bearb.id) aenderung[`arbeitszeit/status/${bid}`] = null;
+  try {
+    await update(ref(db), aenderung);
+    tafelZu();
+    $("kal-meldung").textContent = "Gelöscht.";
+  } catch (err) {
+    console.error(err);
+    $("t-fehler").textContent = istRechteFehler(err) ? "Keine Berechtigung zum Löschen." : "Löschen hat nicht geklappt.";
+  }
+});
+
+/* ---- Anmeldung ---- */
+function augenTaste(knopfId, feldId) {
+  const knopf = $(knopfId), feld = $(feldId);
+  const setzen = (sichtbar) => {
+    feld.type = sichtbar ? "text" : "password";
+    knopf.setAttribute("aria-pressed", String(sichtbar));
+    const text = sichtbar ? "Code verbergen" : "Code anzeigen";
+    knopf.setAttribute("aria-label", text); knopf.title = text;
+  };
+  knopf.addEventListener("click", () => { setzen(feld.type === "password"); feld.focus(); });
+  return () => setzen(false);
+}
+const codeVerbergen = augenTaste("augen", "code");
+$("formular").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const feld = $("code"), knopf = $("anmelden-knopf"), fehler = $("anmeldung-fehler");
+  const code = feld.value.trim();
+  fehler.textContent = "";
+  if (!code) { fehler.textContent = "Bitte den Zugangscode eingeben."; return; }
+  knopf.disabled = true;
+  try {
+    await zugangAnmelden(code);
+    feld.value = "";
+    codeVerbergen();
+    await starten();
+  } catch (err) {
+    console.error(err);
+    fehler.textContent = anmeldeFehler(err);
+    await abmelden().catch(() => {});
+  } finally {
+    knopf.disabled = false;
+  }
+});
+starten();
+</script>
+</body>
+</html>

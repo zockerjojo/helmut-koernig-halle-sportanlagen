@@ -55,6 +55,7 @@ body{overflow:hidden}
 .sym[aria-current="page"]{background:var(--accent); color:var(--on-accent)}
 .sym svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
 .links{display:flex; align-items:center; gap:10px; min-width:0}
+.oben .hkh-dienst{margin:0 0 0 22px; min-height:44px; padding:6px 18px 6px 14px; font-size:calc(17px + var(--schrift-plus,0px))}
 .logo-oben{height:34px; width:auto; display:block; flex:none}
 .trenn{width:1px; height:28px; background:var(--line); margin:0 4px}
 /* Anmeldung oben rechts: Name und Farbe, Zeit bis zur Abmeldung, Anmelden oder Abmelden */
@@ -172,9 +173,10 @@ body{overflow:hidden}
     </form>
   </div>
 </div>
-<script src="./js/qrcode.js?v=1796218281"></script>
+<script src="./js/qrcode.js?v=1796219557"></script>
 <script type="module">
-import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796218281";
+import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796219557";
+import { dienstKnopf } from "./js/dienst.js?v=1796219557";
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const $ = (id) => document.getElementById(id);
 const SONNE = `<path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />`, MOND = `<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" />`;
@@ -208,7 +210,7 @@ function rahmen(name) {
   f.className = "rahmen weg";
   f.title = name;
   f.setAttribute("allow", "fullscreen; screen-wake-lock");
-  f.src = `./Tablet/${name}.html?v=1796218281`;
+  f.src = `./Tablet/${name}.html?v=1796219557`;
   f.addEventListener("load", () => themaSetzen(dunkel(), false));
   $("rahmen-box").appendChild(f);
   wache(f, 0);
@@ -371,6 +373,7 @@ async function willkommenZeigen(p) {
   }
 }
 
+let dienstAb = null;   // entfernt den Knopf „Dienst beginnen“ wieder
 /* Name und Farbe der Person oben, sonst nur der Knopf „Anmelden“ */
 function kontoZeigen(s) {
   geraet = s;
@@ -391,6 +394,9 @@ function kontoZeigen(s) {
   $("frist").hidden = !person;
   fristZeigen();
   bereitschaft();
+  /* Arbeitszeiterfassung: „Dienst beginnen“ rechts neben dem Logo, am Tablet ohne Standortprüfung */
+  if (dienstAb) { dienstAb(); dienstAb = null; }
+  if (person) dienstAb = dienstKnopf(person, { ziel: document.querySelector(".oben .links"), tablett: true, quelle: "tablett" });
 }
 
 /* QR-Code: das Handy öffnet die Seite Anmelden.html und trägt die Anmeldung für dieses Tablett ein. */
