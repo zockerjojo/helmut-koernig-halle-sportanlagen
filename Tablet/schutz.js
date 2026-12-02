@@ -43,7 +43,7 @@
     "html.tablett #open-reset, html.tablett #undo, html.tablett #redo, html.tablett #note-list button { display:none !important }",
     "html.tablett #live { pointer-events:none }",
     /* nichts herunterladen, drucken oder ins eigene Vollbild schalten */
-    "html.tablett #btn-bild, html.tablett #z-full, html.tablett #drucken { display:none !important }",
+    "html.tablett #z-full, html.tablett #drucken { display:none !important }",
     "html.tablett [data-datei] { pointer-events:none !important }",
     /* Dienstplan */
     "html.tablett #modus, html.tablett #anlegen, html.tablett #speicher-leiste { display:none !important }",

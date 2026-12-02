@@ -162,7 +162,7 @@ textarea:focus-visible,.tf:focus-visible{outline:3px solid var(--accent);outline
   .b{font-size:calc(14px + var(--schrift-plus,0px));padding:4px 6px}
   .seg{flex-wrap:wrap}
   .seg .b{flex:1 1 40%}
-  .seg .b.sym,.seg .breite{flex:1 1 15%}
+  .seg .b.sym,.seg .breite,.seg .notiz{flex:1 1 15%}
   .two{grid-template-columns:1fr}
   .two .seg .b{flex:1 1 28%}
   .map{margin:10px 16px 10px 0}
@@ -182,13 +182,10 @@ textarea:focus-visible,.tf:focus-visible{outline:3px solid var(--accent);outline
 .b{min-height:34px;padding:4px 6px;font-size:calc(14px + var(--schrift-plus,0px))}
 .ghost{min-height:36px;font-size:calc(14px + var(--schrift-plus,0px))}
 .r1{display:flex;gap:6px;align-items:center}
-.r3{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.r3{display:flex;gap:8px;align-items:center;justify-content:flex-start}
 .switch .opt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.mehr{position:relative;flex:none}
-.mehr > .b{width:56px;min-height:36px;position:relative}
 .mehr-zahl{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--accent);color:var(--on-accent);font-size:calc(11px + var(--schrift-plus,0px));font-weight:700;line-height:1;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .mehr-zahl[hidden]{display:none}
-#mehr-knopf:has(.mehr-zahl:not([hidden])) svg{transform:translateX(-7px)}
 .mmenu{position:absolute;top:calc(100% + 4px);right:0;z-index:20;display:none;flex-direction:column;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);width:min(300px,86vw)}
 .mmenu.open{display:flex}
 .mmenu .ghost{flex:none;width:100%;min-width:0;text-align:left;padding:0 12px}
@@ -200,6 +197,29 @@ textarea:focus-visible,.tf:focus-visible{outline:3px solid var(--accent);outline
 .bmenu.open{display:flex}
 .bmenu .b{flex:none;min-height:40px}
 .bmenu .linie{width:72px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round}
+/* Notizen: ein Knopf, darunter Neue Notiz, Notiz bewegen und die Liste mit Löschen */
+.notiz{position:relative;flex:1;display:flex;min-width:0}
+.notiz > .b{flex:1;position:relative}
+.nmenu{position:absolute;top:calc(100% + 4px);right:0;z-index:20;display:none;flex-direction:column;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.18);width:min(330px,calc(100vw - 24px));max-height:min(62vh,440px);overflow:auto;overscroll-behavior:contain}
+.nmenu.open{display:flex}
+.nmenu .ghost{flex:none;width:100%;min-width:0;min-height:40px;text-align:left;padding:0 12px}
+.nmenu .ghost[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.n-liste{display:flex;flex-direction:column;gap:6px;margin-top:2px;padding-top:8px;border-top:1px solid var(--line)}
+.n-liste:empty{display:none}
+.n-liste .note{padding:8px;gap:8px;align-items:center}
+.n-liste .tx{cursor:pointer}
+.n-liste .tx .zeilen{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Ansicht: gewischte (bunt) oder ungewischte (grau) Bereiche */
+.switch[data-d="offen"] .knob{transform:translateX(100%)}
+.switch[data-d="gewischt"] .o1,.switch[data-d="offen"] .o2{color:var(--on-accent)}
+.switch .opt svg rect.grau{fill:#A8B2AC;stroke:#10201A;stroke-width:1.2}
+.ansicht-name{font-size:calc(13px + var(--schrift-plus,0px));font-weight:500;color:var(--ink-2);white-space:nowrap}
+@media (max-width:370px){.ansicht-name{display:none}}
+@media (orientation:landscape) and (max-height:540px){.ansicht-name{display:none}}
+/* Drucken wie im Dienstplan: Druckersymbol und "Drucken / PDF" */
+.druck{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 12px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:calc(14px + var(--schrift-plus,0px));font-weight:600;white-space:nowrap}
+.druck svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.druck:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .r3 .seg .b{font-size:calc(13px + var(--schrift-plus,0px))}
 .seg.sm .b{padding:4px 4px}
 .who{position:relative;flex:none}
@@ -257,6 +277,9 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
 /* Die Knöpfe zum Zoomen und Drehen liegen in einer Leiste unter dem Plan, nicht mehr darauf */
 #svg{top:0 !important;bottom:auto !important;height:calc(100% - 54px) !important}
 .zoom,.map.zrow .zoom{position:absolute;left:0 !important;right:0;bottom:0;top:auto;height:54px;flex-direction:row !important;justify-content:flex-end !important;align-items:center;gap:6px;padding:0 8px;border-top:1px solid var(--line);background:var(--panel)}
+.zoom .zb{flex:0 1 38px;width:auto;min-width:30px}
+.zoom .muell{margin-right:auto;color:var(--danger)}
+.zb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #druck{display:none}
 @media print{
   @page{size:A4 landscape;margin:10mm}
@@ -298,33 +321,31 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
       </button>
     </div>
     <div class="seg" role="group" aria-label="Werkzeug">
-      <button class="b sym" id="m-paint" data-k="mode" data-v="paint" title="Malen" aria-label="Malen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21v-4a4 4 0 1 1 4 4h-4" /> <path d="M21 3a16 16 0 0 0 -12.8 10.2" /> <path d="M21 3a16 16 0 0 1 -10.2 12.8" /> <path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></svg></button>
-      <button class="b sym" id="m-erase" data-k="mode" data-v="erase" title="Radieren" aria-label="Radieren"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3" /> <path d="M18 13.3l-6.3 -6.3" /></svg></button>
+      <button class="b sym" id="m-view" data-k="mode" data-v="view" title="Ansehen" aria-label="Ansehen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.904 17.563a1.2 1.2 0 0 0 2.228 .308l2.09 -3.093l4.907 4.907a1.067 1.067 0 0 0 1.509 0l1.047 -1.047a1.067 1.067 0 0 0 0 -1.509l-4.907 -4.907l3.113 -2.09a1.2 1.2 0 0 0 -.309 -2.228l-13.582 -3.904l3.904 13.563" /></svg></button>
       <div class="breite">
-        <button class="b sym" id="b-knopf" type="button" title="Strichbreite" aria-label="Strichbreite: Breit" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="translate(3.2 0) scale(.78)"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /> <path d="M13.5 6.5l4 4" /></g><line id="b-strich" x1="3" y1="21.6" x2="21" y2="21.6" stroke-width="3.2"/></svg></button>
-        <div class="bmenu" id="b-menu" role="menu" aria-label="Strichbreite">
+        <button class="b sym" id="b-knopf" type="button" title="Malen: Strichstärke wählen" aria-label="Malen, Strichstärke: Breit" aria-haspopup="true" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="translate(3.2 -.4) scale(.78)"><path d="M3 21v-4a4 4 0 1 1 4 4h-4" /> <path d="M21 3a16 16 0 0 0 -12.8 10.2" /> <path d="M21 3a16 16 0 0 1 -10.2 12.8" /> <path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></g><line id="b-strich" x1="3" y1="21.6" x2="21" y2="21.6" stroke-width="3.2"/></svg></button>
+        <div class="bmenu" id="b-menu" role="menu" aria-label="Strichstärke">
           <button type="button" class="b" id="b-all" data-k="brush" data-v="all" role="menuitemradio" title="Breit" aria-label="Breit"><svg class="linie" viewBox="0 0 72 20" aria-hidden="true" focusable="false"><line x1="6" y1="10" x2="66" y2="10" stroke-width="9"/></svg></button>
           <button type="button" class="b" id="b-mid" data-k="brush" data-v="mid" role="menuitemradio" title="Mittel" aria-label="Mittel"><svg class="linie" viewBox="0 0 72 20" aria-hidden="true" focusable="false"><line x1="6" y1="10" x2="66" y2="10" stroke-width="5"/></svg></button>
           <button type="button" class="b" id="b-one" data-k="brush" data-v="one" role="menuitemradio" title="Schmal" aria-label="Schmal"><svg class="linie" viewBox="0 0 72 20" aria-hidden="true" focusable="false"><line x1="6" y1="10" x2="66" y2="10" stroke-width="2"/></svg></button>
         </div>
       </div>
-      <button class="b sym" id="m-note" data-k="mode" data-v="note" title="Notiz" aria-label="Notiz"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 9h8" /> <path d="M8 13h6" /> <path d="M9 18h-3a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-3l-3 3l-3 -3" /></svg></button>
-      <button class="b sym" id="m-move" data-k="mode" data-v="move" title="Schieben" aria-label="Schieben"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 11v-3.5a1.5 1.5 0 0 1 3 0v2.5" /> <path d="M11 9.5v-3a1.5 1.5 0 0 1 3 0v3.5" /> <path d="M14 7.5a1.5 1.5 0 0 1 3 0v2.5" /> <path d="M17 9.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" /></svg></button>
-    </div>
-    <div class="r3">
-      <button class="switch" id="view-sw" type="button" data-d="plan" aria-label="Ansicht: Plan oder Farbe" title="Ansicht: Plan oder Farbe">
-        <span class="knob" aria-hidden="true"></span><span class="opt o1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13" /> <path d="M9 4v13" /> <path d="M15 7v13" /></svg></span><span class="opt o2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /> <path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></span>
-      </button>
-      <div class="mehr">
-        <button class="b sym" id="mehr-knopf" type="button" title="Mehr: Notizen, Umschalten, Drucken, Herunterladen, Zurücksetzen" aria-label="Mehr: Notizen, Umschalten, Drucken, Herunterladen, Zurücksetzen" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6l16 0" /> <path d="M4 12l16 0" /> <path d="M4 18l16 0" /></svg><span class="mehr-zahl" id="mehr-zahl" hidden></span></button>
-        <div class="mmenu" id="mehr-menu" role="menu" aria-label="Mehr">
-          <button class="ghost" id="open-notes" role="menuitem">Notizen (0)</button>
-          <button class="ghost" id="btn-offen" type="button" role="menuitemcheckbox" aria-pressed="false">Umschalten nicht gereinigte Bereiche</button>
-          <button class="ghost" id="btn-drucken" type="button" role="menuitem">Plan drucken</button>
-          <button class="ghost" id="btn-bild" type="button" role="menuitem">Plan herunterladen</button>
-          <button class="ghost danger" id="open-reset" role="menuitem">Zurücksetzen</button>
+      <button class="b sym" id="m-erase" data-k="mode" data-v="erase" title="Radieren" aria-label="Radieren"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3" /> <path d="M18 13.3l-6.3 -6.3" /></svg></button>
+      <div class="notiz">
+        <button class="b sym" id="n-knopf" type="button" title="Notizen" aria-label="Notizen" aria-haspopup="true" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 20l7 -7" /> <path d="M13 20v-6a1 1 0 0 1 1 -1h6v-7a2 2 0 0 0 -2 -2h-12a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7" /></svg><span class="mehr-zahl" id="notiz-zahl" hidden></span></button>
+        <div class="nmenu" id="n-menu" role="menu" aria-label="Notizen">
+          <button class="ghost" id="n-neu" type="button" role="menuitemradio" aria-pressed="false">Neue Notiz setzen</button>
+          <button class="ghost" id="n-bewegen" type="button" role="menuitemradio" aria-pressed="false">Notiz bewegen</button>
+          <div class="n-liste" id="n-liste"></div>
         </div>
       </div>
+    </div>
+    <div class="r3">
+      <button class="switch" id="view-sw" type="button" data-d="offen" aria-label="Ansicht: gewischte oder ungewischte Bereiche" title="Gewischte oder ungewischte Bereiche">
+        <span class="knob" aria-hidden="true"></span><span class="opt o1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /> <path d="M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></span><span class="opt o2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="grau" x="4.5" y="4.5" width="15" height="15" rx="1.5" /></svg></span>
+      </button>
+      <span class="ansicht-name" id="ansicht-name" aria-hidden="true">Ungewischt</span>
+      <button class="druck" id="drucken" type="button" title="Plan drucken oder als PDF speichern"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2" /><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4" /><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4" /></svg>Drucken / PDF</button>
     </div>
   </section>
 
@@ -385,6 +406,7 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
       </g>
     </svg>
     <div class="zoom">
+      <button class="zb muell" id="open-reset" type="button" aria-label="Zurücksetzen" title="Zurücksetzen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg></button>
       <button class="zb" id="undo" aria-label="Rückgängig" title="Rückgängig" disabled>&#8630;</button>
       <button class="zb" id="redo" aria-label="Wiederherstellen" title="Wiederherstellen" disabled>&#8631;</button>
       <button class="zb" id="z-in" aria-label="Hineinzoomen">+</button>
@@ -480,7 +502,9 @@ function person(p){
 }
 var KEY="hkh-putzplan-v1";
 var W0=740,H0=322;
-var S={who:"",mode:"paint",brush:"all",view:"plan",art:"lanes",dir:"down"};
+/* Beim Öffnen ist immer "Ansehen" aktiv: Verschieben und Zoomen malt oder radiert nichts aus Versehen.
+   Der Plan ist immer bunt (view "color"); umgeschaltet wird zwischen gewischten und ungewischten Bereichen. */
+var S={who:"",mode:"view",brush:"all",view:"color",art:"lanes",dir:"down"};
 var notes=[];
 var free=[];
 var $=function(id){return document.getElementById(id)};
@@ -607,7 +631,6 @@ function load(){
     notes.forEach(function(n,i){if(!n.id)n.id="alt"+i;if(!n.ts)n.ts=i});
 
     if(o.brush==="one"||o.brush==="all"||o.brush==="mid")S.brush=o.brush;
-    if(o.view==="plan"||o.view==="color")S.view=o.view;
     if(o.art==="lanes"||o.art==="free")S.art=o.art;
     if(o.dir==="down"||o.dir==="right")S.dir=o.dir;
     free=Array.isArray(o.free)?o.free:[];
@@ -617,7 +640,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796160087";
+var ZUGANG="./js/zugang.js?v=1796199535";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -710,7 +733,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe};
-      import("./js/leiste.js?v=1796160087").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796199535").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));
@@ -779,6 +802,7 @@ function pushOp(op){hist.u.push(op);hist.r=[];if(hist.u.length>200)hist.u.shift(
 function syncHist(){$("undo").disabled=!hist.u.length;$("redo").disabled=!hist.r.length}
 function hintFor(){
   if(NUR_ANSEHEN)return "Zum Ansehen. Grau ist noch offen. Antippen zeigt, wer wann gewischt hat. Mit zwei Fingern zoomen.";
+  if(S.mode==="view")return "Zum Ansehen: mit einem Finger verschieben, mit zwei Fingern zoomen. Antippen zeigt, wer wann gewischt hat. Zum Eintragen Pinsel oder Radierer wählen.";
   if(S.art==="free"&&(S.mode==="paint"||S.mode==="erase"))return S.mode==="paint"?"Mit dem Finger frei malen. Radieren entfernt ganze Freihand-Striche.":"Über einen Freihand-Strich ziehen, um ihn zu entfernen.";
   return HINT[S.mode];
 }
@@ -896,7 +920,7 @@ function applyView(){
   svg.setAttribute("viewBox",(V.cx-w/2).toFixed(2)+" "+(V.cy-h/2).toFixed(2)+" "+w.toFixed(2)+" "+h.toFixed(2));
   ansichtMerken();
 }
-/* Ansicht merken: Werkzeug, Strichbreite, Plan/Farbe, Bahnen/Frei, Richtung und Zoom bleiben
+/* Ansicht merken: Strichstärke, Bahnen/Frei, Richtung und Zoom bleiben
    beim nächsten Öffnen so, wie sie zuletzt waren. Gilt nur für dieses Gerät. */
 var ANSICHT="hkh-putzplan-ansicht",ansichtT=0,VGEM=null;
 function ansichtMerken(){
@@ -908,9 +932,8 @@ function ansichtMerken(){
 function ansichtLaden(){
   try{
     var o=JSON.parse(localStorage.getItem(ANSICHT)||"null");if(!o)return;
-    if(["paint","erase","note","move"].indexOf(o.mode)>=0)S.mode=o.mode;
+    /* Das Werkzeug wird bewusst nicht übernommen: beim Öffnen ist immer "Ansehen" aktiv. */
     if(o.brush==="one"||o.brush==="all"||o.brush==="mid")S.brush=o.brush;
-    if(o.view==="plan"||o.view==="color")S.view=o.view;
     if(o.art==="lanes"||o.art==="free")S.art=o.art;
     if(o.dir==="down"||o.dir==="right")S.dir=o.dir;
     if(o.rot===ROT&&isFinite(o.z)&&isFinite(o.cx)&&isFinite(o.cy))VGEM={z:+o.z,cx:+o.cx,cy:+o.cy};
@@ -1025,7 +1048,7 @@ svg.addEventListener("pointerdown",function(e){
     var m=midDist();pinch={A:toOuter(m.x,m.y),d0:m.d,z0:V.z};return;
   }
   if(ptrs.size>2)return;
-  if(NUR_ANSEHEN){gesture="pan";pan={sx:e.clientX,sy:e.clientY,moved:false,A:toOuter(e.clientX,e.clientY)};return}
+  if(NUR_ANSEHEN||S.mode==="view"||S.mode==="note"){gesture="pan";pan={sx:e.clientX,sy:e.clientY,moved:false,A:toOuter(e.clientX,e.clientY)};return}
   if((S.mode==="paint"||S.mode==="erase")&&S.art==="free"){freeStart(e);return}
   if(S.mode==="paint"||S.mode==="erase"){
     gesture="stroke";act={sx:e.clientX,sy:e.clientY,moved:false,items:null,changed:false};
@@ -1092,8 +1115,10 @@ function drawPins(){
     if(portrait)t.setAttribute("transform","rotate(-90 "+n.x+" "+n.y+")");
     t.textContent=String(i+1);pinG.appendChild(t);
   });
-  $("open-notes").textContent="Notizen ("+notes.length+")";
-  $("mehr-zahl").textContent=String(notes.length);$("mehr-zahl").hidden=!notes.length;
+  $("notiz-zahl").textContent=String(notes.length);$("notiz-zahl").hidden=!notes.length;
+  $("n-knopf").setAttribute("aria-label",notes.length?"Notizen ("+notes.length+")":"Notiz setzen");
+  $("n-knopf").title=notes.length?"Notizen ("+notes.length+")":"Notiz setzen";
+  if($("n-menu").classList.contains("open")){if(notes.length)notizMenuZeichnen();else notizZu()}
 }
 function show(id,on){$(id).classList.toggle("open",on)}
 var pend=null;
@@ -1110,11 +1135,11 @@ $("edit-save").addEventListener("click",function(){
   if(!t){$("note-err").textContent="Schreib erst einen Satz in das Feld.";return}
   var nw={id:newId(),ts:Date.now(),x:pend.x,y:pend.y,t:t,by:person(S.who).n,d:dstr(0)};
   notes.push(nw);pend=null;putNote(nw);pushOp({k:"note-add",n:JSON.parse(JSON.stringify(nw))});
-  show("sh-edit",false);drawPins();save();say("Notiz "+notes.length+" gespeichert.",true);
+  show("sh-edit",false);S.mode="view";syncButtons();drawPins();save();say("Notiz "+notes.length+" gespeichert. Zum Ansehen zurück.",true);
 });
 function openNotes(hot){
   var box=$("note-list");while(box.firstChild)box.removeChild(box.firstChild);
-  if(!notes.length){var p=document.createElement("p");p.textContent="Wähl oben Notiz und tipp auf eine Stelle im Plan, um die erste Notiz zu setzen.";box.appendChild(p)}
+  if(!notes.length){var p=document.createElement("p");p.textContent="Tipp oben auf den Notiz-Knopf und dann auf eine Stelle im Plan, um die erste Notiz zu setzen.";box.appendChild(p)}
   notes.forEach(function(n,i){
     var row=document.createElement("div");row.className="note"+(i===hot?" hot":"");
     var num=document.createElement("span");num.className="num";num.textContent=String(i+1);
@@ -1130,7 +1155,6 @@ function openNotes(hot){
   });
   show("sh-notes",true);
 }
-$("open-notes").addEventListener("click",function(){openNotes(-1)});
 $("notes-close").addEventListener("click",function(){show("sh-notes",false)});
 
 /* ---------- Zurücksetzen ---------- */
@@ -1176,19 +1200,27 @@ $("reset-go").addEventListener("click",function(){
 /* ---------- Bedienleiste ---------- */
 var HINT={paint:"Mit dem Finger über einen Bereich ziehen. Zwei Finger zoomen und schieben.",
   erase:"Über eine Fläche ziehen, um sie wieder auf offen zu setzen.",
-  note:"Auf eine Stelle tippen, um eine Notiz zu setzen. Eine Notiz anfassen und ziehen versetzt sie.",
-  move:"Eine Notiz anfassen und ziehen versetzt sie. Daneben ziehen schiebt den Plan."};
+  note:"Auf die Stelle im Plan tippen, an die die Notiz soll.",
+  move:"Eine Notiz anfassen und ziehen versetzt sie. Daneben ziehen schiebt den Plan. Fertig? Oben auf Ansehen tippen."};
 function syncButtons(){
   document.querySelectorAll("[data-k]").forEach(function(b){b.setAttribute("aria-pressed",String(S[b.dataset.k]===b.dataset.v))});
-  map.classList.toggle("color",S.view==="color");
+  map.classList.add("color");
   var pe=S.who?person(S.who):{n:"…",c:"transparent"};$("who-name").textContent=pe.n;$("who-dot").style.background=pe.c;
   $("dir-sw").setAttribute("data-d",S.dir);
-  $("view-sw").setAttribute("data-d",S.view);
+  $("view-sw").setAttribute("data-d",ZEIGE_OFFEN?"offen":"gewischt");
+  $("ansicht-name").textContent=ZEIGE_OFFEN?"Ungewischt":"Gewischt";
   $("art-sl").setAttribute("data-pos",S.art==="free"?"1":"0");
+  /* Pinsel: aktiv beim Malen, darunter der Strich in der gewählten Stärke */
+  var bn={all:"Breit",mid:"Mittel",one:"Schmal"}[S.brush];
   $("b-strich").setAttribute("stroke-width",{all:"3.2",mid:"2",one:"1"}[S.brush]);
-  $("b-knopf").setAttribute("aria-label","Strichbreite: "+{all:"Breit",mid:"Mittel",one:"Schmal"}[S.brush]);
-  $("b-knopf").title="Strichbreite: "+{all:"Breit",mid:"Mittel",one:"Schmal"}[S.brush];
-  svg.style.cursor=S.mode==="move"||S.mode==="note"?"grab":"crosshair";
+  $("b-knopf").setAttribute("aria-pressed",String(S.mode==="paint"));
+  $("b-knopf").setAttribute("aria-label","Malen, Strichstärke: "+bn);
+  $("b-knopf").title="Malen, Strichstärke: "+bn;
+  /* Notiz-Knopf: aktiv beim Setzen und beim Bewegen von Notizen */
+  $("n-knopf").setAttribute("aria-pressed",String(S.mode==="note"||S.mode==="move"));
+  $("n-neu").setAttribute("aria-pressed",String(S.mode==="note"));
+  $("n-bewegen").setAttribute("aria-pressed",String(S.mode==="move"));
+  svg.style.cursor=S.mode==="paint"||S.mode==="erase"||S.mode==="note"?"crosshair":"grab";
   ansichtMerken();
 }
 /* Wer man ist, kommt aus der Anmeldung. Mit dem Recht "Fuer andere eintragen" laesst
@@ -1218,24 +1250,60 @@ $("people").addEventListener("click",function(e){
   say("Eingetragen wird jetzt für "+person(S.who).n+".",true);
 });
 document.addEventListener("click",menuZu);
-/* Menü mit den selteneren Knöpfen: Notizen, Umschalten, Herunterladen, Zurücksetzen */
-function mehrZu(){$("mehr-menu").classList.remove("open");$("mehr-knopf").setAttribute("aria-expanded","false")}
-$("mehr-knopf").addEventListener("click",function(e){e.stopPropagation();var auf=!$("mehr-menu").classList.contains("open");$("mehr-menu").classList.toggle("open",auf);$("mehr-knopf").setAttribute("aria-expanded",String(auf));if(auf)$("open-notes").focus()});
-$("mehr-menu").addEventListener("click",function(e){if(e.target.closest("button"))setTimeout(mehrZu,0)});
-document.addEventListener("click",function(e){if(!e.target.closest(".mehr"))mehrZu()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")mehrZu()});
-/* Strichbreite: ein Stift-Knopf, darunter die Auswahl wie ein Menü */
+/* Pinsel: ein Knopf mit dem Strich darunter. Antippen öffnet die drei Strichstärken,
+   die Auswahl schaltet das Malen ein. */
 function breiteZu(){$("b-menu").classList.remove("open");$("b-knopf").setAttribute("aria-expanded","false")}
-$("b-knopf").addEventListener("click",function(e){e.stopPropagation();var auf=!$("b-menu").classList.contains("open");$("b-menu").classList.toggle("open",auf);$("b-knopf").setAttribute("aria-expanded",String(auf));if(auf)$("b-"+S.brush).focus()});
+$("b-knopf").addEventListener("click",function(e){e.stopPropagation();notizZu();var auf=!$("b-menu").classList.contains("open");$("b-menu").classList.toggle("open",auf);$("b-knopf").setAttribute("aria-expanded",String(auf));if(auf)$("b-"+S.brush).focus()});
 $("b-menu").addEventListener("click",function(e){if(e.target.closest("[data-k]"))setTimeout(breiteZu,0)});
 document.addEventListener("click",function(e){if(!e.target.closest(".breite"))breiteZu()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")breiteZu()});
+/* Notizen: ohne Notiz schaltet der Knopf gleich "Notiz setzen" ein. Gibt es schon Notizen,
+   klappt ein Menü auf: Neue Notiz setzen, Notiz bewegen und die Liste mit Löschen. */
+function notizZu(){$("n-menu").classList.remove("open");$("n-knopf").setAttribute("aria-expanded","false")}
+function notizLoeschen(id){
+  var i=noteIdx(id);if(i<0)return;
+  var gone=notes.splice(i,1)[0];
+  putNoteDel(gone.id);pushOp({k:"note-del",n:JSON.parse(JSON.stringify(gone))});
+  drawPins();save();
+  if($("sh-notes").classList.contains("open"))openNotes(-1);
+  say("Notiz "+(i+1)+" ist gelöscht. Rückgängig bringt sie zurück.",false);
+}
+function notizMenuZeichnen(){
+  var box=$("n-liste");while(box.firstChild)box.removeChild(box.firstChild);
+  notes.forEach(function(n,i){
+    var row=document.createElement("div");row.className="note";
+    var num=document.createElement("span");num.className="num";num.textContent=String(i+1);
+    var tx=document.createElement("span");tx.className="tx";tx.setAttribute("role","button");tx.tabIndex=0;
+    var z=document.createElement("span");z.className="zeilen";z.textContent=n.t;tx.appendChild(z);
+    var meta=document.createElement("span");meta.className="meta";meta.textContent=n.by+", "+n.d;tx.appendChild(meta);
+    var auf=function(){notizZu();openNote(i)};
+    tx.addEventListener("click",auf);
+    tx.addEventListener("keydown",function(ev){if(ev.key==="Enter")auf()});
+    var del=document.createElement("button");del.type="button";del.textContent="Löschen";del.setAttribute("aria-label","Notiz "+(i+1)+" löschen");
+    del.addEventListener("click",function(ev){ev.stopPropagation();notizLoeschen(n.id)});
+    row.appendChild(num);row.appendChild(tx);row.appendChild(del);box.appendChild(row);
+  });
+}
+function modusSetzen(m){S.mode=m;syncButtons();save();say(hintFor(),false)}
+$("n-knopf").addEventListener("click",function(e){
+  e.stopPropagation();breiteZu();
+  if(!notes.length){notizZu();modusSetzen("note");return}
+  var auf=!$("n-menu").classList.contains("open");
+  if(auf)notizMenuZeichnen();
+  $("n-menu").classList.toggle("open",auf);$("n-knopf").setAttribute("aria-expanded",String(auf));
+  if(auf)$("n-neu").focus();
+});
+$("n-menu").addEventListener("click",function(e){e.stopPropagation()});
+$("n-neu").addEventListener("click",function(){notizZu();modusSetzen("note")});
+$("n-bewegen").addEventListener("click",function(){notizZu();modusSetzen("move")});
+document.addEventListener("click",function(e){if(!e.target.closest(".notiz"))notizZu()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")notizZu()});
 document.querySelectorAll("[data-k]").forEach(function(b){
   b.addEventListener("click",function(){
     var k=b.dataset.k;if(k==="who")return;S[k]=b.dataset.v;
+    if(k==="brush")S.mode="paint";   /* Strichstärke gewählt: der Pinsel ist aktiv */
     syncButtons();save();
-    if(k==="mode"||k==="art")say(hintFor(),false);
-
+    if(k==="mode"||k==="art"||k==="brush")say(hintFor(),false);
   });
 });
 
@@ -1247,7 +1315,7 @@ try{var th0=localStorage.getItem("hkh-thema");if(th0==="dark"||th0==="light")doc
 /* ---------- Dropdown, Richtungsschalter, Vollbild ---------- */
 
 $("dir-sw").addEventListener("click",function(){S.dir=S.dir==="down"?"right":"down";syncButtons();save();say(hintFor(),false)});
-$("view-sw").addEventListener("click",function(){S.view=S.view==="plan"?"color":"plan";syncButtons();save()});
+$("view-sw").addEventListener("click",offenUmschalten);
 var FULL=false;
 function setFull(on){
   FULL=on;document.documentElement.classList.toggle("fullmap",on);
@@ -1267,20 +1335,17 @@ document.addEventListener("fullscreenchange",function(){if(!document.fullscreenE
    Luecken dazu, in Hellgrau: dann sieht man auf einen Blick, was noch offen ist. */
 function offenUmschalten(){
   ZEIGE_OFFEN=!ZEIGE_OFFEN;
-  $("btn-offen").setAttribute("aria-pressed",String(ZEIGE_OFFEN));
   map.classList.toggle("nuroffen",ZEIGE_OFFEN);renderFree();
   lanes.forEach(render);
-  progress();
-  say(ZEIGE_OFFEN?"Grau ist, was noch nicht gewischt wurde. Das Gewischte ist ausgeblendet.":"Wieder alles zu sehen.",true);
+  progress();syncButtons();
+  say(ZEIGE_OFFEN?"Ungewischte Bereiche: Grau ist, was noch nicht gewischt wurde.":"Gewischte Bereiche: in der Farbe der Person, die gewischt hat.",true);
 }
-$("btn-offen").addEventListener("click",offenUmschalten);
-/* Standard: die nicht gereinigten Bereiche sind gleich beim Öffnen zu sehen */
-$("btn-offen").setAttribute("aria-pressed",String(ZEIGE_OFFEN));
+/* Standard: die ungewischten Bereiche sind gleich beim Öffnen zu sehen */
 map.classList.toggle("nuroffen",ZEIGE_OFFEN);renderFree();
 
-/* ---------- Plan als Bild herunterladen ---------- */
-/* Der Plan im SVG lebt von den Farben der Seite. Fuer das Bild werden sie
-   fest eingetragen, sonst kaeme ein schwarz-weisser Umriss heraus. */
+/* ---------- Farben für den Druck ---------- */
+/* Der Plan im SVG lebt von den Farben der Seite. Für den Druck werden sie
+   fest eingetragen. */
 function bildStil(farbig,v){
   var ink=v("--ink","#14201B"),ink2=v("--ink-2","#55635C"),panel=v("--panel","#F7F9F7");
   var line=v("--line","#C3CCC6"),bahn=v("--plan-track","#DCE3DE"),grau=v("--ungewischt","#A8B2AC");
@@ -1307,60 +1372,9 @@ function bildStil(farbig,v){
     +"#pins text{font-family:sans-serif;fill:"+(farbig?"#2B1B00":ink)+"}"
     +(ZEIGE_OFFEN?"#free{display:none}":"");
 }
-function planBild(){
-  var knopf=$("btn-bild");
-  if(knopf.disabled)return;
-  knopf.disabled=true;
-  say("Das Bild wird erstellt …",false);
-  var fertig=function(){knopf.disabled=false};
-  try{
-    var cs=getComputedStyle(document.documentElement);
-    var v=function(n,e){return (cs.getPropertyValue(n)||"").trim()||e};
-    var farbig=map.classList.contains("color");
-    var klon=svg.cloneNode(true);
-    klon.setAttribute("xmlns",NS);
-    klon.setAttribute("viewBox","0 0 "+W0+" "+H0);
-    klon.setAttribute("width",W0);
-    klon.setAttribute("height",H0);
-    var welt=klon.querySelector("#world");
-    if(welt)welt.removeAttribute("transform");   /* immer quer, egal wie der Plan gerade steht */
-    var stil=document.createElementNS(NS,"style");
-    stil.textContent=bildStil(farbig,v);
-    klon.insertBefore(stil,klon.firstChild);
-    var quelle='<?xml version="1.0" encoding="UTF-8"?>'+new XMLSerializer().serializeToString(klon);
-    var bild=new Image();
-    bild.onload=function(){
-      try{
-        var m=3;   /* dreifache Groesse, damit es auf dem Handy scharf bleibt */
-        var lw=document.createElement("canvas");
-        lw.width=W0*m;lw.height=H0*m;
-        var c=lw.getContext("2d");
-        c.fillStyle=farbig?"#2C3A33":v("--panel","#F7F9F7");
-        c.fillRect(0,0,lw.width,lw.height);
-        c.drawImage(bild,0,0,lw.width,lw.height);
-        lw.toBlob(function(b){
-          if(!b){say("Das Bild konnte nicht erstellt werden.",true);fertig();return}
-          var t=new Date();
-          var zwei=function(n){return (n<10?"0":"")+n};
-          var name="Reinigungsplan-"+t.getFullYear()+"-"+zwei(t.getMonth()+1)+"-"+zwei(t.getDate())+".png";
-          var url=URL.createObjectURL(b);
-          var a=document.createElement("a");
-          a.href=url;a.download=name;
-          document.body.appendChild(a);a.click();a.remove();
-          setTimeout(function(){URL.revokeObjectURL(url)},20000);
-          say("Bild gespeichert: "+name,true);
-          fertig();
-        },"image/png");
-      }catch(e){try{console.error(e)}catch(x){}say("Das Bild konnte nicht erstellt werden.",true);fertig()}
-    };
-    bild.onerror=function(){say("Das Bild konnte nicht erstellt werden.",true);fertig()};
-    bild.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(quelle);
-  }catch(e){try{console.error(e)}catch(x){}say("Das Bild konnte nicht erstellt werden.",true);fertig()}
-}
-$("btn-bild").addEventListener("click",planBild);
 
 /* ---------- Plan drucken ---------- */
-/* Wie beim Herunterladen: der Plan bekommt feste Farben und liegt immer quer.
+/* Der Plan bekommt feste Farben und liegt immer quer.
    Darunter stehen die Farben der Personen und die Notizen. */
 function planDrucken(){
   try{
@@ -1404,12 +1418,12 @@ function planDrucken(){
     setTimeout(function(){window.print()},50);
   }catch(e){try{console.error(e)}catch(x){}say("Der Plan konnte nicht gedruckt werden.",true)}
 }
-$("btn-drucken").addEventListener("click",planDrucken);
+$("drucken").addEventListener("click",planDrucken);
 
 /* ---------- Start ---------- */
 var had=load();
 ansichtLaden();
-if(NUR_ANSEHEN)S.mode="move";
+S.mode="view";
 lanes.forEach(render);renderFree();progress();syncButtons();syncHist();
 orient();
 if(VGEM){V.z=VGEM.z;V.cx=VGEM.cx;V.cy=VGEM.cy;applyView()}
