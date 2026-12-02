@@ -111,7 +111,7 @@ textarea:focus-visible,.tf:focus-visible{outline:3px solid var(--accent);outline
 .hall{fill:var(--panel);stroke:none}
 .floor{fill:none}
 .track{fill:var(--plan-track)}
-.sand,.mat{fill:none}
+.sand,.mat,.flaeche{fill:none}
 .trib{fill:var(--line)}
 .ln{fill:none;stroke:var(--ink-2);stroke-width:.9}
 .ln.thin{stroke-width:.45}
@@ -140,6 +140,7 @@ textarea:focus-visible,.tf:focus-visible{outline:3px solid var(--accent);outline
 .color .track{fill:#B4513E}
 .color .sand{fill:#DCC48E}
 .color .mat{fill:#E7B21C}
+.color .flaeche{fill:#57A683}
 .color .trib{fill:#8C9590}
 .color .ln{stroke:#FFFFFF;stroke-opacity:.9}
 .color .tag{fill:#FFFFFF}
@@ -351,7 +352,7 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
 
   <main class="map" id="map">
     <svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hallenplan von oben">
-      <defs><clipPath id="inf"><path d="M268 93 H552 A80 80 0 0 1 552 253 H268 A80 80 0 0 1 268 93 Z"/></clipPath><clipPath id="outc"><path clip-rule="evenodd" d="M35 6 H675 L687 16 H737 V64 H697 Q703 160 694 255 L681 316 H31 L17 286 L14 226 Q-2 130 19 25 Z M268 60 H552 A113 113 0 0 1 552 286 H268 A113 113 0 0 1 268 60 Z M661 202 L655 277 L640 296 L597 296 L597 276.65 A113 113 0 0 0 661 202 Z M158 303 H563 V315 H158 Z M351 286 H364 V303 H351 Z M159 288.5 H351 V303 H159 Z M364 288.5 H563 V303 H364 Z"/></clipPath><clipPath id="noblk"><path clip-rule="evenodd" d="M-60 -60 H820 V400 H-60 Z M159 288.5 h192 v14.5 h-192 Z M364 288.5 h199 v14.5 h-199 Z M12 160 h87 v76 h-87 Z M117 66 h35 v40 h-35 Z M563 196 h43 v22 h-43 Z"/></clipPath><mask id="freimask" maskUnits="userSpaceOnUse" x="-60" y="-60" width="880" height="460"><rect x="-60" y="-60" width="880" height="460" fill="#fff"/><g id="freemask" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></g></mask><clipPath id="zaunc"><path d="M661 202 L655 277 L640 296 L597 296 L597 276.65 A113 113 0 0 0 661 202 Z"/></clipPath></defs>
+      <defs><clipPath id="inf"><path d="M268 93 H552 A80 80 0 0 1 552 253 H268 A80 80 0 0 1 268 93 Z"/></clipPath><clipPath id="outc"><path clip-rule="evenodd" d="M35 6 H675 L687 16 H737 V64 H697 Q703 160 694 255 L681 316 H31 L17 286 L14 226 Q-2 130 19 25 Z M268 60 H552 A113 113 0 0 1 552 286 H268 A113 113 0 0 1 268 60 Z M661 202 L655 277 L640 296 L597 296 L597 276.65 A113 113 0 0 0 661 202 Z M158 303 H563 V315 H158 Z M351 286 H364 V303 H351 Z M159 288.5 H351 V303 H159 Z M364 288.5 H563 V303 H364 Z"/></clipPath><clipPath id="noblk"><path clip-rule="evenodd" d="M-60 -60 H820 V400 H-60 Z M159 288.5 h192 v14.5 h-192 Z M364 288.5 h199 v14.5 h-199 Z M20 183.5 L84.3 183.5 L81.4 207.7 L69.2 219.7 L35.1 219.7 L22.7 207.7 Z M117 66 h35 v40 h-35 Z M563 196 h43 v22 h-43 Z"/></clipPath><mask id="freimask" maskUnits="userSpaceOnUse" x="-60" y="-60" width="880" height="460"><rect x="-60" y="-60" width="880" height="460" fill="#fff"/><g id="freemask" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></g></mask><clipPath id="zaunc"><path d="M661 202 L655 277 L640 296 L597 296 L597 276.65 A113 113 0 0 0 661 202 Z"/></clipPath></defs>
       <g id="world">
         <path class="hall" id="hallp" d="M35 6 H675 L687 16 H737 V64 H697 Q703 160 694 255 L681 316 H31 L17 286 L14 226 Q-2 130 19 25 Z"/>
         <rect class="trib" x="160" y="8" width="520" height="6"/>
@@ -360,15 +361,11 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
         <path class="floor" d="M268 93 H552 A80 80 0 0 1 552 253 H268 A80 80 0 0 1 268 93 Z"/>
         <rect class="track" x="119" y="60" width="31" height="254"/>
         <rect class="mat" x="117" y="66" width="35" height="40"/>
-        <rect class="mat" x="12" y="160" width="87" height="76"/>
+        <path class="flaeche" d="M20 183.5 L84.3 183.5 L81.4 207.7 L69.2 219.7 L35.1 219.7 L22.7 207.7 Z"/>
         <rect class="track" x="200" y="137" width="339" height="53"/>
         <rect class="track" x="358" y="111" width="231" height="7.5"/>
-        <rect class="mat" x="314" y="98" width="44" height="33"/>
         <rect class="track" x="252" y="201" width="311" height="13.5"/>
         <rect class="sand" x="563" y="196" width="43" height="22"/>
-        <rect class="mat" x="250" y="100" width="63" height="31"/>
-        <rect class="mat" x="250" y="192" width="61" height="36.5"/>
-        <rect class="mat" x="314" y="192" width="43" height="36.5"/>
         <rect class="trib" x="161" y="289.5" width="58" height="12.5"/><rect class="trib" x="228" y="289.5" width="58" height="12.5"/><rect class="trib" x="295" y="289.5" width="58" height="12.5"/><rect class="trib" x="362" y="289.5" width="58" height="12.5"/><rect class="trib" x="429" y="289.5" width="58" height="12.5"/><rect class="trib" x="496" y="289.5" width="58" height="12.5"/>
         <g id="lanes" fill="none" stroke="none"></g>
         <g id="paint" fill="none" clip-path="url(#noblk)" mask="url(#freimask)"></g>
@@ -384,21 +381,17 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
           <rect class="ln" x="119" y="60" width="31" height="254"/>
           <path class="ln thin" d="M126.75 60 V314 M134.5 60 V314 M142.25 60 V314"/>
           <rect class="ln dash" x="117" y="66" width="35" height="40"/>
-          <rect class="ln dash" x="12" y="160" width="87" height="76"/>
-          <circle class="ln dash" cx="36" cy="142" r="6"/><circle class="ln dash" cx="42" cy="102" r="6"/><circle class="ln dash" cx="24" cy="122" r="6"/><circle class="ln dash" cx="76" cy="132" r="6"/>
+          <!-- Wurfbereich am Kopfende, nach dem Hallenplan: Wurfkreise, Käfig, Sektor und die bestehende Trainingsfläche -->
+          <path class="ln dash" d="M20 183.5 L84.3 183.5 L81.4 207.7 L69.2 219.7 L35.1 219.7 L22.7 207.7 Z"/><path class="ln thin" d="M91.8 162.2 L8.7 162.2"/><path class="ln thin" d="M35.1 219.7 L69.2 219.7 L81.4 207.7 L22.7 207.7 Z"/><path class="ln thin" d="M22.7 207.7 L16.9 157.7"/><path class="ln thin" d="M10.5 144.5 L10.5 129.5"/><path class="ln thin" d="M34.7 115.6 L20.2 117.4 L10.5 129.5"/><path class="ln thin" d="M48.5 153.9 L50.8 139.5"/><path class="ln thin" d="M34.7 115.6 L47.1 125.2 L50.8 139.5"/><path class="ln thin" d="M10.5 144.5 L16.9 157.7"/><path class="ln thin" d="M34.3 170.2 L26.4 107.4"/><path class="ln thin" d="M81.4 207.7 L84.3 183.5 L20 183.5"/><path class="ln thin" d="M39 149.4 L24.3 151"/><path class="ln thin" d="M29.6 133.4 L83.2 191.5"/><path class="ln thin" d="M37.4 132.4 L21.7 134.4"/><path class="ln thin" d="M86.8 60.5 L73.9 156.5 L79.3 157.1"/><path class="ln thin" d="M49.2 153.2 L52.4 153.7 L55.1 154.8 L58.3 155.7 L61.3 156.3 L64.5 156.7 L67.6 157 L70.8 156.8 L73.9 156.5"/><path class="ln thin" d="M68.8 111.8 L79.7 209.5"/><path class="ln thin" d="M68.8 111.8 L49.2 153.2"/><path class="ln thin" d="M71 183.5 L71 173.8 L34.3 173.8 L34.3 183.5 Z"/><circle class="ln" cx="27.4" cy="116.5" r="5.4"/><circle class="ln" cx="31.7" cy="150.2" r="5.4"/><circle class="ln" cx="29.5" cy="133.3" r="6.7"/><circle class="ln" cx="85.8" cy="133.5" r="5.4"/>
           <rect class="ln" x="358" y="111" width="231" height="7.5"/>
-          <rect class="ln" x="314" y="98" width="44" height="33"/>
           <rect class="ln" x="252" y="201" width="311" height="13.5"/>
           <path class="ln thin" d="M252 207.75 H563"/>
           <rect class="ln" x="563" y="196" width="43" height="22"/>
-          <rect class="ln" x="250" y="100" width="63" height="31"/>
-          <rect class="ln" x="250" y="192" width="61" height="36.5"/>
-          <rect class="ln" x="314" y="192" width="43" height="36.5"/>
           <path class="gate" d="M371.5 111 L375.3 109 V113 Z"/><path class="gate" d="M371.5 118.5 L375.3 116.5 V120.5 Z"/><path class="gate" d="M398.6 111 L402.4 109 V113 Z"/><path class="gate" d="M398.6 118.5 L402.4 116.5 V120.5 Z"/><path class="gate" d="M425.7 111 L429.5 109 V113 Z"/><path class="gate" d="M425.7 118.5 L429.5 116.5 V120.5 Z"/><path class="gate" d="M452.2 111 L456 109 V113 Z"/><path class="gate" d="M452.2 118.5 L456 116.5 V120.5 Z"/><path class="gate" d="M441.1 201 L437.3 199 V203 Z"/><path class="gate" d="M441.1 207.75 L437.3 205.75 V209.75 Z"/><path class="gate" d="M467.9 201 L464.1 199 V203 Z"/><path class="gate" d="M467.9 207.75 L464.1 205.75 V209.75 Z"/><path class="gate" d="M494.7 201 L490.9 199 V203 Z"/><path class="gate" d="M494.7 207.75 L490.9 205.75 V209.75 Z"/><path class="gate" d="M521.5 201 L517.7 199 V203 Z"/><path class="gate" d="M521.5 207.75 L517.7 205.75 V209.75 Z"/><path class="gate" d="M548.3 201 L544.5 199 V203 Z"/><path class="gate" d="M548.3 207.75 L544.5 205.75 V209.75 Z"/>
         </g>
         <g>
           <rect class="wall" x="159" y="288.5" width="192" height="14.5"/><rect class="wall" x="364" y="288.5" width="199" height="14.5"/>
-          <path class="fence" d="M661 202 L655 277 L640 296 L597 296 M597 284 L597 276.65"/><path class="zgate" d="M597 296 L589 289"/><path class="wpan" d="M24 84.6 H80 V87.4 H26.8 V112 H24 Z"/><rect class="wpan" x="99" y="84.6" width="12" height="2.8"/><circle class="pil" cx="114" cy="80.5" r="2.6"/><circle class="pil" cx="676" cy="78" r="2.6"/><circle class="pil" cx="676" cy="103" r="2.6"/><circle class="pil" cx="676" cy="128" r="2.6"/><circle class="pil" cx="676" cy="153" r="2.6"/><circle class="pil" cx="676" cy="178" r="2.6"/><circle class="pil" cx="661" cy="202" r="2.6"/><circle class="pil" cx="658" cy="240" r="2.6"/><circle class="pil" cx="655" cy="277" r="2.6"/><circle class="pil" cx="640" cy="296" r="2.6"/><circle class="pil" cx="618.5" cy="296" r="2.6"/><circle class="pil" cx="597" cy="296" r="2.6"/>
+          <path class="fence" d="M661 202 L655 277 L640 296 L597 296 M597 284 L597 276.65"/><path class="zgate" d="M597 296 L589 289"/><rect class="wpan" x="11.7" y="82.9" width="48.6" height="2.4"/><rect class="wpan" x="85.2" y="82.9" width="15.8" height="2.4"/><circle class="pil" cx="109.2" cy="84.1" r="2.6"/><circle class="pil" cx="100.4" cy="162" r="2.6"/><circle class="pil" cx="109.2" cy="237.1" r="2.6"/><circle class="pil" cx="676" cy="78" r="2.6"/><circle class="pil" cx="676" cy="103" r="2.6"/><circle class="pil" cx="676" cy="128" r="2.6"/><circle class="pil" cx="676" cy="153" r="2.6"/><circle class="pil" cx="676" cy="178" r="2.6"/><circle class="pil" cx="661" cy="202" r="2.6"/><circle class="pil" cx="658" cy="240" r="2.6"/><circle class="pil" cx="655" cy="277" r="2.6"/><circle class="pil" cx="640" cy="296" r="2.6"/><circle class="pil" cx="618.5" cy="296" r="2.6"/><circle class="pil" cx="597" cy="296" r="2.6"/>
           <path class="gate" d="M479.5 71.0 L483.3 69.0 L483.3 73.0 Z"/><path class="gate" d="M479.5 65.5 L483.3 63.5 L483.3 67.5 Z"/><path class="gate" d="M540.3 93.0 L544.1 91.0 L544.1 95.0 Z"/><path class="gate" d="M540.3 87.5 L544.1 85.5 L544.1 89.5 Z"/><path class="gate" d="M540.3 82.0 L544.1 80.0 L544.1 84.0 Z"/><path class="gate" d="M268.3 93.0 L272.1 91.0 L272.1 95.0 Z"/><path class="gate" d="M268.3 87.5 L272.1 85.5 L272.1 89.5 Z"/><path class="gate" d="M268.3 82.0 L272.1 80.0 L272.1 84.0 Z"/><path class="gate" d="M284.3 253.0 L280.5 255.0 L280.5 251.0 Z"/><path class="gate" d="M284.3 258.5 L280.5 260.5 L280.5 256.5 Z"/><path class="gate" d="M284.3 264.0 L280.5 266.0 L280.5 262.0 Z"/><path class="gate" d="M284.3 275.0 L280.5 277.0 L280.5 273.0 Z"/><path class="gate" d="M284.3 280.5 L280.5 282.5 L280.5 278.5 Z"/><path class="gate" d="M553.6 253.0 L549.8 255.0 L549.8 251.0 Z"/><path class="gate" d="M553.6 258.5 L549.8 260.5 L549.8 256.5 Z"/><path class="gate" d="M553.6 264.0 L549.8 266.0 L549.8 262.0 Z"/><path class="gate" d="M553.6 275.0 L549.8 277.0 L549.8 273.0 Z"/><path class="gate" d="M553.6 280.5 L549.8 282.5 L549.8 278.5 Z"/><path class="gate" d="M209.4 89.5 L211.4 85.7 L213.7 89.0 Z"/><path class="gate" d="M206.3 84.9 L208.4 81.2 L210.6 84.5 Z"/><path class="gate" d="M169.6 200.1 L166.8 197.0 L170.6 196.0 Z"/><path class="gate" d="M164.3 201.5 L161.4 198.3 L165.3 197.3 Z"/><path class="gate" d="M647.2 209.6 L647.6 213.9 L643.9 212.4 Z"/><path class="gate" d="M652.3 211.7 L652.7 215.9 L649.0 214.4 Z"/>
         </g>
         <g id="free" clip-path="url(#noblk)"></g>
@@ -521,8 +514,10 @@ var NUR_ANSEHEN=window.HKH_TABLETT===true; /* Pausenraum-Tablett: nur ansehen, n
 function inHall(p){try{var pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y;return hallEl.isPointInFill(pt)}catch(e){return p.x>=6&&p.x<=697&&p.y>=6&&p.y<=315}}
 var ZAUN=[[661,202],[655,277],[640,296],[597,296],[597,276.65],[620,264],[645,238]];
 function inPoly(p,q){var c=false;for(var i=0,j=q.length-1;i<q.length;j=i++){var a=q[i],b=q[j];if((a[1]>p.y)!==(b[1]>p.y)&&p.x<(b[0]-a[0])*(p.y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-var BLOCK=[[159, 288.5, 192, 14.5], [364, 288.5, 199, 14.5], [12, 160, 87, 76], [117, 66, 35, 40], [563, 196, 43, 22]];
-function blocked(p){for(var i=0;i<BLOCK.length;i++){var b=BLOCK[i];if(p.x>=b[0]&&p.x<=b[0]+b[2]&&p.y>=b[1]&&p.y<=b[1]+b[3])return true}return false}
+var BLOCK=[[159, 288.5, 192, 14.5], [364, 288.5, 199, 14.5], [117, 66, 35, 40], [563, 196, 43, 22]];
+/* Bestehende Trainingsfläche im Wurfbereich (Form nach dem Hallenplan): wird nicht gewischt */
+var BLOCK_FLAECHEN=[[[20,183.5],[84.3,183.5],[81.4,207.7],[69.2,219.7],[35.1,219.7],[22.7,207.7]]];
+function blocked(p){for(var i=0;i<BLOCK.length;i++){var b=BLOCK[i];if(p.x>=b[0]&&p.x<=b[0]+b[2]&&p.y>=b[1]&&p.y<=b[1]+b[3])return true}for(var j=0;j<BLOCK_FLAECHEN.length;j++){if(inPoly(p,BLOCK_FLAECHEN[j]))return true}return false}
 function region(p){
   if(blocked(p))return null;
   if(p.x>=31&&p.x<=731&&p.y>=18&&p.y<=57)return"gerade";
@@ -640,7 +635,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796207926";
+var ZUGANG="./js/zugang.js?v=1796209745";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -733,7 +728,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe};
-      import("./js/leiste.js?v=1796207926").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796209745").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));
@@ -1355,6 +1350,7 @@ function bildStil(farbig,v){
     +".track{fill:"+(farbig?"#B4513E":bahn)+"}"
     +".sand{fill:"+(farbig?"#DCC48E":"none")+"}"
     +".mat{fill:"+(farbig?"#E7B21C":"none")+"}"
+    +".flaeche{fill:"+(farbig?"#57A683":"none")+"}"
     +".trib{fill:"+(farbig?"#8C9590":line)+"}"
     +".ln{fill:none;stroke:"+(farbig?"#FFFFFF":ink2)+";stroke-width:.9"+(farbig?";stroke-opacity:.9":"")+"}"
     +".ln.thin{stroke-width:.45}.ln.dash{stroke-dasharray:3 2}"
