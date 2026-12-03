@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796247117">
-<link rel="modulepreload" href="./js/leiste.js?v=1796247117">
+<link rel="modulepreload" href="./js/zugang.js?v=1796290277">
+<link rel="modulepreload" href="./js/leiste.js?v=1796290277">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -34,10 +34,16 @@
 body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:calc(16px + var(--schrift-plus,0px)); line-height:1.4}
 .wrap{max-width:none; margin:0 auto; padding:0 clamp(16px, 2vw, 40px) 40px}
 .kopf{display:flex; align-items:center; gap:12px; padding-top:24px}
+/* Kopfzeile wie im Reinigungsplan: Logo 12 px vom Rand oben und links, auf jeder Seite und jeder Breite gleich.
+   Die Zeile reicht dafür über die ganze Fensterbreite, auch wenn der Inhalt darunter mittig steht. */
+.wrap{padding-left:12px; padding-right:12px}
+.wrap > .kopf > .logo-link{align-self:flex-start; align-items:flex-start; flex-shrink:1; min-width:0}
+.wrap > .kopf > .logo-link .hkh-marke{min-width:0}
+.wrap > .kopf{padding-top:var(--kopf-oben, 12px); padding-left:12px; padding-right:12px; margin-left:calc((100% - 100vw + var(--sb, 0px)) / 2); margin-right:calc((100% - 100vw + var(--sb, 0px)) / 2)}
 .hkh-kopf{display:inline-flex; align-items:center; gap:10px; min-width:0; flex:none; text-decoration:none; color:inherit; border-radius:6px}
 .hkh-kopf img{flex:none; display:block; height:34px; width:auto}
 .hkh-marke{display:flex; flex-direction:column; gap:2px; margin:0; font-family:var(--body); font-size:calc(13px + var(--schrift-plus,0px)); font-weight:500; line-height:1.15; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2)}
-h1{margin:22px 0 4px; font-family:var(--display); font-weight:600; font-size:calc(clamp(32px, 8vw, 44px) + var(--schrift-plus,0px)); line-height:1}
+h1{margin:16px 0 4px; font-family:var(--display); font-weight:600; font-size:calc(clamp(32px, 8vw, 44px) + var(--schrift-plus,0px)); line-height:1}
 .muted{margin:0; font-size:calc(15px + var(--schrift-plus,0px)); color:var(--ink-2)}
 .knopf{font:inherit; font-size:calc(15px + var(--schrift-plus,0px)); font-weight:600; min-height:42px; padding:8px 16px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-decoration:none}
 .knopf.primaer{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
@@ -47,7 +53,7 @@ h1{margin:22px 0 4px; font-family:var(--display); font-weight:600; font-size:cal
 button:focus-visible, a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
 .leiste{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0 12px}
 .titelzeile{display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin:22px 0 14px}
-.titelzeile h1{margin:0}
+.titelzeile h1{margin:0; align-self:flex-start}
 @media (max-width:560px){
   .titelzeile{flex-wrap:nowrap; gap:10px; justify-content:space-between}
   .titelzeile h1{font-size:calc(28px + var(--schrift-plus,0px)); min-width:0}
@@ -240,8 +246,8 @@ html.tablett table.plan{min-width:0}
 </div>
 
 <script type="module">
-import { db, ref, get, set, onValue, sitzung, darf, darfZusatz, istRechteFehler } from "./js/zugang.js?v=1796247117";
-import { leisteStarten } from "./js/leiste.js?v=1796247117";
+import { db, ref, get, set, onValue, sitzung, darf, darfZusatz, istRechteFehler } from "./js/zugang.js?v=1796290277";
+import { leisteStarten } from "./js/leiste.js?v=1796290277";
 
 const $ = (id) => document.getElementById(id);
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

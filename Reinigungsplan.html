@@ -271,7 +271,13 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
 .hkh-kopf img{flex:none; display:block; height:34px !important; width:auto}
 .hkh-marke{display:flex; flex-direction:column; gap:2px; margin:0; font-family:Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; font-size:calc(13px + var(--schrift-plus,0px)); font-weight:500; line-height:1.15; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2)}
 #app .top{align-items:flex-start !important}
-#app .top .brand{flex-direction:column; align-items:flex-start; gap:8px}
+/* Logo 12 px vom Rand oben und links, wie auf allen anderen Seiten */
+#app .top{padding-top:12px; padding-left:12px}
+#app .top .logo-link{align-items:flex-start}
+#app .top .hkh-marke span{white-space:nowrap}
+#app .top .hr{flex:0 1 auto; min-width:0; padding-top:2px}
+#app .top #prog{text-align:right; overflow-wrap:anywhere}
+#app .top .brand{flex-direction:column; align-items:flex-start; gap:22px}
 #app .top h1{font-size:calc(clamp(32px, 8vw, 44px) + var(--schrift-plus,0px)); white-space:normal; flex:none; overflow:visible}
 @media (max-height:520px){ #app .top h1{font-size:calc(22px + var(--schrift-plus,0px))} #app .top .brand{flex-direction:row; align-items:center; gap:12px} }
 /* Die Knöpfe zum Zoomen und Drehen liegen in einer Leiste unter dem Plan, nicht mehr darauf */
@@ -570,6 +576,7 @@ cols(10,597,661,200,296,"zaun","zaun","Eingezäunter Bereich","zaunc");
 rows(2,6,18,35,675,"tribuene","out","Streifen an der Tribüne","outc");
 cols(3,14,31,18,57,"rand-links","out","Rand links neben der Sprintgerade","outc");
 cols(5,704,737,16,64,"ecke-rechts","out","Ecke oben rechts","outc");
+cols(4,675,704,6,18,"ecke-oben","out","Ecke oben rechts an der Tribüne","outc");
 rows(1,57,60,119,150,"anlauf-kopf","anlauf","Streifen über der Anlaufbahn",null);
 function near(l,p){var b=null,bd=1e9;for(var i=0;i<l.pts.length;i++){var q=l.pts[i],d=(q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y);if(d<bd){bd=d;b=q}}return{s:b.s,dist:Math.sqrt(bd)}}
 function key(v){return v?v.p+"|"+v.d:""}
@@ -634,7 +641,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796247117";
+var ZUGANG="./js/zugang.js?v=1796290277";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -727,7 +734,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe};
-      import("./js/leiste.js?v=1796247117").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796290277").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));

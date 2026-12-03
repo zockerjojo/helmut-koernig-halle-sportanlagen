@@ -23,6 +23,15 @@ export { ref, get, set, update, onValue, remove };
 export const istRechteFehler = (err) => /permission[_ ]denied/i.test(`${err?.code ?? ""} ${err?.message ?? ""}`);
 
 /* Die Bereiche, für die es ein Recht gibt. Der Schlüssel steht so auch in der Datenbank. */
+/* Breite der Bildlaufleiste als CSS-Wert --sb. Damit steht die Kopfzeile auf jeder Seite genau 12 px vom Rand. */
+function bildlaufBreite() { document.documentElement.style.setProperty("--sb", Math.max(0, window.innerWidth - document.documentElement.clientWidth) + "px"); }
+if (typeof window !== "undefined" && document?.documentElement) {
+  bildlaufBreite();
+  window.addEventListener("resize", bildlaufBreite);
+  window.addEventListener("load", bildlaufBreite);
+  try { new ResizeObserver(bildlaufBreite).observe(document.documentElement); } catch (e) {}
+}
+
 export const BEREICHE = [
   { id: "reinigung", name: "Hallenreinigung", seite: "./Reinigungsplan", zusatz: "Gereinigte Bereiche eintragen und einsehen" },
   { id: "sportanlagen", name: "Einstellungen Sportanlagen", seite: "./Sportanlagen", zusatz: "Status der Anlagen und der Tribüne einstellen" },
@@ -161,6 +170,11 @@ async function personSitzung(user) {
     throw err;
   }
   if (!b || b.gesperrt === true) return null;
+  /* Passwort geändert, zurückgesetzt oder alle Geräte abgemeldet: Dieses Gerät gilt nicht mehr. */
+  if (b.code !== eintrag.code || (typeof b.stand === "number" && typeof eintrag.seit === "number" && b.stand > eintrag.seit)) {
+    await remove(ref(db, `geraete/${user.uid}`)).catch(() => {});
+    return null;
+  }
   const rechte = b.rechte ?? {};
   merken(true);
   return {
@@ -169,6 +183,7 @@ async function personSitzung(user) {
     istAdmin: rechte.admin === true,
     name: b.name ?? "",
     farbe: b.farbe ?? "#55635C",
+    mussAendern: b.neu === true,
     rechte: { ...rechte, arbeitsplan_tun: rechte.arbeitsplan_tun ?? {}, veranstaltung_tun: rechte.veranstaltung_tun ?? {}, reinigung_tun: rechte.reinigung_tun ?? {}, sportanlagen_tun: rechte.sportanlagen_tun ?? {}, dienstplan_tun: rechte.dienstplan_tun ?? {}, arbeitszeit_tun: rechte.arbeitszeit_tun ?? {} },
   };
 }

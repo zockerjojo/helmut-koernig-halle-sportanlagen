@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796247117">
-<link rel="modulepreload" href="./js/leiste.js?v=1796247117">
-<link rel="modulepreload" href="./js/feier.js?v=1796247117">
+<link rel="modulepreload" href="./js/zugang.js?v=1796290277">
+<link rel="modulepreload" href="./js/leiste.js?v=1796290277">
+<link rel="modulepreload" href="./js/feier.js?v=1796290277">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -33,6 +33,14 @@
 body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.4}
 .wrap{max-width:900px; margin:0 auto; padding:0 20px 40px}
 .kopf{display:flex; justify-content:space-between; align-items:center; gap:12px 16px; flex-wrap:wrap; padding-top:24px}
+/* Kopfzeile wie im Reinigungsplan: Logo 12 px vom Rand oben und links, auf jeder Seite und jeder Breite gleich.
+   Die Zeile reicht dafür über die ganze Fensterbreite, auch wenn der Inhalt darunter mittig steht. */
+.wrap{padding-left:12px; padding-right:12px}
+.wrap > .kopf > .logo-link{align-self:flex-start; align-items:flex-start; flex-shrink:1; min-width:0}
+.wrap > .kopf > .logo-link .hkh-marke{min-width:0}
+/* Überschrift auf derselben Höhe wie auf den anderen Seiten */
+.wrap h1{margin-top:2px}
+.wrap > .kopf{padding-top:var(--kopf-oben, 12px); padding-left:12px; padding-right:12px; margin-left:calc((100% - 100vw + var(--sb, 0px)) / 2); margin-right:calc((100% - 100vw + var(--sb, 0px)) / 2)}
 .marke{font-family:var(--display); font-weight:600; font-size:24px; line-height:1; letter-spacing:.04em; text-transform:uppercase}
 .kopf-knoepfe{display:flex; gap:10px; flex:none; align-items:center}
 .rund-knopf{display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation}
@@ -268,7 +276,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
       <div class="feld voll-nur">Farbe des Benutzers
         <div class="farben" id="f-farben"></div>
       </div>
-      <label class="feld voll-nur">Code, den er immer benutzen kann
+      <label class="feld voll-nur"><span id="f-code-titel">Startpasswort</span>
         <span class="feld-eingabe">
           <input id="f-code" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="letter-spacing:.1em">
         </span>
@@ -375,10 +383,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796247117";
-import { leisteStarten } from "./js/leiste.js?v=1796247117";
-import { verlaufPaar } from "./js/dienst.js?v=1796247117";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796247117";
+} from "./js/zugang.js?v=1796290277";
+import { leisteStarten } from "./js/leiste.js?v=1796290277";
+import { verlaufPaar } from "./js/dienst.js?v=1796290277";
+import { pruefsumme } from "./js/passwort.js?v=1796290277";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796290277";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -468,12 +477,42 @@ function horchen() {
     onValue(ref(db, "namen"), (s) => { namenListe = s.val() ?? {}; zeichneListeNurAnimation(); }, fehlerAnzeigen);
     return;
   }
-  onValue(ref(db, "benutzer"), (s) => { benutzer = s.val() ?? {}; zeichneListe(); }, fehlerAnzeigen);
+  onValue(ref(db, "benutzer"), (s) => { benutzer = s.val() ?? {}; zeichneListe(); pwAbgleichen(); }, fehlerAnzeigen);
+  onValue(ref(db, "passwoerter"), (s) => { pwListe = s.val() ?? {}; pwAbgleichen(); }, (err) => console.error(err));
   onValue(ref(db, "geraete"), (s) => { geraete = s.val() ?? {}; zeichneListe(); }, fehlerAnzeigen);
   onValue(ref(db, "arbeitszeit/personen"), (s) => { zeitAn = s.val() ?? {}; zeichneListe(); }, () => {});
   onValue(ref(db, "sicherungen"), (s) => { sicherungen = s.val() ?? {}; zeichneSicherungen(); }, () => {});
   onValue(ref(db, "besuche"), (s) => zeichneBesucher(s.val() ?? {}), () => {});
   tabletsStarten();
+}
+
+/* ---- Passwörter ---- */
+/* Startpasswort anzeigen; beim eigenen Eintrag das eigene Passwort. */
+const startOder = (b, selbst) => String((selbst ? b?.code : (b?.startcode ?? b?.code)) || "");
+function pwStand(b) {
+  if (b.neu === true) return "Muss beim nächsten Anmelden ein eigenes Passwort festlegen.";
+  if (b.startcode && b.code !== b.startcode) return "Hat ein eigenes Passwort.";
+  return "Meldet sich mit dem Startpasswort an.";
+}
+/* passwoerter/<Prüfsumme> → Benutzer, für jedes eigene Passwort und jedes Startpasswort.
+   Damit kann sich kein Mitarbeiter ein Passwort aussuchen, das schon jemand anderes hat. */
+let pwListe = null, pwLaeuft = false, pwNochmal = false;
+async function pwAbgleichen() {
+  if (nurAnimation || pwListe === null) return;
+  if (pwLaeuft) { pwNochmal = true; return; }
+  pwLaeuft = true;
+  try {
+    const soll = {};
+    for (const [bid, b] of Object.entries(benutzer)) {
+      for (const c of [b.startcode, b.code]) if (c) soll[await pruefsumme(c)] = bid;
+    }
+    const werte = {};
+    for (const [h, bid] of Object.entries(soll)) if (pwListe[h] !== bid) werte[`passwoerter/${h}`] = bid;
+    for (const h of Object.keys(pwListe)) if (!(h in soll)) werte[`passwoerter/${h}`] = null;
+    if (Object.keys(werte).length) await update(ref(db), werte);
+  } catch (err) { console.error(err); }
+  pwLaeuft = false;
+  if (pwNochmal) { pwNochmal = false; pwAbgleichen(); }
 }
 
 /* ---- Hallen: HKH und ESZ haben jede ihre eigenen Benutzer ---- */
@@ -585,17 +624,26 @@ function zeichneListe() {
         <svg class="pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </summary>
       <div class="inhalt">
-        <div class="code">Code <code data-code="${esc(b.bid)}">${"•".repeat(Math.min(14, (b.code || "").length || 8))}</code>
+        <div class="code">${selbst ? "Passwort" : "Startpasswort"} <code data-code="${esc(b.bid)}">${"•".repeat(Math.min(14, (startOder(b, selbst)).length || 8))}</code>
           <button class="knopf klein" type="button" data-zeigen="${esc(b.bid)}">Anzeigen</button>
         </div>
+        ${selbst ? "" : `<p class="muted pw-stand" style="font-size:14px">${pwStand(b)}</p>`}
         ${rechteAkte(b)}
         <p class="muted" style="font-size:14px">${n === 1 ? "1 Gerät angemeldet" : n + " Geräte angemeldet"}${selbst ? " · Das bist du." : ""}</p>
         <label class="kreuz zeit-schalter"><input type="checkbox" data-zeit="${esc(b.bid)}"${zeitAn[b.bid] === true ? " checked" : ""}><span class="txt"><strong>Arbeitszeiterfassung</strong></span></label>
         <div class="aktionen">
           <button class="knopf klein sym-knopf" type="button" data-bearbeiten="${esc(b.bid)}" title="Bearbeiten" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /> <path d="M13.5 6.5l4 4" /></svg></button>
+          <button class="knopf klein sym-knopf" type="button" data-pwzurueck="${esc(b.bid)}"${selbst ? " disabled" : ""} title="Passwort zurücksetzen" aria-label="Passwort auf das Startpasswort zurücksetzen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z"/><path d="M15 9h.01"/></svg></button>
           <button class="knopf klein sym-knopf" type="button" data-abmelden="${esc(b.bid)}"${selbst || n === 0 ? " disabled" : ""} title="Alle Geräte abmelden${n ? ` (${n} angemeldet)` : ""}" aria-label="Alle Geräte abmelden${n ? `, ${n} angemeldet` : ""}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" /> <path d="M9 12h12l-3 -3" /> <path d="M18 15l3 -3" /></svg>${n ? `<span class="sym-zahl">${n}</span>` : ""}</button>
           <button class="knopf klein sym-knopf ${b.gesperrt ? "primaer" : "gefahr"}" type="button" data-sperre="${esc(b.bid)}"${selbst ? " disabled" : ""} title="${b.gesperrt ? "Code wieder freigeben" : "Code sperren"}" aria-label="${b.gesperrt ? "Code wieder freigeben" : "Code sperren"}">${b.gesperrt ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -6" /> <path d="M11 16a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M8 11v-5a4 4 0 0 1 8 0" /></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /> <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /> <path d="M8 11v-4a4 4 0 1 1 8 0v4" /></svg>'}</button>
           <button class="knopf klein gefahr sym-knopf" type="button" data-loeschen="${esc(b.bid)}"${selbst ? " disabled" : ""} title="Benutzer löschen" aria-label="Benutzer löschen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /> <path d="M6 21v-2a4 4 0 0 1 4 -4h3.5" /> <path d="M22 22l-5 -5" /> <path d="M17 22l5 -5" /></svg></button>
+        </div>
+        <div class="rueckfrage" data-pwfrage="${esc(b.bid)}" hidden>
+          <span>Passwort von ${esc(b.name || "")} auf das Startpasswort zurücksetzen? Alle Geräte werden abgemeldet. Beim nächsten Anmelden muss ein neues Passwort festgelegt werden.</span>
+          <div class="aktionen">
+            <button class="knopf klein" type="button" data-pwnein="${esc(b.bid)}">Abbrechen</button>
+            <button class="knopf klein primaer" type="button" data-pwja="${esc(b.bid)}">Ja, zurücksetzen</button>
+          </div>
         </div>
         <div class="rueckfrage" data-frage="${esc(b.bid)}" hidden>
           <span>Benutzer wirklich löschen? Der Code gilt dann nicht mehr, und alle Geräte verlieren den Zugang.</span>
@@ -666,7 +714,8 @@ $("liste").addEventListener("click", async (e) => {
     const b = benutzer[z.dataset.zeigen];
     const feld = $("liste").querySelector(`[data-code="${z.dataset.zeigen}"]`);
     const sichtbar = z.textContent === "Verbergen";
-    feld.textContent = sichtbar ? "•".repeat(Math.min(14, (b?.code || "").length || 8)) : (b?.code || "—");
+    const wert = startOder(b, z.dataset.zeigen === ich?.bid);
+    feld.textContent = sichtbar ? "•".repeat(Math.min(14, wert.length || 8)) : (wert || "—");
     z.textContent = sichtbar ? "Anzeigen" : "Verbergen";
     return;
   }
@@ -684,6 +733,19 @@ $("liste").addEventListener("click", async (e) => {
     const neu = !(benutzer[bid]?.gesperrt === true);
     await schreiben({ [`benutzer/${bid}/gesperrt`]: neu, [`benutzer/${bid}/stand`]: Date.now() },
       neu ? "Code gesperrt. Alle Geräte sind abgemeldet." : "Code wieder freigegeben.");
+    return;
+  }
+  const pz = e.target.closest("[data-pwzurueck]");
+  if (pz) { $("liste").querySelector(`[data-pwfrage="${pz.dataset.pwzurueck}"]`).hidden = false; return; }
+  const pn = e.target.closest("[data-pwnein]");
+  if (pn) { $("liste").querySelector(`[data-pwfrage="${pn.dataset.pwnein}"]`).hidden = true; return; }
+  const pj = e.target.closest("[data-pwja]");
+  if (pj) {
+    const bid = pj.dataset.pwja, b = benutzer[bid];
+    const start = b?.startcode ?? b?.code;
+    if (!b || !start) return;
+    await schreiben({ [`benutzer/${bid}/code`]: start, [`benutzer/${bid}/startcode`]: start, [`benutzer/${bid}/neu`]: true, [`benutzer/${bid}/stand`]: Date.now() },
+      `Passwort von ${b.name} ist zurückgesetzt. Das Startpasswort gilt wieder.`);
     return;
   }
   const lo = e.target.closest("[data-loeschen]");
@@ -943,7 +1005,9 @@ function formularOeffnen(bid) {
   const selbst = !!bid && bid === ich?.bid;
   $("f-titel").textContent = b ? (nurAnimation ? `Animation von ${b.name}` : `${b.name} bearbeiten`) : "Benutzer hinzufügen";
   $("f-name").value = b?.name ?? "";
-  $("f-code").value = b?.code ?? "";
+  /* Bei anderen steht hier das Startpasswort. Ihr eigenes Passwort zeigt das Admin Panel nicht. */
+  $("f-code").value = selbst ? (b?.code ?? "") : (b?.startcode ?? b?.code ?? "");
+  $("f-code-titel").textContent = selbst ? "Dein Passwort" : "Startpasswort";
   farbe = b?.farbe ?? FARBEN[0];
   farbenZeichnen();
   fHalle = b ? halleVon(b) : HALLE;
@@ -985,7 +1049,7 @@ $("formular").addEventListener("submit", async (e) => {
   const code = $("f-code").value.trim();
   if (!name) { $("f-fehler").textContent = "Bitte einen Namen eintragen."; return; }
   if (code.length < 6) { $("f-fehler").textContent = "Der Code braucht mindestens 6 Zeichen."; return; }
-  const doppelt = Object.entries(benutzer).some(([k, b]) => k !== bearbeite && (b.code || "").toLowerCase() === code.toLowerCase());
+  const doppelt = Object.entries(benutzer).some(([k, b]) => k !== bearbeite && [b.code, b.startcode].some((c) => (c || "").toLowerCase() === code.toLowerCase()));
   if (doppelt) { $("f-fehler").textContent = "Diesen Code hat schon jemand anderes."; return; }
   if (feierGeaendert && !feierLesen()) { feierMeldung("Bitte mindestens einen Text eintragen."); return; }
   const bid = bearbeite || ("b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
@@ -1009,16 +1073,21 @@ $("formular").addEventListener("submit", async (e) => {
     return;
   }
   const rechte = rechteLesen();
+  /* Startpasswort: Neu angelegt oder geändert heißt, beim nächsten Anmelden muss ein eigenes Passwort her.
+     Bleibt es gleich, bleibt auch das eigene Passwort des Mitarbeiters. */
+  const altStart = alt ? (alt.startcode ?? alt.code) : null;
+  const startNeu = !alt || altStart !== code;
   const eintrag = {
-    name, farbe, code, stand: alt?.stand ?? Date.now(),
+    name, farbe, code: startNeu ? code : alt.code, startcode: code, stand: alt?.stand ?? Date.now(),
+    ...(startNeu ? { neu: true } : alt?.neu === true ? { neu: true } : {}),
     gesperrt: alt?.gesperrt === true,
     angelegt: alt?.angelegt ?? Date.now(),
     rechte,
     halle: fHalle,
     ...(typeof alt?.reihe === "number" ? { reihe: alt.reihe } : {}),
   };
-  // Wird der Code geändert, sind die alten Geräte nicht mehr gültig.
-  if (alt && alt.code !== code) eintrag.stand = Date.now();
+  // Wird das Passwort geändert, sind die alten Geräte nicht mehr gültig.
+  if (alt && alt.code !== eintrag.code) eintrag.stand = Date.now();
   $("f-speichern").disabled = true;
   try {
     await update(ref(db), {

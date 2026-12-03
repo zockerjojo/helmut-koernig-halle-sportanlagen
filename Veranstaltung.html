@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796247117">
-<link rel="modulepreload" href="./js/leiste.js?v=1796247117">
-<link rel="modulepreload" href="./js/feier.js?v=1796247117">
-<link rel="modulepreload" href="./js/archiv.js?v=1796247117">
+<link rel="modulepreload" href="./js/zugang.js?v=1796290277">
+<link rel="modulepreload" href="./js/leiste.js?v=1796290277">
+<link rel="modulepreload" href="./js/feier.js?v=1796290277">
+<link rel="modulepreload" href="./js/archiv.js?v=1796290277">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -42,8 +42,19 @@
 body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:calc(16px + var(--schrift-plus,0px)); line-height:1.4}
 .wrap{max-width:900px; margin:0 auto; padding:0 20px 40px}
 .kopf{display:flex; justify-content:space-between; align-items:center; gap:12px 16px; flex-wrap:wrap; padding-top:24px}
+/* Kopfzeile wie im Reinigungsplan: Logo 12 px vom Rand oben und links, auf jeder Seite und jeder Breite gleich.
+   Die Zeile reicht dafür über die ganze Fensterbreite, auch wenn der Inhalt darunter mittig steht. */
+.wrap{padding-left:12px; padding-right:12px}
+.wrap > .kopf > .logo-link{align-self:flex-start; align-items:flex-start; flex-shrink:1; min-width:0}
+.wrap > .kopf > .logo-link .hkh-marke{min-width:0}
+/* Überschrift auf derselben Höhe wie auf den anderen Seiten */
+.wrap h1{margin-top:-4px}
+.wrap > .kopf{padding-top:var(--kopf-oben, 12px); padding-left:12px; padding-right:12px; margin-left:calc((100% - 100vw + var(--sb, 0px)) / 2); margin-right:calc((100% - 100vw + var(--sb, 0px)) / 2)}
 .marke{font-family:var(--display); font-weight:600; font-size:calc(24px + var(--schrift-plus,0px)); line-height:1; letter-spacing:.04em; text-transform:uppercase}
 .kopf-knoepfe{display:flex; gap:10px; flex:none}
+/* „Zur Zeit keine Veranstaltung“: nur die Überschrift, der Rest der Seite bleibt leer */
+#panel.keine > :not(.va-kopf):not(#vorlagen-tafel){display:none !important}
+body.va-keine #filter-knopf{display:none !important}
 .rund-knopf{display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation}
 .rund-knopf:hover{border-color:var(--ink)}
 .rund-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
@@ -309,6 +320,7 @@ html.tablett #alle-zeigen{display:none !important}
   <div class="tafel" id="vorlagen-tafel" style="margin-bottom:12px" hidden>
     <div class="stapel">
       <h2>Veranstaltungen</h2>
+      <div class="reihe" id="vl-keine-reihe" hidden><button class="knopf klein" id="vl-keine" type="button">Zur Zeit keine Veranstaltung</button></div>
       <h3 class="vl-unter" id="vl-neu-titel">Neue Veranstaltung</h3>
       <div class="vl-neu" id="vl-neu">
         <input id="vl-name" type="text" maxlength="60" placeholder="Name der Veranstaltung" aria-label="Name der neuen Veranstaltung" autocomplete="off">
@@ -474,10 +486,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden } from "./js/zugang.js?v=1796247117";
-import { leisteStarten } from "./js/leiste.js?v=1796247117";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796247117";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796247117";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden } from "./js/zugang.js?v=1796290277";
+import { leisteStarten } from "./js/leiste.js?v=1796290277";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796290277";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796290277";
 
 const $ = (id) => document.getElementById(id);
 const darfAufgabe = (s, was, eigen, gemeinsam = false) => darfAufgabeBereich(s, was, eigen, gemeinsam, "veranstaltung");
@@ -2351,9 +2363,16 @@ function vlAktiv() {
 }
 function vaNameZeigen() {
   const a = vlAktiv();
-  $("va-name").textContent = a ? a.name : "Noch keine Veranstaltung";
+  const keine = !a && !!VL.keine;
+  $("va-name").textContent = a ? a.name : keine ? "Zur Zeit keine Veranstaltung" : "Noch keine Veranstaltung";
+  $("panel").classList.toggle("keine", keine);
+  document.body.classList.toggle("va-keine", keine);
+  const kd = darfV("vorlageLaden");
+  $("vl-keine-reihe").hidden = !kd;
+  $("vl-keine").textContent = keine ? "Zur Zeit keine Veranstaltung (ist eingestellt)" : "Zur Zeit keine Veranstaltung";
+  $("vl-keine").disabled = keine;
 }
-const vlAktivSatz = (id, name) => ({ [`${BASIS}/aktiv`]: { id, name, ts: Date.now() } });
+const vlAktivSatz = (id, name) => ({ [`${BASIS}/aktiv`]: { id, name, ts: Date.now() }, [`${BASIS}/keine`]: null });
 const vlNameLesen = () => $("vl-name").value.trim().slice(0, 60);
 const vlDoppelt = (name) => Object.values(VL.liste).some((v) => (v.name || "").toLowerCase() === name.toLowerCase());
 const vlAnhaengeVonBoard = () => Object.values(S.roh).flatMap((e) => vlZeilen(e).filter((z) => z?.art === "anhang" && ANHANG_ID.test(z.anhang || "")).map((z) => z.anhang));
@@ -2379,6 +2398,7 @@ function vlZeichnen() {
 function vlStarten() {
   onValue(ref(db, `${BASIS}/vorlagen`), (snap) => { VL.liste = snap.val() ?? {}; vlZeichnen(); }, () => {});
   onValue(ref(db, `${BASIS}/aktiv`), (snap) => { VL.aktiv = snap.val(); vlZeichnen(); }, () => {});
+  onValue(ref(db, `${BASIS}/keine`), (snap) => { VL.keine = snap.val(); vlZeichnen(); }, () => {});
 }
 async function vlSchreiben(werte, ok) {
   const gut = await schreiben(werte);
@@ -2395,6 +2415,23 @@ $("vorlagen-knopf").addEventListener("click", () => {
   tafel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
 $("vl-zu").addEventListener("click", () => { $("vorlagen-tafel").hidden = true; $("vorlagen-knopf").setAttribute("aria-pressed", "false"); });
+
+/* „Zur Zeit keine Veranstaltung“: die geöffnete Veranstaltung wird vorher gespeichert, dann ist der Plan leer
+   und die Seite zeigt nur noch diesen Satz. Laden oder Anlegen einer Veranstaltung hebt das wieder auf. */
+$("vl-keine").addEventListener("click", async () => {
+  if (!darfV("vorlageLaden")) return;
+  const knopf = $("vl-keine");
+  knopf.disabled = true;
+  await vlAutoJetzt();
+  const alteAnhaenge = vlAnhaengeVonBoard();
+  const werte = { [`${BASIS}/aktiv`]: null, [`${BASIS}/keine`]: Date.now(), ...verlaufPaar("vorlage", "Zur Zeit keine Veranstaltung", null) };
+  Object.keys(S.roh).forEach((alt) => { werte[`${BASIS}/eintraege/${alt}`] = null; });
+  if (await vlSchreiben(werte, "Eingestellt: Zur Zeit keine Veranstaltung.")) {
+    vlWeg(alteAnhaenge);
+    $("vorlagen-tafel").hidden = true; $("vorlagen-knopf").setAttribute("aria-pressed", "false");
+  }
+  vlZeichnen();
+});
 
 /* Neue Veranstaltung: leerer Plan, ohne Rückfrage. Nichts Vorhandenes wird übernommen. */
 $("vl-neu-knopf").addEventListener("click", async () => {

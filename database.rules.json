@@ -390,6 +390,10 @@
           ".validate": false
         }
       },
+      "keine": {
+        ".write": "(auth != null && root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val()) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('veranstaltung').val() === true && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('veranstaltung_tun').child('vorlageSpeichern').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('veranstaltung_tun').child('vorlageLaden').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('veranstaltung_tun').child('vorlageBearbeiten').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('veranstaltung_tun').child('vorlageLoeschen').val() === true))))",
+        ".validate": "newData.isNumber()"
+      },
       "$anderes": {
         ".validate": false
       }
@@ -429,7 +433,7 @@
         },
         "code": {
           ".validate": "newData.isString() && newData.val().length >= 6 && newData.val().length <= 60",
-          ".write": "(auth != null && root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val()) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true))"
+          ".write": "((auth != null && root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val()) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true))) || (auth != null && root.child('geraete').child(auth.uid).child('benutzer').val() === $bid && root.child('benutzer').child($bid).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child($bid).child('gesperrt').val() !== true && (!root.child('benutzer').child($bid).child('stand').exists() || root.child('benutzer').child($bid).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val()) && newData.isString() && newData.val() !== data.val() && newData.val() !== root.child('zugang').child('admin').val() && newData.val() !== data.parent().child('startcode').val())"
         },
         "gesperrt": {
           ".validate": "newData.isBoolean()"
@@ -597,6 +601,13 @@
         },
         "reihe": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+        },
+        "startcode": {
+          ".validate": "newData.isString() && newData.val().length >= 6 && newData.val().length <= 60"
+        },
+        "neu": {
+          ".write": "(auth != null && root.child('geraete').child(auth.uid).child('benutzer').val() === $bid && root.child('benutzer').child($bid).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child($bid).child('gesperrt').val() !== true && (!root.child('benutzer').child($bid).child('stand').exists() || root.child('benutzer').child($bid).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && !newData.exists() && newData.parent().child('code').val() !== data.parent().child('code').val()",
+          ".validate": "newData.isBoolean()"
         },
         "$anderes": {
           ".validate": false
@@ -1116,6 +1127,14 @@
             ".validate": false
           }
         }
+      }
+    },
+    "passwoerter": {
+      ".read": "(auth != null && root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val()) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true))",
+      ".write": "(auth != null && root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val()) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true))",
+      "$h": {
+        ".write": "(auth != null && root.child('geraete').child(auth.uid).child('benutzer').val() !== null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (newData.exists() ? (newData.val() === root.child('geraete').child(auth.uid).child('benutzer').val() && (!data.exists() || data.val() === root.child('geraete').child(auth.uid).child('benutzer').val())) : (!data.exists() || data.val() === root.child('geraete').child(auth.uid).child('benutzer').val()))",
+        ".validate": "$h.matches(/^[0-9a-f]{64}$/) && newData.isString() && newData.val().length <= 60"
       }
     }
   }
