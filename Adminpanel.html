@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796291292">
-<link rel="modulepreload" href="./js/leiste.js?v=1796291292">
-<link rel="modulepreload" href="./js/feier.js?v=1796291292">
+<link rel="modulepreload" href="./js/zugang.js?v=1796293440">
+<link rel="modulepreload" href="./js/leiste.js?v=1796293440">
+<link rel="modulepreload" href="./js/feier.js?v=1796293440">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -383,11 +383,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796291292";
-import { leisteStarten } from "./js/leiste.js?v=1796291292";
-import { verlaufPaar } from "./js/dienst.js?v=1796291292";
-import { pruefsumme } from "./js/passwort.js?v=1796291292";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796291292";
+} from "./js/zugang.js?v=1796293440";
+import { leisteStarten } from "./js/leiste.js?v=1796293440";
+import { verlaufPaar } from "./js/dienst.js?v=1796293440";
+import { pruefsumme } from "./js/passwort.js?v=1796293440";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796293440";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -541,7 +541,13 @@ $("f-halle").addEventListener("click", (e) => {
 });
 
 /* ---- Benutzerliste ---- */
-const geraeteVon = (bid) => Object.values(geraete).filter((g) => g && g.benutzer === bid).length;
+/* Nur Geräte, die wirklich noch angemeldet sind: gleiches Passwort und nicht vor dem letzten
+   „Alle Geräte abmelden“ (stand) angemeldet. Alte Einträge zählen nicht mit. */
+const geraeteVon = (bid) => {
+  const b = benutzer[bid];
+  if (!b || b.gesperrt === true) return 0;
+  return Object.values(geraete).filter((g) => g && g.benutzer === bid && g.code === b.code && (typeof b.stand !== "number" || (typeof g.seit === "number" && g.seit >= b.stand))).length;
+};
 /* Reihenfolge: zuerst die von Hand gesetzte (reihe), sonst nach Namen */
 const nachReihe = (a, b) => (typeof a.reihe === "number" ? a.reihe : 1e9) - (typeof b.reihe === "number" ? b.reihe : 1e9) || (a.name || "").localeCompare(b.name || "", "de", { numeric: true });
 const sortiert = () => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).filter((b) => halleVon(b) === HALLE).sort(nachReihe);
