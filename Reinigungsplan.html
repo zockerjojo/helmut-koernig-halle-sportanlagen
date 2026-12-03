@@ -61,6 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .b:focus-visible,.zb:focus-visible,.ghost:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #people{flex-wrap:wrap}
 #people .b{flex:1 1 40%}
+#people .wtitel{flex:1 1 100%}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .two{display:grid;grid-template-columns:3fr 2fr;gap:8px}
 .two .seg .b{font-size:calc(14px + var(--schrift-plus,0px));padding:6px 4px}
@@ -227,6 +228,8 @@ textarea:focus-visible,.tf:focus-visible{outline:3px solid var(--accent);outline
 .wbtn .car{font-size:calc(11px + var(--schrift-plus,0px));color:var(--ink-2)}
 .wmenu{position:absolute;top:calc(100% + 4px);left:0;z-index:20;display:none;flex-direction:column;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:150px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .wmenu.open{display:flex}
+.wmenu .wtitel{margin:6px 6px 0;font-size:calc(12px + var(--schrift-plus,0px));font-weight:700;letter-spacing:.05em;color:var(--ink-2)}
+.wmenu .wtitel:first-child{margin-top:0}
 .wmenu .b{justify-content:flex-start;flex:none;min-height:38px;font-size:calc(15px + var(--schrift-plus,0px))}
 .switch{position:relative;display:flex;align-items:stretch;width:84px;height:34px;flex:none;padding:0;border:1px solid var(--line);border-radius:17px;background:var(--panel);overflow:hidden}
 .switch .knob{position:absolute;top:0;left:0;width:50%;height:100%;border-radius:17px;background:var(--accent);transition:transform .15s}
@@ -649,7 +652,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796325931";
+var ZUGANG="./js/zugang.js?v=1796329431";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -740,14 +743,14 @@ function startSync(){
         openCode(ich?"Dieser Zugang darf die Hallenreinigung nicht sehen.":"");
         return;
       }
-      S.who=ich.bid||"admin";
-      NAMEN[S.who]={name:ich.name,farbe:ich.farbe};
-      import("./js/leiste.js?v=1796325931").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      S.who=ich.bid||"admin";sync.ich=ich;
+      NAMEN[S.who]={name:ich.name,farbe:ich.farbe,halle:ich.halle};
+      import("./js/leiste.js?v=1796329431").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));
       syncButtons();peopleZeichnen();
-      Z.namen().then(function(n){Object.keys(n||{}).forEach(function(k){NAMEN[k]=n[k]});NAMEN[S.who]={name:ich.name,farbe:ich.farbe};syncButtons();peopleZeichnen();lanes.forEach(render);});
+      Z.namen().then(function(n){Object.keys(n||{}).forEach(function(k){NAMEN[k]=n[k]});NAMEN[S.who]=Object.assign({},n&&n[S.who],{name:ich.name,farbe:ich.farbe,halle:ich.halle});syncButtons();peopleZeichnen();lanes.forEach(render);});
       var db=Z.db,base=sync.base;
       sync.fn=Z;sync.db=db;
       Z.onValue(Z.ref(db,".info/connected"),function(s){sync.conn=s.val()===true;checkLive()});
@@ -1235,16 +1238,22 @@ function syncButtons(){
 /* Wer man ist, kommt aus der Anmeldung. Mit dem Recht "Fuer andere eintragen" laesst
    sich umstellen, in wessen Namen gewischt wird. Die eigenen Rechte bleiben davon unberuehrt. */
 var DARF_VERTRETEN=false,DARF_UEBERMALEN=false;
+/* Die Mitarbeiter unter den Überschriften HKH und ESZ. Die andere Halle nur, wenn in den Einstellungen an. */
 function peopleZeichnen(){
   var ziel=$("people");ziel.innerHTML="";
-  Object.keys(NAMEN).sort(function(a,b){return String(NAMEN[a].name||"").localeCompare(String(NAMEN[b].name||""),"de")}).forEach(function(bid){
-    var p=NAMEN[bid],b=document.createElement("button");
-    b.className="b";b.type="button";b.dataset.who=bid;b.setAttribute("aria-pressed",String(S.who===bid));
-    var d=document.createElement("span");d.className="dot";d.style.background=p.farbe||"#6B7770";
-    b.appendChild(d);b.appendChild(document.createTextNode(p.name||"?"));
-    ziel.appendChild(b);
+  var gruppen=sync.Z&&sync.Z.personenGruppen?sync.Z.personenGruppen(NAMEN,sync.ich,{immer:[S.who]}):[{titel:"",leute:Object.keys(NAMEN).map(function(bid){return{bid:bid,name:NAMEN[bid].name,farbe:NAMEN[bid].farbe}})}];
+  gruppen.forEach(function(g){
+    if(g.titel){var t=document.createElement("p");t.className="wtitel";t.textContent=g.titel;ziel.appendChild(t)}
+    g.leute.forEach(function(p){
+      var b=document.createElement("button");
+      b.className="b";b.type="button";b.dataset.who=p.bid;b.setAttribute("aria-pressed",String(S.who===p.bid));
+      var d=document.createElement("span");d.className="dot";d.style.background=p.farbe||"#6B7770";
+      b.appendChild(d);b.appendChild(document.createTextNode(p.name||"?"));
+      ziel.appendChild(b);
+    });
   });
 }
+window.addEventListener("hkh-andere-halle",function(){peopleZeichnen()});
 function menuZu(){$("people").classList.remove("open");$("who-btn").setAttribute("aria-expanded","false")}
 $("who-btn").addEventListener("click",function(e){
   if(!DARF_VERTRETEN)return;

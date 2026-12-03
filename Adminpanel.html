@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796325931">
-<link rel="modulepreload" href="./js/leiste.js?v=1796325931">
-<link rel="modulepreload" href="./js/feier.js?v=1796325931">
+<link rel="modulepreload" href="./js/zugang.js?v=1796329431">
+<link rel="modulepreload" href="./js/leiste.js?v=1796329431">
+<link rel="modulepreload" href="./js/feier.js?v=1796329431">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -208,7 +208,17 @@ details.klapp > summary::-webkit-details-marker{display:none}
 }
 /* Benutzer als kleine Kästchen nebeneinander, wie in der Zeiterfassung.
    Ein geöffnetes Kästchen geht über die ganze Breite, die anderen rücken nach. */
-#liste{display:flex; flex-direction:column; gap:8px}
+#liste{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 12px; align-items:start}
+#liste[hidden], #liste:empty{display:none}
+.hallen-spalte{display:flex; flex-direction:column; gap:8px; min-width:0}
+.spalten-titel{margin:0; font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--ink-2)}
+.spalte-leer{margin:0; font-size:14px}
+#liste.kacheln .hallen-spalte{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px; align-items:start}
+#liste.kacheln .spalten-titel, #liste.kacheln .spalte-leer, #liste.kacheln details.nutzer[open]{grid-column:1 / -1}
+/* Am Handy: ist eine Benutzerakte offen, stehen die beiden Spalten untereinander, damit sie Platz hat */
+@media (max-width:760px){ #liste:has(details.nutzer[open]){grid-template-columns:minmax(0,1fr)} }
+.ansicht-knopf{display:inline-flex; align-items:center; gap:6px}
+.ansicht-knopf svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round}
 #liste details.nutzer{min-width:0; border-radius:10px}
 #liste details.nutzer > summary{padding:8px 10px; gap:8px; flex-wrap:nowrap; border-radius:10px}
 #liste details.nutzer > summary .nname{font-size:18px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -276,10 +286,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
     <section class="karte" id="k-benutzer">
       <div class="kopfzeile">
         <h2>Benutzer</h2>
-        <div class="hallen" id="hallen" role="group" aria-label="Halle wählen">
-          <button type="button" data-halle="hkh" aria-pressed="true" title="Helmut-Körnig-Halle">HKH</button>
-          <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
-        </div>
+        <button class="knopf ansicht-knopf" id="ansicht" type="button" aria-pressed="false" title="Kacheln oder Liste"></button>
         <button class="knopf voll-nur" id="reihenfolge" type="button" aria-pressed="false" title="Reihenfolge der Benutzer ändern"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4v16"/><path d="M4 7l3 -3l3 3"/><path d="M17 20v-16"/><path d="M14 17l3 3l3 -3"/></svg>Reihenfolge</button>
         <button class="knopf primaer voll-nur" id="neu" type="button">+ Benutzer hinzufügen</button>
       </div>
@@ -359,11 +366,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796325931";
-import { leisteStarten } from "./js/leiste.js?v=1796325931";
-import { verlaufPaar } from "./js/dienst.js?v=1796325931";
-import { pruefsumme } from "./js/passwort.js?v=1796325931";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796325931";
+} from "./js/zugang.js?v=1796329431";
+import { leisteStarten } from "./js/leiste.js?v=1796329431";
+import { verlaufPaar } from "./js/dienst.js?v=1796329431";
+import { pruefsumme } from "./js/passwort.js?v=1796329431";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796329431";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -490,21 +497,29 @@ async function pwAbgleichen() {
 
 /* ---- Hallen: HKH und ESZ haben jede ihre eigenen Benutzer ---- */
 const HALLEN_NAME = { hkh: "HKH", esz: "ESZ" };
-let HALLE = "hkh", fHalle = "hkh";
-try { if (localStorage.getItem("hkh-halle") === "esz") HALLE = "esz"; } catch (e) {}
+let fHalle = "hkh";
 const halleVon = (b) => (b?.halle === "esz" ? "esz" : "hkh");
 function hallenKnoepfe(id, wert) {
   document.querySelectorAll(`#${id} [data-halle]`).forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.halle === wert)));
 }
-hallenKnoepfe("hallen", HALLE);
-$("hallen").addEventListener("click", (e) => {
-  const k = e.target.closest("[data-halle]");
-  if (!k || k.dataset.halle === HALLE) return;
-  HALLE = k.dataset.halle;
-  try { localStorage.setItem("hkh-halle", HALLE); } catch (err) {}
-  hallenKnoepfe("hallen", HALLE);
-  $("listen-meldung").textContent = "";
-  if (nurAnimation) zeichneListeNurAnimation(); else zeichneListe();
+/* Kacheln oder Liste: pro Gerät gemerkt */
+let KACHELN = false;
+try { KACHELN = localStorage.getItem("hkh-ansicht-benutzer") === "kacheln"; } catch (e) {}
+function ansichtZeigen() {
+  $("liste").classList.toggle("kacheln", KACHELN);
+  $("ansicht").setAttribute("aria-pressed", String(KACHELN));
+  $("ansicht").innerHTML = ANSICHT_SYM[KACHELN ? "liste" : "kacheln"] + `<span>${KACHELN ? "Liste" : "Kacheln"}</span>`;
+  $("ansicht").title = KACHELN ? "Als Liste untereinander zeigen" : "Als Kacheln nebeneinander zeigen";
+}
+const ANSICHT_SYM = {
+  kacheln: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
+  liste: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="4" rx="1.5"/><rect x="4" y="10" width="16" height="4" rx="1.5"/><rect x="4" y="15.5" width="16" height="4" rx="1.5"/></svg>',
+};
+ansichtZeigen();
+$("ansicht").addEventListener("click", () => {
+  KACHELN = !KACHELN;
+  try { localStorage.setItem("hkh-ansicht-benutzer", KACHELN ? "kacheln" : "liste"); } catch (e) {}
+  ansichtZeigen();
 });
 $("f-halle").addEventListener("click", (e) => {
   const k = e.target.closest("[data-halle]");
@@ -541,7 +556,10 @@ async function geraeteAufraeumen() {
 }
 /* Reihenfolge: zuerst die von Hand gesetzte (reihe), sonst nach Namen */
 const nachReihe = (a, b) => (typeof a.reihe === "number" ? a.reihe : 1e9) - (typeof b.reihe === "number" ? b.reihe : 1e9) || (a.name || "").localeCompare(b.name || "", "de", { numeric: true });
-const sortiert = () => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).filter((b) => halleVon(b) === HALLE).sort(nachReihe);
+const sortiert = (halle) => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).filter((b) => halleVon(b) === halle).sort(nachReihe);
+/* Zwei Spalten: links HKH, rechts ESZ */
+const spalten = (inhalt) => Object.entries(HALLEN_NAME).map(([h, titel]) =>
+  `<div class="hallen-spalte" data-spalte="${h}"><p class="spalten-titel">${titel}</p>${inhalt(h) || '<p class="muted spalte-leer">Keine Benutzer</p>'}</div>`).join("");
 
 /* Kurze Namen für die Marken in der zugeklappten Zeile */
 const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", seminarraum: "Seminarraum", dienstplan: "Dienstplan bearbeiten", arbeitszeit: "Zeiterfassung verwalten", admin: "Benutzer verwalten" };
@@ -607,10 +625,8 @@ function beschreibung(b) {
   return "Arbeitsplan: " + teile.join(", ") + ".";
 }
 function zeichneListe() {
-  const alle = sortiert();
-  $("liste-leer").hidden = alle.length > 0;
-  $("liste-leer").textContent = `Noch keine Benutzer bei ${HALLEN_NAME[HALLE]}.`;
-  $("liste").innerHTML = alle.map((b, i) => {
+  $("liste-leer").hidden = Object.keys(benutzer).length > 0;
+  $("liste").innerHTML = spalten((h) => { const alle = sortiert(h); return alle.map((b, i) => {
     const offen = $("liste").querySelector(`details[data-bid="${b.bid}"]`)?.open ? " open" : "";
     const n = geraeteVon(b.bid);
     const selbst = b.bid === ich?.bid;
@@ -653,19 +669,17 @@ function zeichneListe() {
         </div>
       </div>
     </details>`;
-  }).join("");
+  }).join(""); });
 }
 
 /* Nur die Animation: die Namen aller Benutzer, dahinter ein Knopf zum Bearbeiten der Feier. */
 function zeichneListeNurAnimation() {
-  const alle = Object.entries(namenListe).map(([bid, n]) => ({ bid, ...n })).filter((b) => halleVon(b) === HALLE).sort(nachReihe);
-  $("liste-leer").hidden = alle.length > 0;
-  $("liste-leer").textContent = `Noch keine Benutzer bei ${HALLEN_NAME[HALLE]}.`;
-  $("liste").innerHTML = alle.map((b) => `<div class="nutzer-zeile">
+  $("liste-leer").hidden = Object.keys(namenListe).length > 0;
+  $("liste").innerHTML = spalten((h) => Object.entries(namenListe).map(([bid, n]) => ({ bid, ...n })).filter((b) => halleVon(b) === h).sort(nachReihe).map((b) => `<div class="nutzer-zeile">
       <span class="punkt" style="background:${esc(b.farbe || "#55635C")}"></span>
       <span class="nname">${esc(b.name || "Ohne Namen")}</span>
       <button class="knopf klein" type="button" data-bearbeiten="${esc(b.bid)}">Animation bearbeiten</button>
-    </div>`).join("");
+    </div>`).join(""));
 }
 
 /* Reihenfolge ändern */
@@ -684,7 +698,7 @@ $("liste").addEventListener("click", async (e) => {
   }
   e.preventDefault(); e.stopPropagation();
   const bid = k.dataset.hoch || k.dataset.runter;
-  const reihe = sortiert().map((b) => b.bid);
+  const reihe = sortiert(halleVon(benutzer[bid])).map((b) => b.bid);
   const i = reihe.indexOf(bid), j = k.dataset.hoch ? i - 1 : i + 1;
   if (i < 0 || j < 0 || j >= reihe.length) return;
   [reihe[i], reihe[j]] = [reihe[j], reihe[i]];
@@ -1074,7 +1088,7 @@ function formularOeffnen(bid) {
   $("f-code-titel").textContent = selbst ? "Dein Passwort" : "Startpasswort";
   farbe = b?.farbe ?? FARBEN[0];
   farbenZeichnen();
-  fHalle = b ? halleVon(b) : HALLE;
+  fHalle = b ? halleVon(b) : (ich?.halle === "esz" ? "esz" : "hkh");
   hallenKnoepfe("f-halle", fHalle);
   $("f-halle-feld").hidden = selbst || nurAnimation;
   if (!nurAnimation) rechteZeichnen(b ? b.rechte : NEU_VORGABE, selbst);
@@ -1161,7 +1175,7 @@ $("formular").addEventListener("submit", async (e) => {
     if (!(await feierSpeichern(bid))) return;
     $("formular").hidden = true;
     bearbeite = null;
-    $("listen-meldung").textContent = (alt ? "Gespeichert." : "Benutzer angelegt.") + (fHalle !== HALLE ? ` Steht jetzt bei ${HALLEN_NAME[fHalle]}.` : "");
+    $("listen-meldung").textContent = (alt ? "Gespeichert." : "Benutzer angelegt.");
     $("listen-meldung").classList.remove("fehler");
   } catch (err) {
     console.error(err);

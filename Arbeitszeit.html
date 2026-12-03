@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796325931">
-<link rel="modulepreload" href="./js/leiste.js?v=1796325931">
-<link rel="modulepreload" href="./js/dienst.js?v=1796325931">
+<link rel="modulepreload" href="./js/zugang.js?v=1796329431">
+<link rel="modulepreload" href="./js/leiste.js?v=1796329431">
+<link rel="modulepreload" href="./js/dienst.js?v=1796329431">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -84,7 +84,16 @@ input[type="password"], input[type="text"], input[type="date"], input[type="time
 /* Wer ist im Dienst: grün im Dienst, rot nicht im Dienst. Klein, damit auch viele Leute auf einen Blick passen. */
 .karte.leute-karte{padding:14px 16px; gap:10px}
 .karte.leute-karte h2{font-size:22px}
-.leute{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:6px}
+.leute{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 12px; align-items:start}
+.hallen-spalte{display:flex; flex-direction:column; gap:6px; min-width:0}
+.spalten-titel{margin:0; font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--ink-2)}
+.spalte-leer{margin:0; font-size:14px}
+.leute-gitter{display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:6px}
+.leute.als-liste .leute-gitter{grid-template-columns:minmax(0,1fr)}
+.leute.als-liste .person{flex-direction:row; align-items:center; justify-content:space-between; gap:8px}
+.leute.als-liste .person .stand{text-align:right}
+.ansicht-knopf{display:inline-flex; align-items:center; gap:6px}
+.ansicht-knopf svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round}
 .person{display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0; padding:5px 9px; border-radius:9px; border:2px solid var(--aus-rand); background:var(--aus-bg); color:var(--aus-ink); font:inherit; text-align:left; cursor:pointer}
 .person.an{border-color:var(--an-rand); background:var(--an-bg); color:var(--an-ink)}
 .person[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
@@ -93,7 +102,7 @@ input[type="password"], input[type="text"], input[type="date"], input[type="time
 .person .farbe{flex:none; width:10px; height:10px; border-radius:50%; border:1px solid var(--ink)}
 .person .stand{max-width:100%; font-size:12px; font-weight:600; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .hinweis-klein{margin:0; font-size:13px; color:var(--ink-2)}
-@media (max-width:560px){ .leute{grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:5px} .person{padding:4px 7px} .person .name{font-size:14px; gap:5px} .person .stand{font-size:11px} .karte.leute-karte{padding:12px} }
+@media (max-width:560px){ .leute-gitter{grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:5px} .leute.als-liste .person{flex-direction:column; align-items:flex-start} .person{padding:4px 7px} .person .name{font-size:14px; gap:5px} .person .stand{font-size:11px} .karte.leute-karte{padding:12px} }
 
 /* Gewählte Person im Dienst: austragen */
 .auswahl{display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; border:2px solid var(--an-rand); background:var(--an-bg); color:var(--an-ink)}
@@ -199,10 +208,7 @@ button.eintrag{cursor:pointer}
   <div class="kopfzeile"><h1>Arbeitszeiterfassung</h1>
     <div class="kopf-rechts">
       <button class="knopf klein" id="verlauf-knopf" type="button" aria-pressed="false" aria-controls="verlauf-karte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Verlauf</button>
-      <div class="hallen" id="hallen" role="group" aria-label="Halle wählen">
-        <button type="button" data-halle="hkh" aria-pressed="true" title="Helmut-Körnig-Halle">HKH</button>
-        <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
-      </div>
+      <button class="knopf klein ansicht-knopf" id="ansicht" type="button" aria-pressed="true"></button>
     </div>
   </div>
 
@@ -273,9 +279,9 @@ button.eintrag{cursor:pointer}
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796325931";
-import { leisteStarten } from "./js/leiste.js?v=1796325931";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796325931";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796329431";
+import { leisteStarten } from "./js/leiste.js?v=1796329431";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796329431";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -306,21 +312,26 @@ function zeigeBereich(angemeldet) {
 let ICH = null, DARF_AENDERN = false, DARF_AUSTRAGEN = false, KAL_ALLE = false;
 let markiert = "";   // ohne „Kalender aller sehen“: die zum Austragen angetippte Person
 let NAMEN = {}, AKTIV = {}, STATUS = {};
-let HALLE = "hkh";
-try { if (localStorage.getItem("hkh-halle") === "esz") HALLE = "esz"; } catch (e) {}
 const halleVon = (bid) => (NAMEN[bid]?.halle === "esz" ? "esz" : "hkh");
-function hallenKnoepfe() {
-  document.querySelectorAll("#hallen [data-halle]").forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.halle === HALLE)));
+const HALLEN_NAME = { hkh: "HKH", esz: "ESZ" };
+/* Kacheln nebeneinander oder Liste untereinander: pro Gerät gemerkt */
+let KACHELN = true;
+try { KACHELN = localStorage.getItem("hkh-ansicht-zeit") !== "liste"; } catch (e) {}
+const ANSICHT_SYM = {
+  kacheln: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
+  liste: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="4" rx="1.5"/><rect x="4" y="10" width="16" height="4" rx="1.5"/><rect x="4" y="15.5" width="16" height="4" rx="1.5"/></svg>',
+};
+function ansichtZeigen() {
+  $("leute").classList.toggle("als-liste", !KACHELN);
+  $("ansicht").setAttribute("aria-pressed", String(KACHELN));
+  $("ansicht").innerHTML = ANSICHT_SYM[KACHELN ? "liste" : "kacheln"] + `<span>${KACHELN ? "Liste" : "Kacheln"}</span>`;
+  $("ansicht").title = KACHELN ? "Als Liste untereinander zeigen" : "Als Kacheln nebeneinander zeigen";
 }
-hallenKnoepfe();
-$("hallen").addEventListener("click", (e) => {
-  const k = e.target.closest("[data-halle]");
-  if (!k || k.dataset.halle === HALLE) return;
-  HALLE = k.dataset.halle;
-  try { localStorage.setItem("hkh-halle", HALLE); } catch (err) {}
-  hallenKnoepfe();
-  leuteZeichnen();
-  verlaufZeichnen();
+ansichtZeigen();
+$("ansicht").addEventListener("click", () => {
+  KACHELN = !KACHELN;
+  try { localStorage.setItem("hkh-ansicht-zeit", KACHELN ? "kacheln" : "liste"); } catch (e) {}
+  ansichtZeigen();
 });
 let gewaehlt = "", monat = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let eintraege = {}, eintraegeAb = null;
@@ -365,33 +376,34 @@ async function fehlerZeigen(err) {
 /* ---- Wer ist im Dienst ---- */
 function personen() {
   const alle = new Set([...Object.keys(AKTIV).filter((bid) => AKTIV[bid] === true), ...Object.keys(STATUS)]);
-  return [...alle].filter((bid) => halleVon(bid) === HALLE)
+  return [...alle]
     .map((bid) => ({ bid, name: NAMEN[bid]?.name || "Unbekannt", farbe: NAMEN[bid]?.farbe || "#55635C", reihe: typeof NAMEN[bid]?.reihe === "number" ? NAMEN[bid].reihe : 1e9 }))
     .sort((a, b) => a.reihe - b.reihe || a.name.localeCompare(b.name, "de", { numeric: true }));
 }
 function leuteZeichnen() {
   const liste = personen();
-  $("leute-leer").hidden = liste.length > 0;
+  $("leute-leer").hidden = true;
   if (!KAL_ALLE) { if (markiert && !STATUS[markiert]?.seit) markiert = ""; }
   else if (!liste.some((p) => p.bid === gewaehlt)) {
     gewaehlt = liste.some((p) => p.bid === ICH?.bid) ? ICH.bid : (liste[0]?.bid ?? "");
     eintraegeHoeren();
   }
   $("kalender-karte").hidden = !gewaehlt;
-  $("leute").innerHTML = liste.map((p) => {
+  /* Zwei Spalten: links HKH, rechts ESZ */
+  $("leute").innerHTML = Object.entries(HALLEN_NAME).map(([h, titel]) => `<div class="hallen-spalte"><p class="spalten-titel">${titel}</p><div class="leute-gitter">${liste.filter((p) => halleVon(p.bid) === h).map((p) => {
     const st = STATUS[p.bid];
     const text = st?.seit ? `seit ${uhrzeit(st.seit)} · ${dauerText(Date.now() - st.seit)}` : "Nicht im Dienst";
     return `<button type="button" class="person${st?.seit ? " an" : ""}" data-bid="${esc(p.bid)}" aria-pressed="${p.bid === (KAL_ALLE ? gewaehlt : markiert)}"${KAL_ALLE || DARF_AUSTRAGEN ? "" : ' aria-disabled="true"'}>
       <span class="name"><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</span>
       <span class="stand">${esc(text)}</span></button>`.replace('class="person', `title="${esc(p.name + ": " + (st?.seit ? "im Dienst " + text : "nicht im Dienst"))}" class="person`);
-  }).join("");
+  }).join("") || '<p class="muted spalte-leer">Kein Benutzer eingetragen</p>'}</div></div>`).join("");
   auswahlZeichnen();
 }
 /* Ist die angetippte Person im Dienst, kann sie mit dem Recht „Zeiten ändern“ ausgetragen werden */
 function auswahlZeichnen() {
   const ziel = KAL_ALLE ? gewaehlt : markiert;
   const st = STATUS[ziel];
-  const zeigen = DARF_AUSTRAGEN && !!ziel && !!st?.seit && halleVon(ziel) === HALLE;
+  const zeigen = DARF_AUSTRAGEN && !!ziel && !!st?.seit;
   if (!zeigen) { $("auswahl").hidden = true; $("aus-frage").hidden = true; $("aus-start").hidden = false; return; }
   const name = NAMEN[ziel]?.name || "Unbekannt";
   $("auswahl-text").textContent = $("aus-frage").hidden
@@ -454,7 +466,7 @@ function verlaufZeichnen() {
   if ($("verlauf-karte").hidden) return;
   $("v-filter").innerHTML = V_FILTER.map(([w, t]) => `<button type="button" data-filter="${w}" aria-pressed="${vFilter === w}">${esc(t)}</button>`).join("");
   const reihe = Object.values(VERLAUF)
-    .filter((v) => v && v.was && v.person && halleVon(v.person) === HALLE && (vFilter === "alle" || v.was === vFilter || V_GRUPPE[v.was] === vFilter))
+    .filter((v) => v && v.was && v.person && (vFilter === "alle" || v.was === vFilter || V_GRUPPE[v.was] === vFilter))
     .sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 150);
   $("v-liste").innerHTML = reihe.map((v) =>
     `<li><span class="farbe" style="background:${esc(NAMEN[v.person]?.farbe || "#55635C")}"></span><span class="zeile"><span>${verlaufSatz(v)}</span><span class="wann">${esc(zeitText(v.ts))}</span></span></li>`
