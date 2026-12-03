@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796290277">
-<link rel="modulepreload" href="./js/leiste.js?v=1796290277">
-<link rel="modulepreload" href="./js/feier.js?v=1796290277">
-<link rel="modulepreload" href="./js/archiv.js?v=1796290277">
+<link rel="modulepreload" href="./js/zugang.js?v=1796291292">
+<link rel="modulepreload" href="./js/leiste.js?v=1796291292">
+<link rel="modulepreload" href="./js/feier.js?v=1796291292">
+<link rel="modulepreload" href="./js/archiv.js?v=1796291292">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -450,10 +450,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden } from "./js/zugang.js?v=1796290277";
-import { leisteStarten } from "./js/leiste.js?v=1796290277";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796290277";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796290277";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden } from "./js/zugang.js?v=1796291292";
+import { leisteStarten } from "./js/leiste.js?v=1796291292";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796291292";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796291292";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
