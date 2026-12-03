@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796299454">
-<link rel="modulepreload" href="./js/leiste.js?v=1796299454">
-<link rel="modulepreload" href="./js/dienst.js?v=1796299454">
+<link rel="modulepreload" href="./js/zugang.js?v=1796299628">
+<link rel="modulepreload" href="./js/leiste.js?v=1796299628">
+<link rel="modulepreload" href="./js/dienst.js?v=1796299628">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -105,9 +105,9 @@ input[type="password"], input[type="text"]{font:inherit; font-size:16px; color:v
 </div>
 
 <script type="module">
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler } from "./js/zugang.js?v=1796299454";
-import { leisteStarten } from "./js/leiste.js?v=1796299454";
-import { dienstKnopf, aktivHoeren, statusHoeren, standortPruefen, uhrzeit, dauerText } from "./js/dienst.js?v=1796299454";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler } from "./js/zugang.js?v=1796299628";
+import { leisteStarten } from "./js/leiste.js?v=1796299628";
+import { dienstKnopf, aktivHoeren, statusHoeren, standortPruefen, uhrzeit, dauerText } from "./js/dienst.js?v=1796299628";
 
 const $ = (id) => document.getElementById(id);
 const wurzel = document.documentElement;
@@ -151,7 +151,7 @@ async function starten() {
     $("aus").hidden = an;
     $("aus").textContent = an ? "" : "Für dich ist die Arbeitszeiterfassung nicht eingeschaltet. Das kann ein Admin im Admin Panel ändern.";
     /* Den Standort schon beim Öffnen abfragen: dann geht das Antippen schneller */
-    if (an && !vorgeprueft) { vorgeprueft = true; standortPruefen().catch(() => {}); }
+    if (an && !vorgeprueft) { vorgeprueft = true; standortPruefen(s.halle).catch(() => {}); }
   });
   statusHoeren(s.bid, (st) => { status = st && st.eintrag ? st : null; standZeigen(); });
   clearInterval(takt); takt = setInterval(standZeigen, 30000);

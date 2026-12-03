@@ -193,6 +193,7 @@ async function personSitzung(user) {
     farbe: b.farbe ?? "#55635C",
     mussAendern: b.neu === true,
     darfAdminWechsel: rechte.adminwechsel === true,
+    halle: b.halle === "esz" ? "esz" : "hkh",
     rechte: { ...rechte, arbeitsplan_tun: rechte.arbeitsplan_tun ?? {}, veranstaltung_tun: rechte.veranstaltung_tun ?? {}, reinigung_tun: rechte.reinigung_tun ?? {}, sportanlagen_tun: rechte.sportanlagen_tun ?? {}, dienstplan_tun: rechte.dienstplan_tun ?? {}, arbeitszeit_tun: rechte.arbeitszeit_tun ?? {} },
   };
 }

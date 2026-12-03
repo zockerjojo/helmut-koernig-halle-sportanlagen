@@ -3,11 +3,15 @@
 // Am Tablet in der Halle wird der Standort nicht geprüft. Auf Handy und PC (auch über den QR-Code
 // oder den NFC-Aufkleber an der Wand) geht es nur, wenn der Standort in der Halle liegt.
 // Beginn und Ende setzt immer die Uhr des Servers, nie die des Geräts; das prüft auch die Datenbank.
-import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1796299454";
+import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1796299628";
 import { push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-/* Mitte der Helmut-Körnig-Halle, Strobelallee 40, Dortmund */
-export const HALLE = { lat: 51.49422, lng: 7.45684 };
+/* Die Hallen. Jeder Mitarbeiter wird an der Halle geprüft, zu der er gehört (HKH oder ESZ). */
+export const ORTE = {
+  hkh: { lat: 51.49422, lng: 7.45684, name: "Helmut-Körnig-Halle", von: "von der Helmut-Körnig-Halle" },   // Strobelallee 40
+  esz: { lat: 51.4952, lng: 7.4583, name: "Eissportzentrum", von: "vom Eissportzentrum" },         // Strobelallee 33
+};
+export const HALLE = ORTE.hkh;
 export const RADIUS_M = 200;      // erlaubter Abstand zur Mitte der Halle
 const TOLERANZ_MAX = 100;         // so viel Messungenauigkeit wird höchstens dazugerechnet
 const GENAU_MAX = 400;            // ungenauer als das lässt sich nichts sagen
@@ -28,15 +32,16 @@ export function abstandM(a, b) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 /* Ergebnis: { ok: true } oder { ok: false, grund, abstand?, genau? } */
-export function standortPruefen() {
+export function standortPruefen(halle = "hkh") {
+  const ziel = ORTE[halle] ?? ORTE.hkh;
   return new Promise((fertig) => {
     if (!window.isSecureContext || !("geolocation" in navigator)) { fertig({ ok: false, grund: "kein-standort" }); return; }
     navigator.geolocation.getCurrentPosition((pos) => {
       const genau = Math.round(pos.coords.accuracy || 0);
-      const abstand = Math.round(abstandM({ lat: pos.coords.latitude, lng: pos.coords.longitude }, HALLE));
+      const abstand = Math.round(abstandM({ lat: pos.coords.latitude, lng: pos.coords.longitude }, ziel));
       if (abstand <= RADIUS_M + Math.min(genau, TOLERANZ_MAX)) fertig({ ok: true, abstand, genau });
       else if (genau > GENAU_MAX) fertig({ ok: false, grund: "ungenau", abstand, genau });
-      else fertig({ ok: false, grund: "weg", abstand, genau });
+      else fertig({ ok: false, grund: "weg", abstand, genau, ort: ziel.von });
     }, (err) => {
       fertig({ ok: false, grund: err?.code === 1 ? "verweigert" : err?.code === 3 ? "zeit" : "nicht-da" });
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 15000 });
@@ -46,7 +51,7 @@ export function standortText(e) {
   switch (e.grund) {
     case "verweigert": return "Bitte erlaube dieser Seite den Standort. Nur so lässt sich prüfen, ob du in der Halle bist. Am Tablet in der Halle geht es auch ohne.";
     case "ungenau": return `Der Standort ist zu ungenau (± ${e.genau} m). Bitte GPS oder WLAN einschalten und noch einmal versuchen. Am Tablet geht es immer.`;
-    case "weg": return `Du bist nicht in der Halle (etwa ${e.abstand >= 1000 ? (e.abstand / 1000).toFixed(1).replace(".", ",") + " km" : e.abstand + " m"} entfernt). Den Dienst beginnen und beenden geht nur in der Halle.`;
+    case "weg": return `Du bist nicht in der Halle (etwa ${e.abstand >= 1000 ? (e.abstand / 1000).toFixed(1).replace(".", ",") + " km" : e.abstand + " m"} ${e.ort || "von der Halle"} entfernt). Den Dienst beginnen und beenden geht nur dort.`;
     case "zeit": return "Der Standort hat zu lange gedauert. Bitte noch einmal versuchen, am besten mit eingeschaltetem GPS.";
     default: return "Der Standort ließ sich nicht bestimmen. Bitte GPS einschalten und noch einmal versuchen. Am Tablet geht es immer.";
   }
@@ -169,7 +174,7 @@ export async function dienstWechseln(sitz, status, { tablett = TABLETT, quelle =
   const vorname = sitz.name || "";
   if (!tablett) {
     vorher("pruefen");
-    const ort = await standortPruefen();
+    const ort = await standortPruefen(sitz.halle);
     if (!ort.ok) {
       fensterZeigen({ art: "fehler", titel: status ? "Dienst nicht beendet" : "Dienst nicht begonnen", zeilen: [standortText(ort)], dauer: 0 });
       return false;
