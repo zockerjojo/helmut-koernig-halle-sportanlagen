@@ -28,7 +28,8 @@ const KONF_FALL = 0.17;          // Fallgeschwindigkeit als Anteil der Bildschir
    damit unten nicht lange nichts fällt. */
 const KONF_STOSS = [{ t: 0 }, { t: 900 }, { t: 1600, tief: true }];
 const KONF_REGEN_ENDE = 3800;    // bis wann von oben Konfetti nachkommt (ms)
-const KONF_REGEN_PRO_S = 34;     // Teile pro Sekunde im Regen auf einem Handy-Bildschirm
+const KONF_REGEN_PRO_S = 24;     // Teile pro Sekunde im Regen auf einem Handy-Bildschirm
+const KONF_SALVE = 42;           // Teile pro Kanonen-Salve (beide Ecken zusammen)
 
 const SCHATTEN = [
   `.05em 0 0 ${NAVY}`, `-.05em 0 0 ${NAVY}`, `0 .05em 0 ${NAVY}`, `0 -.05em 0 ${NAVY}`,
@@ -46,14 +47,16 @@ const STIL = `
 /* Der Glanz ist eine helle Bahn über jeder Zeile. Sie wandert innerhalb der Zeile (background-position),
    damit sie nicht über den Textrand hinausläuft. An den Rändern wird sie weich ausgeblendet.
    Ein Filter für jeden einzelnen Buchstaben hatte das Bild ruckeln lassen. */
-.feier-zeile::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 46.6%,rgba(255,255,255,.55) 50%,transparent 53.4%) no-repeat;background-size:300% 100%;background-position:100% 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-composite:intersect;animation:feierSchein 3.2s ease-in-out 1.2s infinite}
+.feier-glanz{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-composite:intersect}
+.feier-glanz::before{content:"";position:absolute;top:0;bottom:0;left:0;width:300%;background:linear-gradient(100deg,transparent 46.6%,rgba(255,255,255,.55) 50%,transparent 53.4%);transform:translateX(0);will-change:transform;animation:feierSchein 3.2s ease-in-out 1.2s infinite}
 .feier-b,.feier-w{display:inline-block}
+.feier-w{will-change:transform}
 .feier-z{display:inline-block;color:var(--farbe,${CREME});text-shadow:${SCHATTEN}}
 .feier-b{animation:feierPop .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*60ms + 240ms)}
 .feier-w{animation:feierWelle 2s ease-in-out infinite;animation-delay:calc(var(--i)*80ms + 1200ms)}
 .feier.ruhig .feier-text{animation:feierEin .6s ease both}
 .feier.ruhig .feier-b,.feier.ruhig .feier-w{animation:none}
-.feier.ruhig .feier-zeile::after{display:none}
+.feier.ruhig .feier-glanz{display:none}
 .feier.wackeln .feier-text{animation:feierWackel .45s ease-in-out .9s 5 both}
 .feier-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes feierAuf{from{opacity:0}to{opacity:1}}
@@ -61,7 +64,7 @@ const STIL = `
 @keyframes feierEin{from{opacity:0}to{opacity:1}}
 @keyframes feierPop{0%{opacity:0;transform:translateY(.5em) scale(.1) rotate(-30deg)}55%{opacity:1;transform:translateY(-.14em) scale(1.18) rotate(7deg)}78%{transform:translateY(.03em) scale(.96) rotate(-2deg)}100%{opacity:1;transform:none}}
 @keyframes feierWelle{0%,100%{transform:translateY(0)}50%{transform:translateY(-.12em)}}
-@keyframes feierSchein{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+@keyframes feierSchein{0%{transform:translateX(0)}45%,100%{transform:translateX(-66.667%)}}
 @keyframes feierWackel{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-.5vw,.3vw) rotate(-.6deg)}40%{transform:translate(.5vw,-.3vw) rotate(.6deg)}60%{transform:translate(-.4vw,-.2vw) rotate(-.4deg)}80%{transform:translate(.4vw,.2vw) rotate(.4deg)}}
 `;
 
@@ -169,6 +172,9 @@ function textAufbauen(box, zeilen, bunt) {
       reihe.appendChild(b);
       n++;
     }
+    const glanz = document.createElement("span");
+    glanz.className = "feier-glanz";
+    reihe.appendChild(glanz);
     box.appendChild(reihe);
   }
 }
@@ -242,8 +248,8 @@ export function feierSpielen(roh) {
     w = el.clientWidth;
     h = el.clientHeight;
     maas = Math.max(0.8, Math.min(2.4, Math.min(w, h) / 400));
-    /* Das Konfetti braucht keine volle Schärfe. Mit 1,5 ist die Leinwand deutlich leichter als bei 2. */
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    /* Das Konfetti braucht keine volle Schärfe. Mit 1,25 ist die Leinwand nur gut ein Drittel so groß wie bei 2. */
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     leinwand.width = Math.round(w * dpr);
     leinwand.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -299,7 +305,7 @@ export function feierSpielen(roh) {
   }
 
   function explodiere(x, y, farbe) {
-    for (let k = 0; k < 54; k++) {
+    for (let k = 0; k < 40; k++) {
       const a = zufall(0, Math.PI * 2), s = zufall(80, 250) * maas;
       teile.push({
         typ: "p", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
@@ -371,9 +377,9 @@ export function feierSpielen(roh) {
     if (effekte.herzen && !ruhig && t < 4600 && jetzt - letzteHerz > 150) { herzNeu(); letzteHerz = jetzt; }
     if (effekte.emojiregen && !ruhig && t < 4600 && jetzt - letzteEmoji > 170) { emojiNeu(); letzteEmoji = jetzt; }
     if (effekte.konfetti && !ruhig) {
-      while (konfettiStoss < KONF_STOSS.length && t >= KONF_STOSS[konfettiStoss].t) { konfettiKanone(60, KONF_STOSS[konfettiStoss].tief); konfettiStoss++; }
+      while (konfettiStoss < KONF_STOSS.length && t >= KONF_STOSS[konfettiStoss].t) { konfettiKanone(KONF_SALVE, KONF_STOSS[konfettiStoss].tief); konfettiStoss++; }
       if (t < KONF_REGEN_ENDE) {
-        konfettiRest += dt * KONF_REGEN_PRO_S * Math.min(3, Math.max(0.6, (w * h) / 329000));
+        konfettiRest += dt * KONF_REGEN_PRO_S * Math.min(2, Math.max(0.6, (w * h) / 329000));
         while (konfettiRest >= 1) { konfettiRegenNeu(); konfettiRest -= 1; }
       }
     }
@@ -393,38 +399,63 @@ export function feierSpielen(roh) {
       return true;
     });
 
-    teile = teile.filter((p) => {
+    /* Teile bewegen und nach Farbe und Deckkraft (in Stufen) sammeln. Gezeichnet wird danach
+       mit einem einzigen Pfad je Gruppe. Das spart pro Bild hunderte Zeichenbefehle. */
+    const gruppen = new Map();
+    const gruppe = (farbe, a) => {
+      const stufe = Math.max(1, Math.ceil(a * 4));
+      const k = farbe + stufe;
+      let g = gruppen.get(k);
+      if (!g) { g = { farbe, a: stufe / 4, k: [], p: [] }; gruppen.set(k, g); }
+      return g;
+    };
+    let n = 0;
+    for (const p of teile) {
       p.alt += dt;
-      if (p.alt >= p.leben) return false;
+      if (p.alt >= p.leben) continue;
       const k = p.typ === "k" ? KONF_REIBUNG : 2.4;
       p.vy += (p.typ === "k" ? KONF_REIBUNG * KONF_FALL * h : 160) * dt;
       const f = Math.exp(-k * dt);
       p.vx *= f;
       p.vy *= f;
-      ctx.globalAlpha = Math.min(1, (p.leben - p.alt) / 0.7);
-      ctx.fillStyle = p.farbe;
+      const a = Math.min(1, (p.leben - p.alt) / 0.7);
       if (p.typ === "k") {
         p.x += (p.vx + Math.sin(p.alt * 5 + p.flip) * 22) * dt;
         p.y += p.vy * dt;
         p.rot += p.vr * dt;
         p.flip += p.vf * dt;
-        if (p.y > h + 12) return false;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.scale(1, Math.cos(p.flip));
-        ctx.fillRect(-p.bw / 2, -p.bh / 2, p.bw, p.bh);
-        ctx.restore();
+        if (p.y > h + 12) continue;
+        gruppe(p.farbe, a).k.push(p);
       } else {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        gruppe(p.farbe, a).p.push(p);
       }
-      ctx.globalAlpha = 1;
-      return true;
-    });
+      teile[n++] = p;
+    }
+    teile.length = n;
+    for (const g of gruppen.values()) {
+      ctx.globalAlpha = g.a;
+      ctx.fillStyle = g.farbe;
+      ctx.beginPath();
+      for (const p of g.k) {
+        /* Rechteck gedreht und gekippt (Flattern): die vier Ecken direkt ausrechnen */
+        const c = Math.cos(p.rot), si = Math.sin(p.rot), sk = Math.cos(p.flip);
+        const ax = c * p.bw / 2, ay = si * p.bw / 2;
+        const bx = -si * sk * p.bh / 2, by = c * sk * p.bh / 2;
+        ctx.moveTo(p.x - ax - bx, p.y - ay - by);
+        ctx.lineTo(p.x + ax - bx, p.y + ay - by);
+        ctx.lineTo(p.x + ax + bx, p.y + ay + by);
+        ctx.lineTo(p.x - ax + bx, p.y - ay + by);
+        ctx.closePath();
+      }
+      for (const p of g.p) {
+        ctx.moveTo(p.x + p.r, p.y);
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
 
     funken = funken.filter((f) => {
       f.alt += dt;
