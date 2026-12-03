@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796322717">
-<link rel="modulepreload" href="./js/leiste.js?v=1796322717">
-<link rel="modulepreload" href="./js/dienst.js?v=1796322717">
+<link rel="modulepreload" href="./js/zugang.js?v=1796324250">
+<link rel="modulepreload" href="./js/leiste.js?v=1796324250">
+<link rel="modulepreload" href="./js/dienst.js?v=1796324250">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -222,7 +222,7 @@ button.eintrag{cursor:pointer}
       <div class="aktionen" id="aus-start"><button class="knopf klein rot" type="button" id="austragen">Aus dem Dienst austragen</button></div>
       <div class="aktionen" id="aus-frage" hidden><button class="knopf klein" type="button" id="aus-nein">Abbrechen</button><button class="knopf klein rot" type="button" id="aus-ja">Ja, jetzt austragen</button></div>
     </div>
-    <p class="muted" id="leute-leer" hidden>Die Arbeitszeiterfassung ist hier noch für niemanden eingeschaltet. Das geht im Admin Panel bei jedem Mitarbeiter.</p>
+    <p class="muted" id="leute-leer" hidden>Die Arbeitszeiterfassung ist hier noch für niemanden eingeschaltet. Das geht in der Benutzer Verwaltung bei jedem Mitarbeiter.</p>
     <p class="hinweis-klein" id="leute-hinweis">Grün: im Dienst. Rot: nicht im Dienst. Antippen zeigt unten den Kalender.</p>
   </section>
 
@@ -273,9 +273,9 @@ button.eintrag{cursor:pointer}
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796322717";
-import { leisteStarten } from "./js/leiste.js?v=1796322717";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796322717";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796324250";
+import { leisteStarten } from "./js/leiste.js?v=1796324250";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796324250";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -303,7 +303,8 @@ function zeigeBereich(angemeldet) {
   $("panel").hidden = !angemeldet;
 }
 
-let ICH = null, DARF_AENDERN = false;
+let ICH = null, DARF_AENDERN = false, DARF_AUSTRAGEN = false, KAL_ALLE = false;
+let markiert = "";   // ohne „Kalender aller sehen“: die zum Austragen angetippte Person
 let NAMEN = {}, AKTIV = {}, STATUS = {};
 let HALLE = "hkh";
 try { if (localStorage.getItem("hkh-halle") === "esz") HALLE = "esz"; } catch (e) {}
@@ -335,16 +336,23 @@ async function starten() {
     return;
   }
   ICH = s;
+  /* Ohne weitere Rechte: wer gerade im Dienst ist (HKH und ESZ) und nur der eigene Kalender */
   DARF_AENDERN = s.istAdmin || darfZusatz(s, "arbeitszeit", "bearbeiten");
+  DARF_AUSTRAGEN = DARF_AENDERN || darfZusatz(s, "arbeitszeit", "austragen");
+  KAL_ALLE = DARF_AENDERN || darfZusatz(s, "arbeitszeit", "alleSehen");
   zeigeBereich(true);
   leisteStarten(s, "arbeitszeit");
   $("nachtragen").hidden = !DARF_AENDERN;
-  if (DARF_AENDERN) $("leute-hinweis").textContent = "Grün: im Dienst. Rot: nicht im Dienst. Antippen zeigt unten den Kalender. Wer im Dienst ist, lässt sich nach dem Antippen auch austragen.";
+  $("verlauf-knopf").hidden = !KAL_ALLE;
+  $("leute-hinweis").textContent = "Grün: im Dienst. Rot: nicht im Dienst."
+    + (KAL_ALLE ? " Antippen zeigt unten den Kalender." : "")
+    + (DARF_AUSTRAGEN ? " Wer im Dienst ist, lässt sich nach dem Antippen austragen." : "");
+  if (!KAL_ALLE) { gewaehlt = s.bid; eintraegeHoeren(); }
   NAMEN = await namen();
   onValue(ref(db, "namen"), (sn) => { NAMEN = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, () => {});
   onValue(ref(db, "arbeitszeit/personen"), (sn) => { AKTIV = sn.val() ?? {}; leuteZeichnen(); }, (err) => fehlerZeigen(err));
   onValue(ref(db, "arbeitszeit/status"), (sn) => { STATUS = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, (err) => fehlerZeigen(err));
-  onValue(query(ref(db, "arbeitszeit/verlauf"), orderByChild("ts"), limitToLast(400)), (sn) => { VERLAUF = sn.val() ?? {}; verlaufZeichnen(); }, (err) => console.error(err));
+  if (KAL_ALLE) onValue(query(ref(db, "arbeitszeit/verlauf"), orderByChild("ts"), limitToLast(400)), (sn) => { VERLAUF = sn.val() ?? {}; verlaufZeichnen(); }, (err) => console.error(err));
   setInterval(() => { leuteZeichnen(); kalenderZeichnen(); }, 60000);
 }
 async function fehlerZeigen(err) {
@@ -364,7 +372,8 @@ function personen() {
 function leuteZeichnen() {
   const liste = personen();
   $("leute-leer").hidden = liste.length > 0;
-  if (!liste.some((p) => p.bid === gewaehlt)) {
+  if (!KAL_ALLE) { if (markiert && !STATUS[markiert]?.seit) markiert = ""; }
+  else if (!liste.some((p) => p.bid === gewaehlt)) {
     gewaehlt = liste.some((p) => p.bid === ICH?.bid) ? ICH.bid : (liste[0]?.bid ?? "");
     eintraegeHoeren();
   }
@@ -372,7 +381,7 @@ function leuteZeichnen() {
   $("leute").innerHTML = liste.map((p) => {
     const st = STATUS[p.bid];
     const text = st?.seit ? `seit ${uhrzeit(st.seit)} · ${dauerText(Date.now() - st.seit)}` : "Nicht im Dienst";
-    return `<button type="button" class="person${st?.seit ? " an" : ""}" data-bid="${esc(p.bid)}" aria-pressed="${p.bid === gewaehlt}">
+    return `<button type="button" class="person${st?.seit ? " an" : ""}" data-bid="${esc(p.bid)}" aria-pressed="${p.bid === (KAL_ALLE ? gewaehlt : markiert)}"${KAL_ALLE || DARF_AUSTRAGEN ? "" : ' aria-disabled="true"'}>
       <span class="name"><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</span>
       <span class="stand">${esc(text)}</span></button>`.replace('class="person', `title="${esc(p.name + ": " + (st?.seit ? "im Dienst " + text : "nicht im Dienst"))}" class="person`);
   }).join("");
@@ -380,10 +389,11 @@ function leuteZeichnen() {
 }
 /* Ist die angetippte Person im Dienst, kann sie mit dem Recht „Zeiten ändern“ ausgetragen werden */
 function auswahlZeichnen() {
-  const st = STATUS[gewaehlt];
-  const zeigen = DARF_AENDERN && !!gewaehlt && !!st?.seit && halleVon(gewaehlt) === HALLE;
+  const ziel = KAL_ALLE ? gewaehlt : markiert;
+  const st = STATUS[ziel];
+  const zeigen = DARF_AUSTRAGEN && !!ziel && !!st?.seit && halleVon(ziel) === HALLE;
   if (!zeigen) { $("auswahl").hidden = true; $("aus-frage").hidden = true; $("aus-start").hidden = false; return; }
-  const name = NAMEN[gewaehlt]?.name || "Unbekannt";
+  const name = NAMEN[ziel]?.name || "Unbekannt";
   $("auswahl-text").textContent = $("aus-frage").hidden
     ? `${name} ist seit ${uhrzeit(st.seit)} Uhr im Dienst (${dauerText(Date.now() - st.seit)}).`
     : `${name} jetzt aus dem Dienst austragen? Als Ende wird die aktuelle Uhrzeit eingetragen.`;
@@ -392,7 +402,7 @@ function auswahlZeichnen() {
 $("austragen").addEventListener("click", () => { $("aus-start").hidden = true; $("aus-frage").hidden = false; auswahlZeichnen(); $("aus-ja").focus(); });
 $("aus-nein").addEventListener("click", () => { $("aus-frage").hidden = true; $("aus-start").hidden = false; auswahlZeichnen(); $("austragen").focus(); });
 $("aus-ja").addEventListener("click", async () => {
-  const bid = gewaehlt, st = STATUS[bid];
+  const bid = KAL_ALLE ? gewaehlt : markiert, st = STATUS[bid];
   if (!st?.eintrag) return;
   const name = NAMEN[bid]?.name || "Unbekannt";
   $("aus-ja").disabled = true;
@@ -465,7 +475,15 @@ $("verlauf-knopf").addEventListener("click", () => {
 });
 $("leute").addEventListener("click", (e) => {
   const b = e.target.closest("[data-bid]");
-  if (!b || b.dataset.bid === gewaehlt) return;
+  if (!b) return;
+  if (!KAL_ALLE) {
+    if (!DARF_AUSTRAGEN) return;
+    markiert = markiert === b.dataset.bid ? "" : b.dataset.bid;
+    $("aus-frage").hidden = true; $("aus-start").hidden = false;
+    leuteZeichnen();
+    return;
+  }
+  if (b.dataset.bid === gewaehlt) return;
   gewaehlt = b.dataset.bid;
   $("aus-frage").hidden = true; $("aus-start").hidden = false;
   leuteZeichnen();

@@ -41,7 +41,7 @@ export const BEREICHE = [
   { id: "seminarraum", name: "Seminarraum", seite: "./Seminarraum", zusatz: "Tische und Stühle im Seminarraum planen" },
   { id: "dienstplan", name: "Dienstplan", seite: "./Dienstplan", zusatz: "Ansehen und drucken kann jeder mit Code.", fuerAlle: true },
   { id: "arbeitszeit", name: "Arbeitszeiterfassung", seite: "./Arbeitszeit", zusatz: "Sehen, wer im Dienst ist, und die Zeiten aller Mitarbeiter im Kalender" },
-  { id: "admin", name: "Admin Panel", seite: "./Adminpanel", zusatz: "Benutzer, Passwörter und Rechte" },
+  { id: "admin", name: "Benutzer Verwaltung", seite: "./Adminpanel", zusatz: "Benutzer, Passwörter und Rechte" },
   { id: "website", name: "Website-Einstellungen", seite: "./Website", zusatz: "Besucher, Sicherungen, Tablets und Verlauf", nurAdmin: true },
 ];
 
@@ -72,7 +72,9 @@ export const ZUSATZRECHTE = {
     { id: "vertreten", name: "Für andere Mitarbeiter eintragen", zusatz: "Kann umstellen, für wen Aufgaben angelegt werden." },
   ],
   arbeitszeit: [
-    { id: "bearbeiten", name: "Zeiten ändern", zusatz: "Darf Beginn und Ende ändern, vergessene Dienste nachtragen, beenden und löschen." },
+    { id: "alleSehen", name: "Kalender aller Mitarbeiter sehen", zusatz: "Sieht die Zeiten aller im Kalender und den Verlauf. Ohne das nur den eigenen Kalender." },
+    { id: "austragen", name: "Andere aus dem Dienst austragen", zusatz: "Darf Mitarbeiter, die gerade im Dienst sind, austragen." },
+    { id: "bearbeiten", name: "Zeiten ändern", zusatz: "Darf Beginn und Ende ändern, vergessene Dienste nachtragen, beenden und löschen. Enthält die beiden Rechte darüber." },
   ],
 };
 
@@ -93,7 +95,7 @@ const ALLES_ERLAUBT = {
   reinigung_tun: { vertreten: true, uebermalen: true },
   sportanlagen_tun: { aushang: true },
   dienstplan_tun: { bearbeiten: true },
-  arbeitszeit_tun: { bearbeiten: true },
+  arbeitszeit_tun: { alleSehen: true, austragen: true, bearbeiten: true },
   arbeitsplan_tun: Object.fromEntries(AP_RECHTE.map((r) => [r, true])),
 };
 
@@ -186,9 +188,12 @@ async function personSitzung(user) {
   if (eintrag.alsAdmin === true && rechte.adminwechsel === true) {
     return { uid: user.uid, bid: "", istAdmin: true, name: "Admin", farbe: "#17694B", rechte: ALLES_ERLAUBT, alsAdmin: true, eigen: { bid, name: b.name ?? "", farbe: b.farbe ?? "#55635C" } };
   }
+  /* Wer die Zeiterfassung eingeschaltet hat, sieht auch die Seite dazu (nur den eigenen Kalender) */
+  const zeitAn = await get(ref(db, `arbeitszeit/personen/${bid}`)).then((x) => x.val() === true, () => false);
   return {
     uid: user.uid,
     bid,
+    zeitAn,
     istAdmin: rechte.admin === true,
     name: b.name ?? "",
     farbe: b.farbe ?? "#55635C",
@@ -216,6 +221,7 @@ export function darf(s, bereich) {
   /* Nur für Admins (Admin-Code, Recht „Admin“ oder umgeschaltet), es gibt dafür kein eigenes Recht */
   if (BEREICHE.find((f) => f.id === bereich)?.nurAdmin) return !!s?.istAdmin;
   if (bereich === "admin" && s?.rechte?.feier === true) return true;
+  if (bereich === "arbeitszeit" && s?.zeitAn === true) return true;
   return !!s && (s.istAdmin || istFuerAlle(bereich) || s.rechte?.[bereich] === true);
 }
 

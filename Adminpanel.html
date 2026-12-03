@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="helmut-körnig-halle-sportanlagen/Admin">
-<title>helmut-körnig-halle-sportanlagen/Admin Panel</title>
+<title>helmut-körnig-halle-sportanlagen/Benutzer Verwaltung</title>
 <link rel="icon" type="image/png" href="./bilder/favicon.png">
 <link rel="apple-touch-icon" href="./bilder/symbol.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796322717">
-<link rel="modulepreload" href="./js/leiste.js?v=1796322717">
-<link rel="modulepreload" href="./js/feier.js?v=1796322717">
+<link rel="modulepreload" href="./js/zugang.js?v=1796324250">
+<link rel="modulepreload" href="./js/leiste.js?v=1796324250">
+<link rel="modulepreload" href="./js/feier.js?v=1796324250">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -240,7 +240,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
   <p class="muted" id="pruefung" style="margin-top:40px">Einen Moment …</p>
 
   <form class="anmeldung" id="anmeldung" hidden>
-    <h1>Admin Panel</h1>
+    <h1>Benutzer Verwaltung</h1>
     <p class="muted">Gib deinen Code ein. Name, Farbe und Rechte kommen automatisch dazu.</p>
     <label class="feld">Code
       <span class="feld-eingabe">
@@ -257,13 +257,13 @@ details.klapp > summary::-webkit-details-marker{display:none}
 
   <section id="kein-zugriff" class="anmeldung" hidden>
     <h1>Kein Zugriff</h1>
-    <p class="muted">Dieser Zugang darf das Admin Panel nicht öffnen. Wende dich an einen Admin.</p>
+    <p class="muted">Dieser Zugang darf die Benutzer Verwaltung nicht öffnen. Wende dich an einen Admin.</p>
     <a class="knopf" href="./">Zur Startseite</a>
   </section>
 
   <section id="panel" class="stapel" hidden>
     <div>
-      <h1>Admin Panel</h1>
+      <h1>Benutzer Verwaltung</h1>
       <p class="muted" id="wer"></p>
     </div>
 
@@ -354,11 +354,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796322717";
-import { leisteStarten } from "./js/leiste.js?v=1796322717";
-import { verlaufPaar } from "./js/dienst.js?v=1796322717";
-import { pruefsumme } from "./js/passwort.js?v=1796322717";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796322717";
+} from "./js/zugang.js?v=1796324250";
+import { leisteStarten } from "./js/leiste.js?v=1796324250";
+import { verlaufPaar } from "./js/dienst.js?v=1796324250";
+import { pruefsumme } from "./js/passwort.js?v=1796324250";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796324250";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
