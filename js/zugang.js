@@ -220,7 +220,6 @@ const istFuerAlle = (bereich) => BEREICHE.some((f) => f.id === bereich && f.fuer
 export function darf(s, bereich) {
   /* Nur für Admins (Admin-Code, Recht „Admin“ oder umgeschaltet), es gibt dafür kein eigenes Recht */
   if (BEREICHE.find((f) => f.id === bereich)?.nurAdmin) return !!s?.istAdmin;
-  if (bereich === "admin" && s?.rechte?.feier === true) return true;
   if (bereich === "arbeitszeit" && s?.zeitAn === true) return true;
   return !!s && (s.istAdmin || istFuerAlle(bereich) || s.rechte?.[bereich] === true);
 }

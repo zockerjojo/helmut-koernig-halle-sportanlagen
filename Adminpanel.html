@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796325622">
-<link rel="modulepreload" href="./js/leiste.js?v=1796325622">
-<link rel="modulepreload" href="./js/feier.js?v=1796325622">
+<link rel="modulepreload" href="./js/zugang.js?v=1796325790">
+<link rel="modulepreload" href="./js/leiste.js?v=1796325790">
+<link rel="modulepreload" href="./js/feier.js?v=1796325790">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -359,11 +359,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796325622";
-import { leisteStarten } from "./js/leiste.js?v=1796325622";
-import { verlaufPaar } from "./js/dienst.js?v=1796325622";
-import { pruefsumme } from "./js/passwort.js?v=1796325622";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796325622";
+} from "./js/zugang.js?v=1796325790";
+import { leisteStarten } from "./js/leiste.js?v=1796325790";
+import { verlaufPaar } from "./js/dienst.js?v=1796325790";
+import { pruefsumme } from "./js/passwort.js?v=1796325790";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796325790";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -551,7 +551,7 @@ function marken(b) {
     const an = f.fuerAlle ? b.rechte?.[f.id + "_tun"]?.bearbeiten === true || b.rechte?.admin === true : b.rechte?.[f.id] === true;
     return `<span class="marke-klein ${an ? "an" : "aus"}">${esc(KURZ[f.id] ?? f.name)}</span>`;
   }).join("");
-  return bereiche + (b.rechte?.feier === true ? '<span class="marke-klein an">Animation</span>' : "")
+  return bereiche
     + `<span class="marke-klein ${zeitAn[b.bid] === true ? "an" : "aus"}">Zeiterfassung</span>`;
 }
 /* Die Rechte in der geöffneten Benutzerakte, geordnet: erst was die Person darf
@@ -584,7 +584,6 @@ function rechteAkte(b) {
     if (an) darf.push({ name, unter: f.fuerAlle ? [] : unterNamen(f, tun) });
     else nicht.push(name);
   }
-  if (r.feier === true) darf.push({ name: "Animation", unter: ["Animation beim Erledigen einstellen"] });
   if (r.adminwechsel === true) darf.push({ name: "Admin-Wechsel", unter: ["Kann in den Einstellungen zum Admin-Account wechseln"] });
   if (zeitAn[b.bid] === true) darf.push({ name: "Zeiterfassung", unter: ["Dienst beginnen und beenden"] }); else nicht.push("Zeiterfassung");
   return `<div class="rechte-akte">
@@ -823,7 +822,7 @@ const NEU_VORGABE = { arbeitsplan_tun: { erstellen: true, bearbeitenEigene: true
 const FORM_GRUPPEN = [
   ["Halle", ["sportanlagen", "reinigung", "arbeitsplan", "veranstaltung", "seminarraum"]],
   ["Mitarbeiter", ["dienstplan", "arbeitszeit"]],
-  ["Admin", ["admin", "feier", "adminwechsel"]],
+  ["Admin", ["admin", "adminwechsel"]],
 ];
 const FORM_NAME = { sportanlagen: "Einstellungen Sportanlagen", reinigung: "Hallenreinigung", arbeitsplan: "Hallenarbeiten", veranstaltung: "Veranstaltungsarbeiten", seminarraum: "Seminarraum", dienstplan: "Dienstplan", arbeitszeit: "Zeiterfassung", admin: "Benutzer verwalten" };
 const ZAHNRAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg>';
@@ -861,7 +860,6 @@ function rechteZeichnen(rechte, gesperrt) {
         ${auge(r[id] === true, name, gesperrt)}</div>
       <input type="checkbox" hidden data-recht="${id}"${r[id] === true ? " checked" : ""}>
     </div>`;
-  zeile.feier = extra("feier", "Animation bearbeiten", "Darf die Animation beim Erledigen für alle Benutzer einstellen.");
   zeile.adminwechsel = extra("adminwechsel", "Zum Admin werden", "Kann unten in den Einstellungen zwischen dem eigenen Account und dem Admin-Account wechseln.");
   $("f-rechte").innerHTML = FORM_GRUPPEN.map(([titel, ids]) => {
     const teile = ids.filter((id) => zeile[id]).map((id) => zeile[id]);
