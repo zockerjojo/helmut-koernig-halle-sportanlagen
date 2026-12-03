@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796331302">
-<link rel="modulepreload" href="./js/leiste.js?v=1796331302">
+<link rel="modulepreload" href="./js/zugang.js?v=1796331519">
+<link rel="modulepreload" href="./js/leiste.js?v=1796331519">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -297,8 +297,8 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, anmeldeFehler, istRechteFehler, darf,
-} from "./js/zugang.js?v=1796331302";
-import { leisteStarten } from "./js/leiste.js?v=1796331302";
+} from "./js/zugang.js?v=1796331519";
+import { leisteStarten } from "./js/leiste.js?v=1796331519";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
