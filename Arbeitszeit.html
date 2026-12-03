@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796325790">
-<link rel="modulepreload" href="./js/leiste.js?v=1796325790">
-<link rel="modulepreload" href="./js/dienst.js?v=1796325790">
+<link rel="modulepreload" href="./js/zugang.js?v=1796325931">
+<link rel="modulepreload" href="./js/leiste.js?v=1796325931">
+<link rel="modulepreload" href="./js/dienst.js?v=1796325931">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -222,8 +222,8 @@ button.eintrag{cursor:pointer}
       <div class="aktionen" id="aus-start"><button class="knopf klein rot" type="button" id="austragen">Aus dem Dienst austragen</button></div>
       <div class="aktionen" id="aus-frage" hidden><button class="knopf klein" type="button" id="aus-nein">Abbrechen</button><button class="knopf klein rot" type="button" id="aus-ja">Ja, jetzt austragen</button></div>
     </div>
-    <p class="muted" id="leute-leer" hidden>Die Arbeitszeiterfassung ist hier noch für niemanden eingeschaltet. Das geht in der Benutzer Verwaltung bei jedem Mitarbeiter.</p>
-    <p class="hinweis-klein" id="leute-hinweis">Grün: im Dienst. Rot: nicht im Dienst. Antippen zeigt unten den Kalender.</p>
+    <p class="muted" id="leute-leer" hidden>Kein Benutzer eingetragen</p>
+    <p class="hinweis-klein" id="leute-hinweis" hidden></p>
   </section>
 
   <section class="karte" id="kalender-karte" aria-labelledby="kal-titel" hidden>
@@ -273,9 +273,9 @@ button.eintrag{cursor:pointer}
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796325790";
-import { leisteStarten } from "./js/leiste.js?v=1796325790";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796325790";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796325931";
+import { leisteStarten } from "./js/leiste.js?v=1796325931";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796325931";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -344,9 +344,9 @@ async function starten() {
   leisteStarten(s, "arbeitszeit");
   $("nachtragen").hidden = !DARF_AENDERN;
   $("verlauf-knopf").hidden = !KAL_ALLE;
-  $("leute-hinweis").textContent = "Grün: im Dienst. Rot: nicht im Dienst."
-    + (KAL_ALLE ? " Antippen zeigt unten den Kalender." : "")
-    + (DARF_AUSTRAGEN ? " Wer im Dienst ist, lässt sich nach dem Antippen austragen." : "");
+  $("leute-hinweis").textContent = ((KAL_ALLE ? "Antippen zeigt unten den Kalender." : "")
+    + (DARF_AUSTRAGEN ? " Wer im Dienst ist, lässt sich nach dem Antippen austragen." : "")).trim();
+  $("leute-hinweis").hidden = !$("leute-hinweis").textContent;
   if (!KAL_ALLE) { gewaehlt = s.bid; eintraegeHoeren(); }
   NAMEN = await namen();
   onValue(ref(db, "namen"), (sn) => { NAMEN = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, () => {});
