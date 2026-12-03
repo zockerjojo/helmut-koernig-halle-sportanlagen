@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796324250">
-<link rel="modulepreload" href="./js/leiste.js?v=1796324250">
-<link rel="modulepreload" href="./js/feier.js?v=1796324250">
+<link rel="modulepreload" href="./js/zugang.js?v=1796325622">
+<link rel="modulepreload" href="./js/leiste.js?v=1796325622">
+<link rel="modulepreload" href="./js/feier.js?v=1796325622">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -147,6 +147,11 @@ details[open] > summary .pfeil{transform:rotate(90deg)}
 .auge:disabled{cursor:default; opacity:.7}
 .auge:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
 .stufe-zeile{flex-wrap:nowrap}
+.auge.zahnrad[aria-expanded="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.rechte-gruppe{margin:10px 0 0; font-size:13px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2)}
+.rechte-gruppe:first-child{margin-top:0}
+.rechte-gruppe + .stufe-block{border-top:0; padding-top:0}
+.stufe-block.unter-recht{margin-left:18px; padding-left:12px; border-left:2px solid var(--line)}
 .fein{display:flex; flex-direction:column; gap:8px; margin-left:4px; padding:2px 0 4px 12px; border-left:3px solid var(--accent)}
 .fein[hidden]{display:none}
 .fein-titel{margin:4px 0 0; font-size:13px; font-weight:600; color:var(--ink-2)}
@@ -157,7 +162,7 @@ button.stufe-name:disabled .klapp-pfeil{display:none}
 button.stufe-name[aria-expanded="true"] .klapp-pfeil{transform:rotate(90deg)}
 .fein-zahl{font-size:13px; font-weight:500; color:var(--ink-2); white-space:nowrap}
 #f-rechte.admin-an .durch-admin{opacity:.45}
-#f-rechte.admin-an .durch-admin .auge, #f-rechte.admin-an .durch-admin .fein{display:none}
+#f-rechte.admin-an .durch-admin .auge, #f-rechte.admin-an .durch-admin .zahnrad, #f-rechte.admin-an .durch-admin .fein{display:none}
 #f-rechte.admin-an .durch-admin .stufe-name::after{content:" · hat alles durch Admin"; font-weight:400; font-size:13px}
 
 .bereich-block + .bereich-block{border-top:1px solid var(--line); padding-top:12px}
@@ -354,11 +359,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796324250";
-import { leisteStarten } from "./js/leiste.js?v=1796324250";
-import { verlaufPaar } from "./js/dienst.js?v=1796324250";
-import { pruefsumme } from "./js/passwort.js?v=1796324250";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796324250";
+} from "./js/zugang.js?v=1796325622";
+import { leisteStarten } from "./js/leiste.js?v=1796325622";
+import { verlaufPaar } from "./js/dienst.js?v=1796325622";
+import { pruefsumme } from "./js/passwort.js?v=1796325622";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796325622";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -539,7 +544,7 @@ const nachReihe = (a, b) => (typeof a.reihe === "number" ? a.reihe : 1e9) - (typ
 const sortiert = () => Object.entries(benutzer).map(([bid, b]) => ({ bid, ...b })).filter((b) => halleVon(b) === HALLE).sort(nachReihe);
 
 /* Kurze Namen für die Marken in der zugeklappten Zeile */
-const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", seminarraum: "Seminarraum", dienstplan: "Dienstplan bearbeiten", arbeitszeit: "Arbeitszeit", admin: "Admin" };
+const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", seminarraum: "Seminarraum", dienstplan: "Dienstplan bearbeiten", arbeitszeit: "Zeiterfassung verwalten", admin: "Benutzer verwalten" };
 function marken(b) {
   const bereiche = BEREICHE.map((f) => {
     /* Beim Dienstplan zeigt die Marke, ob jemand bearbeiten darf (ansehen darf jeder). */
@@ -567,6 +572,7 @@ function rechteAkte(b) {
   const darf = [], nicht = [];
   for (const f of BEREICHE) {
     if (f.nurAdmin) continue;
+    if (f.fuerAlle && !feinGruppen(f).length) continue;   // Nachrichten: darf jeder
     const name = KURZ[f.id] ?? f.name;
     if (r.admin === true) {
       if (f.id === "admin") darf.unshift({ name, unter: ["Alle Rechte in allen Bereichen"] });
@@ -574,7 +580,7 @@ function rechteAkte(b) {
       continue;
     }
     const tun = r[f.id + "_tun"] ?? {};
-    const an = f.fuerAlle ? tun.bearbeiten === true : r[f.id] === true;
+    const an = f.fuerAlle ? Object.values(tun).some((x) => x === true) : r[f.id] === true;
     if (an) darf.push({ name, unter: f.fuerAlle ? [] : unterNamen(f, tun) });
     else nicht.push(name);
   }
@@ -813,10 +819,19 @@ function feinGruppen(f) {
   return zus.length ? [[null, zus]] : [];
 }
 const NEU_VORGABE = { arbeitsplan_tun: { erstellen: true, bearbeitenEigene: true, verschiebenEigene: true, loeschenEigene: true }, veranstaltung_tun: { erstellen: true, bearbeitenEigene: true, verschiebenEigene: true, loeschenEigene: true } };
+/* Reihenfolge und Überschriften im Rechte-Formular */
+const FORM_GRUPPEN = [
+  ["Halle", ["sportanlagen", "reinigung", "arbeitsplan", "veranstaltung", "seminarraum"]],
+  ["Mitarbeiter", ["dienstplan", "arbeitszeit"]],
+  ["Admin", ["admin", "feier", "adminwechsel"]],
+];
+const FORM_NAME = { sportanlagen: "Einstellungen Sportanlagen", reinigung: "Hallenreinigung", arbeitsplan: "Hallenarbeiten", veranstaltung: "Veranstaltungsarbeiten", seminarraum: "Seminarraum", dienstplan: "Dienstplan", arbeitszeit: "Zeiterfassung", admin: "Benutzer verwalten" };
+const ZAHNRAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg>';
 function rechteZeichnen(rechte, gesperrt) {
   const r = rechte ?? {};
   const istAdminRecht = r.admin === true;
-  const zeilen = BEREICHE.filter((f) => !f.nurAdmin).map((f) => {
+  const zeile = {};
+  BEREICHE.filter((f) => !f.nurAdmin && !(f.fuerAlle && !feinGruppen(f).length)).forEach((f) => { zeile[f.id] = (() => {
     const tun = r[f.id + "_tun"] ?? {};
     const gruppen = f.id === "admin" ? [] : feinGruppen(f);
     const alle = gruppen.flatMap(([, l]) => l);
@@ -827,24 +842,31 @@ function rechteZeichnen(rechte, gesperrt) {
           (titel && gruppen.length > 1 ? `<p class="fein-titel">${esc(titel)}</p>` : "") +
           l.map(([id, name, zusatz]) => kreuz(`${f.id}:${id}`, name, zusatz, tun[id] === true, gesperrt)).join("")).join("")}</div>`
       : "";
+    const name = FORM_NAME[f.id] ?? f.name;
+    /* Sieht jeder (Dienstplan, Zeiterfassung): kein Auge, ein Zahnrad klappt die Einstellungen auf */
+    const schalter = f.fuerAlle
+      ? `<button type="button" class="auge zahnrad" data-zahnrad="${f.id}" aria-expanded="false" aria-label="${esc(name)} einstellen" title="Einstellen">${ZAHNRAD}</button>`
+      : auge(basis, name, gesperrt);
     return `<div class="stufe-block${f.id !== "admin" ? " durch-admin" : ""}" data-bereich="${f.id}">
       <div class="stufe-zeile">${alle.length
-        ? `<button type="button" class="stufe-name klappbar" data-klapp="${f.id}" aria-expanded="false"${basis ? "" : " disabled"} title="${esc(f.zusatz || "")}"><svg class="klapp-pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>${esc(f.name)}</span><span class="fein-zahl" data-zahl="${f.id}"></span></button>`
-        : `<span class="stufe-name" title="${esc(f.zusatz || "")}">${esc(f.name)}</span>`}
-        ${auge(basis, f.name, gesperrt || f.fuerAlle)}</div>
+        ? `<button type="button" class="stufe-name klappbar" data-klapp="${f.id}" aria-expanded="false"${basis ? "" : " disabled"} title="${esc(f.zusatz || "")}"><svg class="klapp-pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>${esc(name)}</span><span class="fein-zahl" data-zahl="${f.id}"></span></button>`
+        : `<span class="stufe-name" title="${esc(f.zusatz || "")}">${esc(name)}</span>`}
+        ${schalter}</div>
       ${f.fuerAlle ? "" : `<input type="checkbox" hidden data-recht="${f.id}"${basis ? " checked" : ""}>`}
       ${liste}
     </div>`;
-  });
-  const extra = (id, name, zusatz) => `<div class="stufe-block" data-bereich="${id}">
+  })(); });
+  const extra = (id, name, zusatz) => `<div class="stufe-block${id === "feier" ? " unter-recht" : ""}" data-bereich="${id}">
       <div class="stufe-zeile"><span class="stufe-name" title="${esc(zusatz)}">${esc(name)}</span>
         ${auge(r[id] === true, name, gesperrt)}</div>
       <input type="checkbox" hidden data-recht="${id}"${r[id] === true ? " checked" : ""}>
     </div>`;
-  $("f-rechte").innerHTML = zeilen.join("")
-    + `<p class="fein-titel" style="margin-top:6px">Sonstiges</p>`
-    + extra("adminwechsel", "Zum Admin wechseln", "Kann unten in den Einstellungen zwischen dem eigenen Account und dem Admin-Account wechseln.")
-    + extra("feier", "Animation bearbeiten", "Darf die Animation beim Erledigen für alle Benutzer einstellen.");
+  zeile.feier = extra("feier", "Animation bearbeiten", "Darf die Animation beim Erledigen für alle Benutzer einstellen.");
+  zeile.adminwechsel = extra("adminwechsel", "Zum Admin werden", "Kann unten in den Einstellungen zwischen dem eigenen Account und dem Admin-Account wechseln.");
+  $("f-rechte").innerHTML = FORM_GRUPPEN.map(([titel, ids]) => {
+    const teile = ids.filter((id) => zeile[id]).map((id) => zeile[id]);
+    return teile.length ? `<p class="rechte-gruppe">${esc(titel)}</p>${teile.join("")}` : "";
+  }).join("");
   $("f-rechte").classList.toggle("admin-an", istAdminRecht);
   $("f-rechte").querySelectorAll("[data-zahl]").forEach((z) => feinZahl(z.dataset.zahl));
 }
@@ -853,13 +875,15 @@ function feinZahl(bereich) {
   const z = $("f-rechte").querySelector(`[data-zahl="${bereich}"]`);
   if (!z) return;
   const fein = [...$("f-rechte").querySelectorAll(`[data-recht^="${bereich}:"]`)];
-  const aendern = $("f-rechte").querySelector(`.stufe-block[data-bereich="${bereich}"] [data-auge]`)?.getAttribute("aria-pressed") === "true";
+  const a = $("f-rechte").querySelector(`.stufe-block[data-bereich="${bereich}"] [data-auge]`);
+  const aendern = !a || a.getAttribute("aria-pressed") === "true";
   z.textContent = aendern ? `${fein.filter((x) => x.checked).length} von ${fein.length}` : "";
 }
 function klappen(bereich, auf) {
   const knopf = $("f-rechte").querySelector(`[data-klapp="${bereich}"]`), liste = $("f-rechte").querySelector(`[data-fein="${bereich}"]`);
   if (!knopf || !liste) return;
   knopf.setAttribute("aria-expanded", String(auf));
+  $("f-rechte").querySelector(`[data-zahnrad="${bereich}"]`)?.setAttribute("aria-expanded", String(auf));
   liste.hidden = !auf;
 }
 $("f-rechte").addEventListener("change", (e) => {
@@ -869,6 +893,8 @@ $("f-rechte").addEventListener("change", (e) => {
 $("f-rechte").addEventListener("click", (e) => {
   const kl = e.target.closest("[data-klapp]");
   if (kl && !kl.disabled) { klappen(kl.dataset.klapp, kl.getAttribute("aria-expanded") !== "true"); return; }
+  const zr = e.target.closest("[data-zahnrad]");
+  if (zr) { klappen(zr.dataset.zahnrad, zr.getAttribute("aria-expanded") !== "true"); return; }
   const k = e.target.closest("[data-auge]");
   if (!k || k.disabled) return;
   const block = k.closest(".stufe-block"), bereich = block.dataset.bereich, an = k.getAttribute("aria-pressed") !== "true";

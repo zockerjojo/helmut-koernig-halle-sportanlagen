@@ -37,10 +37,10 @@ export const BEREICHE = [
   { id: "sportanlagen", name: "Einstellungen Sportanlagen", seite: "./Sportanlagen", zusatz: "Status der Anlagen und der Tribüne einstellen" },
   { id: "arbeitsplan", name: "Aufgaben und Arbeitsplan", seite: "./Arbeitsplan", zusatz: "Aufgaben und Pfeile auf dem Hallenplan" },
   { id: "veranstaltung", name: "Veranstaltung", seite: "./Veranstaltung", zusatz: "Aufgaben und Pfeile nur für Veranstaltungen, mit Vorlagen" },
-  { id: "nachrichten", name: "Nachrichten", seite: "./Nachrichten", zusatz: "Nachrichten an Mitarbeiter senden, auch an alle" },
+  { id: "nachrichten", name: "Nachrichten", seite: "./Nachrichten", zusatz: "Nachrichten an Mitarbeiter senden, auch an alle", fuerAlle: true },
   { id: "seminarraum", name: "Seminarraum", seite: "./Seminarraum", zusatz: "Tische und Stühle im Seminarraum planen" },
   { id: "dienstplan", name: "Dienstplan", seite: "./Dienstplan", zusatz: "Ansehen und drucken kann jeder mit Code.", fuerAlle: true },
-  { id: "arbeitszeit", name: "Arbeitszeiterfassung", seite: "./Arbeitszeit", zusatz: "Sehen, wer im Dienst ist, und die Zeiten aller Mitarbeiter im Kalender" },
+  { id: "arbeitszeit", name: "Arbeitszeiterfassung", seite: "./Arbeitszeit", zusatz: "Wer im Dienst ist und der eigene Kalender. Mehr über die Häkchen.", fuerAlle: true },
   { id: "admin", name: "Benutzer Verwaltung", seite: "./Adminpanel", zusatz: "Benutzer, Passwörter und Rechte" },
   { id: "website", name: "Website-Einstellungen", seite: "./Website", zusatz: "Besucher, Sicherungen, Tablets und Verlauf", nurAdmin: true },
 ];
