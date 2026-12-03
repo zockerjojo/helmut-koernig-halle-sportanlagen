@@ -175,6 +175,9 @@ async function personSitzung(user) {
     await remove(ref(db, `geraete/${user.uid}`)).catch(() => {});
     return null;
   }
+  /* „Zuletzt benutzt“ merken (höchstens alle paar Stunden). Daran erkennt das Admin Panel Geräte,
+     die es nicht mehr gibt, z. B. weil der Browser seine Daten gelöscht hat. */
+  if (!(eintrag.zuletzt > Date.now() - 6 * 3600e3)) set(ref(db, `geraete/${user.uid}/zuletzt`), Date.now()).catch(() => {});
   const rechte = b.rechte ?? {};
   merken(true);
   return {
