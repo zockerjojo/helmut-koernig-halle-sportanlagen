@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796320603">
-<link rel="modulepreload" href="./js/leiste.js?v=1796320603">
-<link rel="modulepreload" href="./js/feier.js?v=1796320603">
+<link rel="modulepreload" href="./js/zugang.js?v=1796322717">
+<link rel="modulepreload" href="./js/leiste.js?v=1796322717">
+<link rel="modulepreload" href="./js/feier.js?v=1796322717">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -203,7 +203,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 }
 /* Benutzer als kleine Kästchen nebeneinander, wie in der Zeiterfassung.
    Ein geöffnetes Kästchen geht über die ganze Breite, die anderen rücken nach. */
-#liste{display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px; grid-auto-flow:row dense; align-items:start}
+#liste{display:flex; flex-direction:column; gap:8px}
 #liste details.nutzer{min-width:0; border-radius:10px}
 #liste details.nutzer > summary{padding:8px 10px; gap:8px; flex-wrap:nowrap; border-radius:10px}
 #liste details.nutzer > summary .nname{font-size:18px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -211,12 +211,10 @@ details.klapp > summary::-webkit-details-marker{display:none}
 #liste details.nutzer > summary .pfeil{margin-left:auto; flex:none}
 #liste details.nutzer > summary .marke-klein.sperre{display:none}
 #liste details.nutzer.gesperrt > summary .nname{text-decoration:line-through}
-#liste details.nutzer[open]{grid-column:1 / -1}
 #liste details.nutzer[open] > summary .nname{font-size:22px}
 #liste details.nutzer[open] > summary .marke-klein.sperre{display:inline-flex}
-#liste.sortieren{grid-template-columns:repeat(auto-fill, minmax(220px, 1fr))}
 #liste.sortieren .schieben button{width:34px; height:34px}
-@media (max-width:560px){ #liste details.nutzer:not([open]) > summary .pfeil{display:none} #liste{grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:6px} #liste details.nutzer > summary{padding:7px 8px} #liste details.nutzer > summary .nname{font-size:16px} }
+@media (max-width:560px){ #liste details.nutzer > summary{padding:7px 8px} #liste details.nutzer > summary .nname{font-size:16px} }
 /* Ab 1600 px etwas mehr Breite; die zwei Spalten bleiben */
 @media (min-width:1600px){
   html:not(.tablett) .wrap{max-width:1560px}
@@ -356,11 +354,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796320603";
-import { leisteStarten } from "./js/leiste.js?v=1796320603";
-import { verlaufPaar } from "./js/dienst.js?v=1796320603";
-import { pruefsumme } from "./js/passwort.js?v=1796320603";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796320603";
+} from "./js/zugang.js?v=1796322717";
+import { leisteStarten } from "./js/leiste.js?v=1796322717";
+import { verlaufPaar } from "./js/dienst.js?v=1796322717";
+import { pruefsumme } from "./js/passwort.js?v=1796322717";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796322717";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
