@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796329431">
-<link rel="modulepreload" href="./js/leiste.js?v=1796329431">
+<link rel="modulepreload" href="./js/zugang.js?v=1796331167">
+<link rel="modulepreload" href="./js/leiste.js?v=1796331167">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -130,7 +130,11 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 .speicher-text.fehler{color:var(--fehler)}
 body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(safe-area-inset-bottom))}
 .karte.geaendert{border-color:var(--accent); box-shadow:inset 4px 0 0 var(--accent)}
-.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chips{display:flex; flex-direction:column; gap:10px}
+.an-spalten{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px 12px; align-items:start}
+.an-spalte{display:flex; flex-direction:column; align-items:stretch; gap:8px; min-width:0}
+.an-spalte .chip{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.gruppe-knopf{justify-content:center}
 .chip{display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font:inherit; font-size:15px; font-weight:600; cursor:pointer}
 .chip[aria-pressed="true"]{border:2px solid var(--ink); padding:0 13px}
 .chip .farbe{width:12px; height:12px; border-radius:50%; border:1px solid var(--ink); flex:none}
@@ -201,8 +205,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, namen } from "./js/zugang.js?v=1796329431";
-import { leisteStarten } from "./js/leiste.js?v=1796329431";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, namen } from "./js/zugang.js?v=1796331167";
+import { leisteStarten } from "./js/leiste.js?v=1796331167";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -230,7 +234,7 @@ function zeigeBereich(angemeldet) {
   $("panel").hidden = !angemeldet;
 }
 
-let ICH = null, PERSONEN = [], AN = new Set(), ALLE = false, eingang = null;
+let ICH = null, PERSONEN = [], AN = new Set(), GRUPPE = "", eingang = null;   // GRUPPE: "", "alle", "hkh" oder "esz"
 const ALLE_ID = "\u0000alle";
 const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const zeit = (ts) => ts ? `${new Date(ts).toLocaleDateString("de-DE")} um ${new Date(ts).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}` : "";
@@ -248,24 +252,37 @@ async function starten() {
   leisteStarten(s, "nachrichten");
   let liste = {};
   try { liste = await namen(); } catch (err) { console.error(err); }
-  PERSONEN = Object.entries(liste).map(([bid, n]) => ({ bid, n: n.name, c: n.farbe })).sort((x, y) => x.n.localeCompare(y.n, "de"));
+  PERSONEN = Object.entries(liste).filter(([, n]) => n && n.name).map(([bid, n]) => ({ bid, n: n.name, c: n.farbe, h: n.halle === "esz" ? "esz" : "hkh", r: typeof n.reihe === "number" ? n.reihe : 1e9 }))
+    .sort((x, y) => x.r - y.r || x.n.localeCompare(y.n, "de", { numeric: true }));
   zeigeBereich(true);
   anZeichnen();
   $("posteingang-karte").hidden = !s.bid;
   if (s.bid) posteingangHoeren();
 }
 
+/* Wer in einer Gruppe steckt: „alle“, oder alle einer Halle. Sich selbst wählt man nur einzeln. */
+const inGruppe = (p, g) => p.bid !== ICH?.bid && (g === "alle" || p.h === g);
+const empfaenger = () => GRUPPE ? PERSONEN.filter((p) => inGruppe(p, GRUPPE)).map((p) => p.bid) : [...AN];
+const HALLEN = [["hkh", "HKH"], ["esz", "ESZ"]];
 function anZeichnen() {
   $("senden-karte").hidden = false;
+  const chip = (p) => `<button class="chip" type="button" data-bid="${esc(p.bid)}" aria-pressed="${GRUPPE ? inGruppe(p, GRUPPE) : AN.has(p.bid)}"><span class="farbe" style="background:${esc(p.c)}"></span>${esc(p.n)}${p.bid === ICH?.bid ? " (ich)" : ""}</button>`;
+  /* Oben „An alle“, darunter links HKH und rechts ESZ, jede Spalte mit „Alle der …“ */
   $("an-wahl").innerHTML =
-    `<button class="chip" type="button" data-alle="1" aria-pressed="${ALLE}">Alle Mitarbeiter</button>` +
-    PERSONEN.map((p) => `<button class="chip" type="button" data-bid="${esc(p.bid)}" aria-pressed="${AN.has(p.bid) || (ALLE && p.bid !== ICH?.bid)}"><span class="farbe" style="background:${esc(p.c)}"></span>${esc(p.n)}${p.bid === ICH?.bid ? " (ich)" : ""}</button>`).join("");
+    `<button class="chip gruppe-knopf" type="button" data-gruppe="alle" aria-pressed="${GRUPPE === "alle"}">An alle</button>
+    <div class="an-spalten">${HALLEN.map(([h, t]) => `<div class="an-spalte">
+      <button class="chip gruppe-knopf" type="button" data-gruppe="${h}" aria-pressed="${GRUPPE === h || GRUPPE === "alle"}">Alle der ${t}</button>
+      ${PERSONEN.filter((p) => p.h === h).map(chip).join("") || '<p class="muted" style="margin:0;font-size:14px">Keine Benutzer</p>'}</div>`).join("")}</div>`;
 }
 $("an-wahl").addEventListener("click", (e) => {
   const k = e.target.closest("button");
   if (!k) return;
-  if (k.dataset.alle) { ALLE = !ALLE; if (ALLE) AN.clear(); }
-  else { ALLE = false; const b = k.dataset.bid; AN.has(b) ? AN.delete(b) : AN.add(b); }
+  if (k.dataset.gruppe) { GRUPPE = GRUPPE === k.dataset.gruppe ? "" : k.dataset.gruppe; AN.clear(); }
+  else {
+    /* Eine Gruppe war gewählt: daraus wird eine Auswahl, in der man einzelne abwählen kann */
+    if (GRUPPE) { AN = new Set(empfaenger()); GRUPPE = ""; }
+    const b = k.dataset.bid; AN.has(b) ? AN.delete(b) : AN.add(b);
+  }
   anZeichnen();
 });
 
@@ -273,7 +290,7 @@ $("senden").addEventListener("click", async () => {
   const m = $("senden-meldung");
   m.classList.remove("fehler");
   const text = $("text-feld").value.trim().slice(0, 400);
-  const empf = ALLE ? PERSONEN.map((p) => p.bid).filter((b) => b !== ICH.bid) : [...AN];   /* „Alle Mitarbeiter“ sind die anderen; sich selbst wählt man einzeln */
+  const empf = empfaenger();
   if (!empf.length) { m.classList.add("fehler"); m.textContent = "Bitte wähle, an wen die Nachricht geht."; return; }
   if (!text) { m.classList.add("fehler"); m.textContent = "Bitte eine Nachricht eingeben."; return; }
   $("senden").disabled = true;
@@ -284,7 +301,7 @@ $("senden").addEventListener("click", async () => {
     await update(ref(db), werte);
     $("text-feld").value = "";
     m.textContent = empf.length === 1 ? "Die Nachricht ist gesendet." : `Die Nachricht ist an ${empf.length} Personen gesendet.`;
-    AN.clear(); ALLE = false; anZeichnen();
+    AN.clear(); GRUPPE = ""; anZeichnen();
   } catch (err) {
     console.error(err);
     m.classList.add("fehler");
