@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796318041">
-<link rel="modulepreload" href="./js/leiste.js?v=1796318041">
-<link rel="modulepreload" href="./js/feier.js?v=1796318041">
+<link rel="modulepreload" href="./js/zugang.js?v=1796318404">
+<link rel="modulepreload" href="./js/leiste.js?v=1796318404">
+<link rel="modulepreload" href="./js/feier.js?v=1796318404">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -155,6 +155,12 @@ details[open] > summary .pfeil{transform:rotate(90deg)}
 .fein{display:flex; flex-direction:column; gap:8px; margin-left:4px; padding:2px 0 4px 12px; border-left:3px solid var(--accent)}
 .fein[hidden]{display:none}
 .fein-titel{margin:4px 0 0; font-size:13px; font-weight:600; color:var(--ink-2)}
+button.stufe-name{display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 6px 0 0; border:0; background:none; color:var(--ink); font:600 15px/1.2 var(--body); text-align:left; cursor:pointer}
+button.stufe-name:disabled{cursor:default; color:var(--ink)}
+button.stufe-name:disabled .klapp-pfeil{display:none}
+.klapp-pfeil{width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; transition:transform .15s}
+button.stufe-name[aria-expanded="true"] .klapp-pfeil{transform:rotate(90deg)}
+.fein-zahl{font-size:13px; font-weight:500; color:var(--ink-2); white-space:nowrap}
 #f-rechte.admin-an .durch-admin{opacity:.45}
 #f-rechte.admin-an .durch-admin .stufen, #f-rechte.admin-an .durch-admin .fein{display:none}
 #f-rechte.admin-an .durch-admin .stufe-name::after{content:" · hat alles durch Admin"; font-weight:400; font-size:13px}
@@ -355,11 +361,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796318041";
-import { leisteStarten } from "./js/leiste.js?v=1796318041";
-import { verlaufPaar } from "./js/dienst.js?v=1796318041";
-import { pruefsumme } from "./js/passwort.js?v=1796318041";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796318041";
+} from "./js/zugang.js?v=1796318404";
+import { leisteStarten } from "./js/leiste.js?v=1796318404";
+import { verlaufPaar } from "./js/dienst.js?v=1796318404";
+import { pruefsumme } from "./js/passwort.js?v=1796318404";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796318404";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -829,12 +835,14 @@ function rechteZeichnen(rechte, gesperrt) {
     const knoepfe = namen.map((n, i) => n === null ? "" :
       `<button type="button" data-stufe="${i}" aria-pressed="${stufe === i}"${gesperrt ? " disabled" : ""}>${esc(n)}</button>`).join("");
     const liste = alle.length > 1
-      ? `<div class="fein" data-fein="${f.id}"${stufe === 2 ? "" : " hidden"}>${gruppen.filter(([, l]) => l.length).map(([titel, l]) =>
+      ? `<div class="fein" data-fein="${f.id}" hidden>${gruppen.filter(([, l]) => l.length).map(([titel, l]) =>
           (titel ? `<p class="fein-titel">${esc(titel)}</p>` : "") +
           l.map(([id, name, zusatz]) => kreuz(`${f.id}:${id}`, name, zusatz, tun[id] === true, gesperrt)).join("")).join("")}</div>`
       : alle.map(([id]) => `<input type="checkbox" hidden data-recht="${f.id}:${id}"${tun[id] === true ? " checked" : ""}>`).join("");
     return `<div class="stufe-block${f.id !== "admin" ? " durch-admin" : ""}" data-bereich="${f.id}">
-      <div class="stufe-zeile"><span class="stufe-name" title="${esc(f.zusatz || "")}">${esc(f.name)}</span>
+      <div class="stufe-zeile">${alle.length > 1
+        ? `<button type="button" class="stufe-name klappbar" data-klapp="${f.id}" aria-expanded="false"${stufe === 2 ? "" : " disabled"} title="${esc(f.zusatz || "")}"><svg class="klapp-pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>${esc(f.name)}</span><span class="fein-zahl" data-zahl="${f.id}"></span></button>`
+        : `<span class="stufe-name" title="${esc(f.zusatz || "")}">${esc(f.name)}</span>`}
         <span class="stufen" role="group" aria-label="${esc(f.name)}">${knoepfe}</span></div>
       ${f.fuerAlle ? "" : `<input type="checkbox" hidden data-recht="${f.id}"${basis ? " checked" : ""}>`}
       ${liste}
@@ -850,8 +858,29 @@ function rechteZeichnen(rechte, gesperrt) {
     + extra("adminwechsel", "Zum Admin wechseln", "Kann unten in den Einstellungen zwischen dem eigenen Account und dem Admin-Account wechseln.")
     + extra("feier", "Animation bearbeiten", "Darf die Animation beim Erledigen für alle Benutzer einstellen.");
   $("f-rechte").classList.toggle("admin-an", istAdminRecht);
+  $("f-rechte").querySelectorAll("[data-zahl]").forEach((z) => feinZahl(z.dataset.zahl));
 }
+/* „3 von 12“ hinter dem Bereich, damit man auch eingeklappt sieht, wie viel angehakt ist */
+function feinZahl(bereich) {
+  const z = $("f-rechte").querySelector(`[data-zahl="${bereich}"]`);
+  if (!z) return;
+  const fein = [...$("f-rechte").querySelectorAll(`[data-recht^="${bereich}:"]`)];
+  const aendern = $("f-rechte").querySelector(`.stufe-block[data-bereich="${bereich}"] [data-stufe="2"]`)?.getAttribute("aria-pressed") === "true";
+  z.textContent = aendern ? `${fein.filter((x) => x.checked).length} von ${fein.length}` : "";
+}
+function klappen(bereich, auf) {
+  const knopf = $("f-rechte").querySelector(`[data-klapp="${bereich}"]`), liste = $("f-rechte").querySelector(`[data-fein="${bereich}"]`);
+  if (!knopf || !liste) return;
+  knopf.setAttribute("aria-expanded", String(auf));
+  liste.hidden = !auf;
+}
+$("f-rechte").addEventListener("change", (e) => {
+  const k = e.target.closest('[data-recht*=":"]');
+  if (k) feinZahl(k.dataset.recht.split(":")[0]);
+});
 $("f-rechte").addEventListener("click", (e) => {
+  const kl = e.target.closest("[data-klapp]");
+  if (kl && !kl.disabled) { klappen(kl.dataset.klapp, kl.getAttribute("aria-expanded") !== "true"); return; }
   const k = e.target.closest("[data-stufe]");
   if (!k || k.disabled) return;
   const block = k.closest(".stufe-block"), bereich = block.dataset.bereich, stufe = Number(k.dataset.stufe);
@@ -865,8 +894,10 @@ $("f-rechte").addEventListener("click", (e) => {
     const v = VORGABE_AENDERN[bereich];
     fein.forEach((x) => { x.checked = v ? v[x.dataset.recht.split(":")[1]] === true : false; });
   }
-  const liste = block.querySelector("[data-fein]");
-  if (liste) liste.hidden = stufe !== 2;
+  /* „Ändern“ klappt die Liste gleich auf, die anderen Stufen klappen sie zu */
+  const kk = block.querySelector("[data-klapp]");
+  if (kk) { kk.disabled = stufe !== 2; klappen(bereich, stufe === 2); }
+  feinZahl(bereich);
   if (bereich === "admin") $("f-rechte").classList.toggle("admin-an", stufe > 0);
 });
 function rechteLesen() {
