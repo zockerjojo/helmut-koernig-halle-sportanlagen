@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="helmut-körnig-halle-sportanlagen/Website">
+<title>helmut-körnig-halle-sportanlagen/Website-Einstellungen</title>
+<link rel="icon" type="image/png" href="./bilder/favicon.png">
+<link rel="apple-touch-icon" href="./bilder/symbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="./js/zugang.js?v=1796310713">
+<link rel="modulepreload" href="./js/leiste.js?v=1796310713">
+<style>
+:root{
+  --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
+  --accent:#17694B; --on-accent:#FFFFFF; --fehler:#B3261E; --erledigt:#6B7770; --weiss:#FFFFFF;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0F1512; --panel:#18211C; --ink:#E7EEE9; --ink-2:#9BAAA1; --line:#33413A;
+  --accent:#4CC38A; --on-accent:#06150E; --fehler:#F2766B; --erledigt:#7F8D85;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.4}
+.wrap{max-width:900px; margin:0 auto; padding:0 20px 40px}
+.kopf{display:flex; justify-content:space-between; align-items:center; gap:12px 16px; flex-wrap:wrap; padding-top:24px}
+/* Kopfzeile wie im Reinigungsplan: Logo 12 px vom Rand oben und links, auf jeder Seite und jeder Breite gleich.
+   Die Zeile reicht dafür über die ganze Fensterbreite, auch wenn der Inhalt darunter mittig steht. */
+.wrap{padding-left:12px; padding-right:12px}
+.wrap > .kopf > .logo-link{align-self:flex-start; align-items:flex-start; flex-shrink:1; min-width:0}
+.wrap > .kopf > .logo-link .hkh-marke{min-width:0}
+/* Überschrift auf derselben Höhe wie auf den anderen Seiten */
+.wrap h1{margin-top:2px}
+.wrap > .kopf{padding-top:var(--kopf-oben, 12px); padding-left:12px; padding-right:12px; margin-left:calc((100% - 100vw + var(--sb, 0px)) / 2); margin-right:calc((100% - 100vw + var(--sb, 0px)) / 2)}
+.marke{font-family:var(--display); font-weight:600; font-size:24px; line-height:1; letter-spacing:.04em; text-transform:uppercase}
+.kopf-knoepfe{display:flex; gap:10px; flex:none; align-items:center}
+.rund-knopf{display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation}
+.rund-knopf:hover{border-color:var(--ink)}
+.rund-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none}
+.rund-knopf{-webkit-tap-highlight-color:transparent}
+.rund-knopf .sonne{display:none}
+:root[data-theme="dark"] #dunkel .sonne{display:block}
+:root[data-theme="dark"] #dunkel .mond{display:none}
+.knopf{font:inherit; font-size:15px; font-weight:600; min-height:44px; padding:8px 18px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.knopf.primaer{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.knopf.gefahr{border-color:var(--fehler); color:var(--fehler); background:var(--panel)}
+.sym-knopf{min-width:48px; padding:0 10px !important; display:inline-flex; align-items:center; justify-content:center; gap:3px}
+.sym-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.sym-zahl{font-size:12px; font-weight:700}
+.knopf.klein{min-height:36px; padding:6px 14px; font-size:14px}
+.knopf:disabled{opacity:.5; cursor:not-allowed}
+.logo-link{display:inline-flex; align-items:center; gap:10px; min-width:0; text-decoration:none; color:inherit; border-radius:6px}
+button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+h1{margin:0; font-family:var(--display); font-weight:600; font-size:clamp(32px, 8vw, 44px); line-height:1; text-wrap:balance}
+h2{margin:0; font-family:var(--display); font-weight:600; font-size:26px; line-height:1.05}
+h3{margin:0; font-size:15px; font-weight:600}
+.muted{margin:0; font-size:15px; color:var(--ink-2)}
+.meldung{margin:0; min-height:20px; font-size:14px; color:var(--ink-2)}
+.meldung.fehler{color:var(--fehler)}
+.stapel{display:flex; flex-direction:column; gap:20px; margin-top:20px}
+.karte{border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:16px; display:flex; flex-direction:column; gap:14px}
+#panel.nur-animation .voll-nur{display:none !important}
+.nutzer-zeile{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line)}
+.nutzer-zeile .nname{flex:1; min-width:0; font-weight:600}
+.kopfzeile{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+/* Umschalter zwischen den Hallen: HKH und ESZ, jede mit eigenen Benutzern */
+.hallen{display:inline-flex; padding:3px; gap:3px; border:1px solid var(--line); border-radius:999px; background:var(--panel)}
+.hallen button{min-width:62px; min-height:36px; padding:4px 14px; border:0; border-radius:999px; background:none; color:var(--ink); font:600 15px/1 var(--body); letter-spacing:.06em; cursor:pointer}
+.hallen button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent)}
+.hallen button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+#k-benutzer .kopfzeile h2{margin-right:auto}
+.anmeldung{max-width:420px; margin:48px auto 0; display:flex; flex-direction:column; gap:16px}
+.feld{display:flex; flex-direction:column; gap:6px; font-size:15px; color:var(--ink-2)}
+input[type="password"], input[type="text"]{font:inherit; font-size:16px; color:var(--ink); background:var(--weiss); min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; min-width:0}
+:root[data-theme="dark"] input[type="password"], :root[data-theme="dark"] input[type="text"]{background:#0E1512}
+.feld-eingabe{position:relative; display:flex}
+.feld-eingabe input{padding-right:52px}
+.augen-knopf{position:absolute; top:0; right:0; bottom:0; width:48px; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:0 10px 10px 0; background:none; color:var(--ink-2); cursor:pointer}
+.augen-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.augen-knopf .auge-zu{display:none}
+.augen-knopf[aria-pressed="true"] .auge-auf{display:none}
+.augen-knopf[aria-pressed="true"] .auge-zu{display:block}
+/* Benutzer, zugeklappt */
+details.nutzer{border:1px solid var(--line); border-radius:14px; background:var(--bg)}
+details.nutzer.gesperrt{border-style:dashed; opacity:.8}
+details.nutzer > summary{list-style:none; cursor:pointer; padding:12px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; border-radius:14px}
+details.nutzer > summary::-webkit-details-marker{display:none}
+details.nutzer > summary:hover{background:var(--panel)}
+.pfeil{margin-left:auto; flex:none; width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; color:var(--ink-2); transition:transform .15s}
+details[open] > summary .pfeil{transform:rotate(90deg)}
+/* Reihenfolge ändern: Pfeile hoch/runter statt Aufklappen */
+#reihenfolge{display:inline-flex; align-items:center; gap:6px}
+#reihenfolge svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+#reihenfolge[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.schieben{display:none; gap:6px; margin-left:auto}
+#liste.sortieren .schieben{display:inline-flex}
+#liste.sortieren summary .pfeil{display:none}
+#liste.sortieren details.nutzer > summary{cursor:default}
+.schieben button{width:40px; height:40px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.schieben button:disabled{opacity:.35; cursor:default}
+.schieben svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+.inhalt{padding:12px 14px 14px; display:flex; flex-direction:column; gap:12px; border-top:1px solid var(--line)}
+.punkt{width:22px; height:22px; border-radius:50%; border:1px solid var(--ink); flex:none}
+.nname{font-family:var(--display); font-weight:600; font-size:22px; text-transform:uppercase; line-height:1}
+.marke-klein{font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; border:1px solid var(--line); color:var(--ink-2)}
+.marke-klein.an{border-color:var(--accent); color:var(--accent)}
+.marke-klein.aus{color:var(--ink-2); text-decoration:line-through}
+.marke-klein.sperre{border-color:var(--fehler); color:var(--fehler)}
+/* Rechte in der geöffneten Benutzerakte */
+.rechte-akte{display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid var(--line); border-radius:12px}
+.rechte-akte h3{margin:0; font-size:16px}
+.r-liste{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px}
+.r-liste li{display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:baseline}
+.r-liste .marke-klein{justify-self:start}
+.r-unter{font-size:13px; color:var(--ink-2); line-height:1.4}
+.r-nicht{display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding-top:8px; border-top:1px solid var(--line)}
+.r-label{font-size:13px; font-weight:600; color:var(--ink-2); margin-right:4px}
+@media (max-width:560px){ .r-liste li{grid-template-columns:1fr; gap:3px} }
+.code{display:flex; align-items:center; gap:8px; font-size:15px; color:var(--ink-2); flex-wrap:wrap}
+.code code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; letter-spacing:.1em; color:var(--ink); word-break:break-all}
+.aktionen{display:flex; gap:8px; flex-wrap:wrap}
+.farben{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.farbwahl{width:36px; height:36px; padding:0; border-radius:50%; border:2px solid var(--line); cursor:pointer}
+.farbwahl[aria-pressed="true"]{border-color:var(--ink); box-shadow:0 0 0 3px var(--accent)}
+.eigene-farbe{width:44px; height:36px; padding:2px; border:1px solid var(--line); border-radius:8px; background:var(--panel); cursor:pointer}
+.kreuze{display:flex; flex-direction:column; gap:10px; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--panel)}
+.kreuz{display:flex; align-items:flex-start; gap:10px; font-size:15px; color:var(--ink)}
+.kreuz input{width:22px; height:22px; margin:1px 0 0; accent-color:var(--accent); flex:none}
+.kreuz .txt{display:flex; flex-direction:column}
+.kreuz .zusatz{font-size:13px; color:var(--ink-2)}
+.unter{margin-left:32px; display:flex; flex-direction:column; gap:10px; padding-left:12px; border-left:2px solid var(--line)}
+.unter[hidden]{display:none}
+.bereich-block{display:flex; flex-direction:column; gap:10px}
+.bereich-block + .bereich-block{border-top:1px solid var(--line); padding-top:12px}
+.kreuz input:disabled + .txt{opacity:.55}
+.hinweis{border:1px dashed var(--line); border-radius:12px; padding:12px; font-size:14px; color:var(--ink-2); background:var(--bg)}
+.notfall{font-size:13px; color:var(--ink-2); margin:0}
+details.sicher > summary{list-style:none; cursor:pointer; display:inline-flex}
+details.sicher > summary::-webkit-details-marker{display:none}
+/* Einklappbare Bereiche: die Rechte der Person, darin die Feier beim Erledigen */
+details.klapp > summary{list-style:none; cursor:pointer; display:inline-flex}
+details.klapp > summary::-webkit-details-marker{display:none}
+.klapp-inhalt{display:flex; flex-direction:column; gap:14px; margin-top:14px}
+.feier-emoji-wahl{display:flex; flex-wrap:wrap; gap:6px; padding:8px; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
+.feier-emoji-wahl[hidden]{display:none}
+.feier-emoji-wahl button{font-size:22px; line-height:1; width:42px; height:42px; padding:0; border:1px solid transparent; border-radius:10px; background:transparent; cursor:pointer}
+.feier-emoji-wahl button:hover, .feier-emoji-wahl button:focus-visible{border-color:var(--line); background:var(--bg); outline:none}
+.feier-inhalt{display:flex; flex-direction:column; gap:14px; margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:14px; background:var(--panel)}
+.feier-texte{display:flex; flex-direction:column; gap:8px}
+.feier-zeile-f{display:flex; align-items:center; gap:8px}
+.feier-zeile-f input{flex:1; min-width:0}
+.feier-zeile-f .knopf{min-width:44px; padding:0 12px}
+.sich{display:flex; flex-direction:column; gap:4px; margin-top:14px}
+.sz{display:flex; align-items:center; gap:10px; justify-content:space-between; border-bottom:1px solid var(--line); padding:8px 0; flex-wrap:wrap}
+.sz:last-child{border-bottom:0}
+.sz .wann{font-size:14px; color:var(--ink-2)}
+/* Besucherzahlen: wie früher auf der Sportanlagen-Seite, drei Zahlen und 14 Tage als Balken */
+.zahlen{display:flex; flex-wrap:wrap; gap:14px 28px}
+.zahl{display:flex; flex-direction:column; gap:2px}
+.zahl b{font-family:var(--display); font-weight:600; font-size:30px; line-height:1}
+.zahl span{font-size:14px; color:var(--ink-2)}
+.balken{display:flex; flex-direction:column; gap:5px}
+.balken-zeile{display:grid; grid-template-columns:72px minmax(0,1fr) 36px; align-items:center; gap:10px; font-size:14px}
+.balken-tag{color:var(--ink-2); font-variant-numeric:tabular-nums}
+.balken-feld{display:block; width:100%; height:10px; border-radius:999px; background:var(--line)}
+.balken-strich{display:block; height:100%; min-width:3px; border-radius:999px; background:var(--accent)}
+.balken-zahl{text-align:right; font-variant-numeric:tabular-nums}
+.rueckfrage{border:1px solid var(--fehler); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; font-size:14px}
+/* Am PC: Besucher links, Benutzer und Formular rechts daneben, Sicherungen ganz unten */
+@media (min-width:1100px){
+  .wrap{max-width:1280px}
+  #panel{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:24px; row-gap:20px; align-items:start}
+  #panel > div:first-child{grid-column:1 / -1}
+  #panel > :first-child{grid-column:1 / -1}
+  /* links Besucher und Sicherungen, rechts Benutzer und das Formular */
+  #panel{grid-auto-flow:row dense}
+  #spalte-rechts > #formular{position:sticky; top:12px; max-height:calc(100vh - 96px); overflow:auto}
+}
+/* Ab 1600 px etwas mehr Breite; die zwei Spalten bleiben */
+@media (min-width:1600px){
+  html:not(.tablett) .wrap{max-width:1560px}
+}
+/* Einheitlicher Kopf auf allen Personalseiten: Logo, darunter-/daneben "Helmut-Körnig-Halle" und "Personal" wie auf der Startseite */
+.hkh-kopf{display:inline-flex !important; align-items:center; gap:10px; min-width:0; flex:none; text-decoration:none; color:inherit; border-radius:6px}
+.hkh-kopf img{flex:none; display:block; height:34px !important; width:auto}
+.hkh-marke{display:flex; flex-direction:column; gap:2px; margin:0; font-family:Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; font-size:13px; font-weight:500; line-height:1.15; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2)}
+.spalte{display:flex; flex-direction:column; gap:20px; min-width:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kopf">
+    <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
+    <img src="./bilder/logo.png" alt="Dortmunder Sportstätten" width="480" height="241">
+    <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
+  </a>
+    <div class="kopf-knoepfe">
+    </div>
+  </div>
+
+  <p class="muted" id="pruefung" style="margin-top:40px">Einen Moment …</p>
+
+  <form class="anmeldung" id="anmeldung" hidden>
+    <h1>Website-Einstellungen</h1>
+    <p class="muted">Gib deinen Code ein. Name, Farbe und Rechte kommen automatisch dazu.</p>
+    <label class="feld">Code
+      <span class="feld-eingabe">
+        <input id="code" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60">
+        <button class="augen-knopf" id="augen" type="button" aria-pressed="false" aria-label="Code anzeigen" title="Code anzeigen">
+          <svg class="auge-auf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="auge-zu" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20C5 20 1 12 1 12a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+        </button>
+      </span>
+    </label>
+    <p class="meldung fehler" id="anmeldung-fehler" role="alert"></p>
+    <button class="knopf primaer" id="anmelden-knopf" type="submit">Anmelden</button>
+  </form>
+
+  <section id="kein-zugriff" class="anmeldung" hidden>
+    <h1>Kein Zugriff</h1>
+    <p class="muted">Die Website-Einstellungen sind nur für Admins. Wende dich an einen Admin.</p>
+    <a class="knopf" href="./">Zur Startseite</a>
+  </section>
+
+  <section id="panel" class="stapel" hidden>
+    <div>
+      <h1>Website-Einstellungen</h1>
+      <p class="muted" id="wer"></p>
+    </div>
+    <section class="karte voll-nur" id="k-besucher">
+      <h2>Besucher</h2>
+      <div class="zahlen" id="besucher-zahlen"></div>
+      <div class="balken" id="besucher-tage"></div>
+    </section>
+    <section class="karte voll-nur" id="k-sicher">
+      <div class="kopfzeile">
+        <div>
+          <h2>Sicherungen</h2>
+        </div>
+        <details class="sicher">
+          <summary class="knopf klein">Sicherungen öffnen</summary>
+          <div style="min-width:min(520px,78vw)">
+            <div class="sich" id="sicherungen"></div>
+            <p class="muted" id="sicherungen-leer" hidden>Noch keine Sicherung vorhanden.</p>
+            <p class="meldung" id="sicherung-meldung" aria-live="polite"></p>
+            <div class="aktionen" style="margin-top:10px">
+              <button class="knopf klein" id="jetzt-sichern" type="button">Jetzt sichern</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="karte voll-nur" id="k-tablets">
+      <div class="kopfzeile">
+        <div>
+          <h2>Tablets</h2>
+        </div>
+        <details class="sicher" id="tablets-block">
+          <summary class="knopf klein">Tablets öffnen</summary>
+          <div style="min-width:min(520px,78vw)">
+            <div class="sich" id="tablets-liste"></div>
+            <p class="muted" id="tablets-leer" hidden>Kein Tablet freigeschaltet.</p>
+            <p class="meldung" id="tablets-meldung" aria-live="polite"></p>
+            <div class="aktionen" style="margin-top:10px">
+              <button class="knopf klein" id="tablets-alle" type="button" hidden>Alle Tablets abmelden</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="karte voll-nur" id="k-verlauf">
+      <div class="kopfzeile">
+        <div>
+          <h2>Verlauf</h2>
+        </div>
+        <div>
+          <div class="aktionen">
+            <button class="knopf klein" id="verlauf-arbeitsplan" type="button">Verlauf Aufgaben und Arbeitsplan löschen</button>
+            <button class="knopf klein" id="verlauf-veranstaltung" type="button">Verlauf Veranstaltung löschen</button>
+          </div>
+          <p class="meldung" id="verlauf-meldung" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </section>
+</div>
+
+<script type="module">
+import {
+  db, ref, get, set, update, onValue, remove,
+  sitzung, anmelden, anmeldeFehler, istRechteFehler, darf,
+} from "./js/zugang.js?v=1796310713";
+import { leisteStarten } from "./js/leiste.js?v=1796310713";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/* Farbschema wie auf den anderen Seiten. Umgeschaltet wird in der Personal-Leiste. */
+const wurzel = document.documentElement;
+let gemerkt = null;
+try { gemerkt = localStorage.getItem("hkh-thema"); } catch (e) {}
+wurzel.dataset.theme = (gemerkt ? gemerkt === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+
+let ich = null;          // die angemeldete Person
+let sicherungen = {};
+
+/* ---- Anmeldung ---- */
+function zeige(welcher) {
+  $("pruefung").hidden = welcher !== "pruefung";
+  $("anmeldung").hidden = welcher !== "anmeldung";
+  $("kein-zugriff").hidden = welcher !== "kein-zugriff";
+  $("panel").hidden = welcher !== "panel";
+}
+$("augen").addEventListener("click", () => {
+  const feld = $("code");
+  const sichtbar = feld.type === "password";
+  feld.type = sichtbar ? "text" : "password";
+  $("augen").setAttribute("aria-pressed", String(sichtbar));
+  feld.focus();
+});
+$("anmeldung").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const code = $("code").value.trim();
+  $("anmeldung-fehler").textContent = "";
+  if (!code) { $("anmeldung-fehler").textContent = "Bitte den Code eingeben."; return; }
+  $("anmelden-knopf").disabled = true;
+  try {
+    await anmelden(code);
+    $("code").value = "";
+    $("code").type = "password";
+    $("augen").setAttribute("aria-pressed", "false");
+    await starten();
+  } catch (err) {
+    console.error(err);
+    $("anmeldung-fehler").textContent = anmeldeFehler(err);
+  } finally {
+    $("anmelden-knopf").disabled = false;
+  }
+});
+
+/* ---- Laden ---- */
+async function starten() {
+  ich = await sitzung();
+  if (!ich) { zeige("anmeldung"); return; }
+  leisteStarten(ich, "website");
+  if (!darf(ich, "website")) { zeige("kein-zugriff"); return; }
+  $("wer").innerHTML = `Angemeldet als <strong>${esc(ich.name)}</strong>${ich.bid ? "" : " · über den Admin-Code"}`;
+  zeige("panel");
+  horchen();
+}
+let horchtSchon = false;
+function horchen() {
+  if (horchtSchon) return;
+  horchtSchon = true;
+  onValue(ref(db, "sicherungen"), (s) => { sicherungen = s.val() ?? {}; zeichneSicherungen(); }, () => {});
+  onValue(ref(db, "besuche"), (s) => zeichneBesucher(s.val() ?? {}), () => {});
+  tabletsStarten();
+}
+
+/* ---- Sicherungen ---- */
+const BEREICHE_SICHERUNG = ["putzplan", "arbeitsplan", "veranstaltung", "matten", "dienstplan"];
+const datumSchluessel = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(d);
+function zeitText(ts) {
+  if (!ts) return "";
+  const d = new Date(ts);
+  return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) + ", " +
+         d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+}
+function zeichneSicherungen() {
+  const reihe = Object.entries(sicherungen).sort((a, b) => b[0].localeCompare(a[0]));
+  $("sicherungen-leer").hidden = reihe.length > 0;
+  const heute = datumSchluessel(new Date());
+  $("sicherungen").innerHTML = reihe.map(([tag, s]) =>
+    `<div class="sz">
+      <span>${tag === heute ? "<strong>Heute</strong> · " : ""}${esc(zeitText(s?.erstellt))}</span>
+      <span class="wann">${s?.groesse ? Math.round(s.groesse / 1024) + " KB" : ""}</span>
+      <button class="knopf klein" type="button" data-zurueck="${esc(tag)}">Wiederherstellen</button>
+    </div>`).join("");
+}
+$("jetzt-sichern").addEventListener("click", async () => {
+  const knopf = $("jetzt-sichern");
+  knopf.disabled = true;
+  $("sicherung-meldung").textContent = "Wird gesichert …";
+  try {
+    const daten = {};
+    for (const b of BEREICHE_SICHERUNG) daten[b] = (await get(ref(db, b))).val() ?? null;
+    const tag = datumSchluessel(new Date());
+    const groesse = JSON.stringify(daten).length;
+    await set(ref(db, `sicherungen/${tag}`), { erstellt: Date.now(), groesse, daten });
+    await aeltereWegwerfen();
+    $("sicherung-meldung").textContent = "Gesichert.";
+  } catch (err) {
+    console.error(err);
+    $("sicherung-meldung").textContent = istRechteFehler(err) ? "Das darfst du nicht." : "Die Sicherung hat nicht geklappt.";
+  } finally {
+    knopf.disabled = false;
+  }
+});
+async function aeltereWegwerfen() {
+  const alle = Object.keys((await get(ref(db, "sicherungen"))).val() ?? {}).sort().reverse();
+  const weg = alle.slice(7);
+  if (!weg.length) return;
+  await update(ref(db), Object.fromEntries(weg.map((t) => [`sicherungen/${t}`, null])));
+}
+$("sicherungen").addEventListener("click", async (e) => {
+  const k = e.target.closest("[data-zurueck]");
+  if (!k) return;
+  if (k.dataset.sicher !== "ja") {
+    k.dataset.sicher = "ja";
+    k.textContent = "Wirklich zurücksetzen?";
+    k.classList.add("gefahr");
+    setTimeout(() => { if (k.isConnected) { k.dataset.sicher = ""; k.textContent = "Wiederherstellen"; k.classList.remove("gefahr"); } }, 6000);
+    return;
+  }
+  const tag = k.dataset.zurueck;
+  $("sicherung-meldung").textContent = "Wird zurückgesetzt …";
+  try {
+    const daten = (await get(ref(db, `sicherungen/${tag}/daten`))).val() ?? {};
+    const werte = {};
+    for (const b of BEREICHE_SICHERUNG) {
+      /* Ältere Sicherungen kennen den Dienstplan noch nicht: dann bleibt er, wie er ist. */
+      if (b === "dienstplan" && !(b in daten)) continue;
+      werte[b] = daten[b] ?? null;
+    }
+    await update(ref(db), werte);
+    $("sicherung-meldung").textContent = `Stand vom ${tag} wiederhergestellt.`;
+  } catch (err) {
+    console.error(err);
+    $("sicherung-meldung").textContent = istRechteFehler(err) ? "Das darfst du nicht." : "Das Zurücksetzen hat nicht geklappt.";
+  }
+});
+
+/* ---- Tablets: freigeschaltete Geräte ansehen und abmelden ---- */
+let tabletsStand = {};
+function tabletsZeichnen() {
+  const uids = Object.keys(tabletsStand).sort((x, y) => (tabletsStand[x]?.seit ?? 0) - (tabletsStand[y]?.seit ?? 0));
+  $("tablets-leer").hidden = uids.length > 0;
+  $("tablets-alle").hidden = uids.length === 0;
+  const basis = new URL("Anmelden.html", location.href).href;
+  $("tablets-liste").innerHTML = uids.map((u, i) => {
+    const link = `${basis}?t=${encodeURIComponent(u)}`;
+    return `<div class="sz" style="flex-wrap:wrap">
+      <span><b>${esc(tabletsStand[u]?.name ?? "Tablet")}</b> · seit ${esc(zeitText(tabletsStand[u]?.seit))}</span>
+      <span class="wann">…${esc(u.slice(-4))}</span>
+      <button class="knopf klein" type="button" data-tablet-name="${esc(u)}">Umbenennen</button>
+      <button class="knopf klein" type="button" data-tablet-link="${esc(link)}">Link kopieren</button>
+      <button class="knopf klein" type="button" data-tablet-ab="${esc(u)}">Abmelden</button>
+      <input type="text" readonly value="${esc(link)}" aria-label="Anmelde-Link" style="flex:1 1 100%; font-size:12px" onclick="this.select()">
+    </div>`;
+  }).join("");
+}
+async function tabletsAbmelden(uids) {
+  /* Erst der Geräteeintrag, dann die Freigabe: beides in einem Schritt, damit nichts halb stehen bleibt. */
+  const werte = {};
+  for (const u of uids) { werte[`geraete/${u}`] = null; werte[`tabletts/${u}`] = null; }
+  $("tablets-meldung").textContent = "Wird abgemeldet …";
+  try {
+    await update(ref(db), werte);
+    $("tablets-meldung").textContent = uids.length === 1 ? "Das Tablet ist abgemeldet." : `${uids.length} Tablets sind abgemeldet.`;
+  } catch (err) {
+    console.error(err);
+    $("tablets-meldung").textContent = istRechteFehler(err) ? "Das darfst du nicht (sind die neuen Regeln veröffentlicht?)." : "Das Abmelden hat nicht geklappt.";
+  }
+}
+function tabletsStarten() {
+  onValue(ref(db, "tabletts"), (snap) => { tabletsStand = snap.val() ?? {}; tabletsZeichnen(); }, () => {});
+}
+/* Zweimal tippen: der Knopf fragt erst nach. */
+function sicherFragen(k, frage, normal) {
+  if (k.dataset.sicher === "ja") return true;
+  k.dataset.sicher = "ja";
+  k.textContent = frage;
+  k.classList.add("gefahr");
+  setTimeout(() => { if (k.isConnected) { k.dataset.sicher = ""; k.textContent = normal; k.classList.remove("gefahr"); } }, 6000);
+  return false;
+}
+$("tablets-liste").addEventListener("click", async (e) => {
+  const n = e.target.closest("[data-tablet-name]");
+  if (n) {
+    const u = n.dataset.tabletName;
+    const name = (prompt("Name des Tablets (zum Beispiel Pausenraum):", tabletsStand[u]?.name ?? "") || "").trim().slice(0, 40);
+    if (!name) return;
+    try { await set(ref(db, `tabletts/${u}/name`), name); $("tablets-meldung").textContent = "Der Name ist gespeichert."; }
+    catch (err) { console.error(err); $("tablets-meldung").textContent = istRechteFehler(err) ? "Das darfst du nicht." : "Das hat nicht geklappt."; }
+    return;
+  }
+  const l = e.target.closest("[data-tablet-link]");
+  if (l) {
+    const text = l.dataset.tabletLink;
+    try { await navigator.clipboard.writeText(text); $("tablets-meldung").textContent = "Der Link ist kopiert."; }
+    catch (err) {
+      const feld = l.closest(".sz").querySelector("input"); feld.select();
+      $("tablets-meldung").textContent = "Der Link ist markiert. Bitte kopieren (Strg+C).";
+    }
+    return;
+  }
+  const k = e.target.closest("[data-tablet-ab]");
+  if (k && sicherFragen(k, "Wirklich abmelden?", "Abmelden")) tabletsAbmelden([k.dataset.tabletAb]);
+});
+$("tablets-alle").addEventListener("click", (e) => {
+  if (sicherFragen(e.currentTarget, "Wirklich alle abmelden?", "Alle Tablets abmelden")) tabletsAbmelden(Object.keys(tabletsStand));
+});
+
+/* ---- Besucher ---- */
+function zeichneBesucher(daten) {
+  const tage = daten?.tage ?? {};
+  const jetzt = Date.now();
+  const reihe = Array.from({ length: 14 }, (_, i) => datumSchluessel(new Date(jetzt - (13 - i) * 86400000)));
+  const zahl = (t) => (typeof tage[t] === "number" ? tage[t] : 0);
+  const werte = [
+    ["Heute", zahl(reihe[reihe.length - 1])],
+    ["Letzte 7 Tage", reihe.slice(-7).reduce((summe, t) => summe + zahl(t), 0)],
+    ["Gesamt", typeof daten?.gesamt === "number" ? daten.gesamt : 0],
+  ];
+  $("besucher-zahlen").innerHTML = werte
+    .map(([text, wert]) => `<div class="zahl"><b>${Number(wert).toLocaleString("de-DE")}</b><span>${esc(text)}</span></div>`).join("");
+  const hoechst = Math.max(1, ...reihe.map(zahl));
+  $("besucher-tage").innerHTML = reihe.map((t) => {
+    const wert = zahl(t);
+    const [, monat, tag] = t.split("-");
+    const breite = Math.round((wert / hoechst) * 100);
+    return `<div class="balken-zeile"><span class="balken-tag">${tag}.${monat}.</span><span class="balken-feld"><span class="balken-strich" style="width:${wert ? Math.max(breite, 3) : 0}%"></span></span><span class="balken-zahl">${wert}</span></div>`;
+  }).join("");
+}
+
+zeige("pruefung");
+starten().catch((err) => { console.error(err); zeige("anmeldung"); });
+
+/* ---- Verlauf löschen ---- */
+[["arbeitsplan", "Aufgaben und Arbeitsplan"], ["veranstaltung", "Veranstaltung"]].forEach(([bereich, name]) => {
+  $("verlauf-" + bereich).addEventListener("click", async () => {
+    if (!confirm(`Den kompletten Verlauf von ${name} endgültig löschen? Das kann nicht rückgängig gemacht werden.`)) return;
+    const m = $("verlauf-meldung");
+    try {
+      await remove(ref(db, `${bereich}/verlauf`));
+      m.classList.remove("fehler"); m.textContent = `Verlauf ${name} ist gelöscht.`;
+    } catch (err) {
+      console.error(err);
+      m.classList.add("fehler"); m.textContent = "Das hat nicht geklappt.";
+    }
+  });
+});
+</script>
+</body>
+</html>

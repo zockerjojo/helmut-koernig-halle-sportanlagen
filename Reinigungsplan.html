@@ -277,6 +277,8 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
 #app .top .hkh-marke span{white-space:nowrap}
 #app .top .hr{flex:0 1 auto; min-width:0; padding-top:2px}
 #app .top #prog{text-align:right; white-space:normal; overflow-wrap:anywhere}
+#prog{display:flex; flex-direction:column; align-items:flex-end; line-height:1.2}
+#prog > span{white-space:nowrap}
 #app .top .hr{max-width:calc(100% - 250px)}
 #app .top .brand{flex-direction:column; align-items:flex-start; gap:22px}
 #app .top h1{font-size:calc(clamp(32px, 8vw, 44px) + var(--schrift-plus,0px)); white-space:normal; flex:none; overflow:visible}
@@ -618,7 +620,9 @@ function progress(){
   var tot=0,done=0;
   lanes.forEach(function(l){var a=l.ps*l.w;for(var i=0;i<l.n;i++){if(l.valid&&!l.valid[i])continue;tot+=a;if(l.st[i])done+=a}});
   var anteil=tot?Math.round(done/tot*100):0;
-  $("prog").textContent=ZEIGE_OFFEN?(anteil+" % geputzt \u00b7 "+(100-anteil)+" % offen"):(anteil+" % geputzt");
+  /* Die Prozente stehen untereinander */
+  $("prog").innerHTML="<span>"+anteil+" % geputzt</span>"+(ZEIGE_OFFEN?"<span>"+(100-anteil)+" % offen</span>":"");
+  $("prog").dataset.text=ZEIGE_OFFEN?(anteil+" % geputzt \u00b7 "+(100-anteil)+" % offen"):(anteil+" % geputzt");
 }
 
 /* ---------- Speichern (nur dieses Gerät) ---------- */
@@ -645,7 +649,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796299628";
+var ZUGANG="./js/zugang.js?v=1796310713";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -738,7 +742,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe};
-      import("./js/leiste.js?v=1796299628").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796310713").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));
@@ -1423,7 +1427,7 @@ function planDrucken(){
     if(!d){d=zd.createElement("div");d.id="druck";d.setAttribute("aria-hidden","true");zd.body.appendChild(d)}
     if(zw!==window)klon=zd.importNode(klon,true);
     var jetzt=new Date();
-    d.innerHTML="<h1>Hallenreinigung</h1><p class=\"d-zeile\">"+esc($("prog").textContent)+" \u00b7 Stand "+jetzt.toLocaleDateString("de-DE")+", "+jetzt.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr</p>";
+    d.innerHTML="<h1>Hallenreinigung</h1><p class=\"d-zeile\">"+esc($("prog").dataset.text||"")+" \u00b7 Stand "+jetzt.toLocaleDateString("de-DE")+", "+jetzt.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr</p>";
     d.appendChild(klon);
     var leute=Object.keys(NAMEN).sort(function(a,b){return String(NAMEN[a].name||"").localeCompare(String(NAMEN[b].name||""),"de")});
     if(leute.length)d.insertAdjacentHTML("beforeend","<p class=\"d-leg\">"+leute.map(function(b){return "<span><i style=\"background:"+esc(NAMEN[b].farbe||"#6B7770")+"\"></i>"+esc(NAMEN[b].name||"?")+"</span>"}).join("")+"</p>");

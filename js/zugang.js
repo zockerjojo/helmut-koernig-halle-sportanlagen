@@ -41,7 +41,8 @@ export const BEREICHE = [
   { id: "seminarraum", name: "Seminarraum", seite: "./Seminarraum", zusatz: "Tische und Stühle im Seminarraum planen" },
   { id: "dienstplan", name: "Dienstplan", seite: "./Dienstplan", zusatz: "Ansehen und drucken kann jeder mit Code.", fuerAlle: true },
   { id: "arbeitszeit", name: "Arbeitszeiterfassung", seite: "./Arbeitszeit", zusatz: "Sehen, wer im Dienst ist, und die Zeiten aller Mitarbeiter im Kalender" },
-  { id: "admin", name: "Admin Panel", seite: "./Adminpanel", zusatz: "Benutzer, Codes, Rechte und Sicherungen" },
+  { id: "admin", name: "Admin Panel", seite: "./Adminpanel", zusatz: "Benutzer, Passwörter und Rechte" },
+  { id: "website", name: "Website-Einstellungen", seite: "./Website", zusatz: "Besucher, Sicherungen, Tablets und Verlauf", nurAdmin: true },
 ];
 
 /* Feinere Rechte innerhalb eines Bereichs. Sie stehen beim Benutzer unter
@@ -212,6 +213,8 @@ export async function sitzung() {
 const istFuerAlle = (bereich) => BEREICHE.some((f) => f.id === bereich && f.fuerAlle);   // sieht jeder mit Code
 /* „Animation bearbeiten“ öffnet das Admin Panel auch ohne Admin-Rechte. Dort gibt es dann nur die Animation. */
 export function darf(s, bereich) {
+  /* Nur für Admins (Admin-Code, Recht „Admin“ oder umgeschaltet), es gibt dafür kein eigenes Recht */
+  if (BEREICHE.find((f) => f.id === bereich)?.nurAdmin) return !!s?.istAdmin;
   if (bereich === "admin" && s?.rechte?.feier === true) return true;
   return !!s && (s.istAdmin || istFuerAlle(bereich) || s.rechte?.[bereich] === true);
 }
