@@ -276,7 +276,8 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
 #app .top .logo-link{align-items:flex-start}
 #app .top .hkh-marke span{white-space:nowrap}
 #app .top .hr{flex:0 1 auto; min-width:0; padding-top:2px}
-#app .top #prog{text-align:right; overflow-wrap:anywhere}
+#app .top #prog{text-align:right; white-space:normal; overflow-wrap:anywhere}
+#app .top .hr{max-width:calc(100% - 250px)}
 #app .top .brand{flex-direction:column; align-items:flex-start; gap:22px}
 #app .top h1{font-size:calc(clamp(32px, 8vw, 44px) + var(--schrift-plus,0px)); white-space:normal; flex:none; overflow:visible}
 @media (max-height:520px){ #app .top h1{font-size:calc(22px + var(--schrift-plus,0px))} #app .top .brand{flex-direction:row; align-items:center; gap:12px} }
@@ -644,7 +645,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796293584";
+var ZUGANG="./js/zugang.js?v=1796298804";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -737,7 +738,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe};
-      import("./js/leiste.js?v=1796293584").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796298804").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));

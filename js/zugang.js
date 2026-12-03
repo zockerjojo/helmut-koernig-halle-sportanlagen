@@ -180,6 +180,11 @@ async function personSitzung(user) {
   if (!(eintrag.zuletzt > Date.now() - 6 * 3600e3)) set(ref(db, `geraete/${user.uid}/zuletzt`), Date.now()).catch(() => {});
   const rechte = b.rechte ?? {};
   merken(true);
+  /* Umgeschaltet auf den Admin-Account (Recht „Zum Admin wechseln“): alles wie mit dem Admin-Code,
+     mit dem Weg zurück zum eigenen Account. */
+  if (eintrag.alsAdmin === true && rechte.adminwechsel === true) {
+    return { uid: user.uid, bid: "", istAdmin: true, name: "Admin", farbe: "#17694B", rechte: ALLES_ERLAUBT, alsAdmin: true, eigen: { bid, name: b.name ?? "", farbe: b.farbe ?? "#55635C" } };
+  }
   return {
     uid: user.uid,
     bid,
@@ -187,6 +192,7 @@ async function personSitzung(user) {
     name: b.name ?? "",
     farbe: b.farbe ?? "#55635C",
     mussAendern: b.neu === true,
+    darfAdminWechsel: rechte.adminwechsel === true,
     rechte: { ...rechte, arbeitsplan_tun: rechte.arbeitsplan_tun ?? {}, veranstaltung_tun: rechte.veranstaltung_tun ?? {}, reinigung_tun: rechte.reinigung_tun ?? {}, sportanlagen_tun: rechte.sportanlagen_tun ?? {}, dienstplan_tun: rechte.dienstplan_tun ?? {}, arbeitszeit_tun: rechte.arbeitszeit_tun ?? {} },
   };
 }
@@ -350,4 +356,12 @@ export function anmeldeFehler(err) {
     default:
       return "Anmeldung hat nicht geklappt. Bitte noch einmal versuchen.";
   }
+}
+
+/* Zwischen dem eigenen Account und dem Admin-Account wechseln (nur mit dem Recht „Zum Admin wechseln“).
+   Es bleibt dieselbe Anmeldung; nur die Ansicht und die Rechte wechseln. */
+export async function adminWechseln(an) {
+  const user = await ersterNutzer();
+  if (!user) throw new Error("Nicht angemeldet");
+  await set(ref(db, `geraete/${user.uid}/alsAdmin`), an ? true : null);
 }

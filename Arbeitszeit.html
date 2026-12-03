@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796293584">
-<link rel="modulepreload" href="./js/leiste.js?v=1796293584">
-<link rel="modulepreload" href="./js/dienst.js?v=1796293584">
+<link rel="modulepreload" href="./js/zugang.js?v=1796298804">
+<link rel="modulepreload" href="./js/leiste.js?v=1796298804">
+<link rel="modulepreload" href="./js/dienst.js?v=1796298804">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -273,9 +273,9 @@ button.eintrag{cursor:pointer}
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796293584";
-import { leisteStarten } from "./js/leiste.js?v=1796293584";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796293584";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, db, ref, onValue, update } from "./js/zugang.js?v=1796298804";
+import { leisteStarten } from "./js/leiste.js?v=1796298804";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796298804";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
