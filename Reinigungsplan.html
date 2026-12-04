@@ -315,7 +315,7 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
 <body>
 <div id="app">
   <header class="top">
-    <div class="brand"><a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite"><img src="./bilder/logo.png?v=1796406414" alt="Dortmunder Sportstätten" width="474" height="238"><span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></a><h1>Reinigungsplan</h1></div>
+    <div class="brand"><a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite"><img src="./bilder/logo.png?v=1796416304" alt="Dortmunder Sportstätten" width="474" height="238"><span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></a><h1>Reinigungsplan</h1></div>
     <div class="hr"><span id="prog" aria-live="polite"></span><button class="live s-none" id="live" type="button" aria-label="Live-Abgleich und Zugangscode"><span class="ld"></span><span id="live-t">Nur dieses Gerät</span></button></div>
   </header>
 
@@ -657,7 +657,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796406414";
+var ZUGANG="./js/zugang.js?v=1796416304";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -750,7 +750,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";sync.ich=ich;
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe,halle:ich.halle};
-      import("./js/leiste.js?v=1796406414").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796416304").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));

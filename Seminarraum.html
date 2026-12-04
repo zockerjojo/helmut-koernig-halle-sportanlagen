@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796406414">
-<link rel="modulepreload" href="./js/leiste.js?v=1796406414">
+<link rel="modulepreload" href="./js/zugang.js?v=1796416304">
+<link rel="modulepreload" href="./js/leiste.js?v=1796416304">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -190,7 +190,7 @@ body.kunde .hkh-kopf{pointer-events:none}
 .sr-ic{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-4px; margin-right:5px; flex:none}
 .sr-max{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
 .sr-max input{width:104px}
-html.nur-ansehen #plan-neu, html.nur-ansehen #plan-daten, html.nur-ansehen #link-bereich, html.nur-ansehen #plan-loeschen,
+html.nur-ansehen #plan-neu, html.nur-ansehen #plan-daten, html.nur-ansehen #termin-karte, html.nur-ansehen #link-bereich, html.nur-ansehen #plan-loeschen,
 html.nur-ansehen #werkzeug, html.nur-ansehen #auswahl-leiste, html.nur-ansehen #rueckgaengig, html.nur-ansehen #wiederholen,
 html.nur-ansehen #einrasten-knopf, html.nur-ansehen #gruppen-knopf, html.nur-ansehen #plan-auswahl, html.nur-ansehen #stand, html.nur-ansehen #notiz-karte.leer{display:none !important}
 html.nur-ansehen #saal{height:min(78vh, 900px)}
@@ -209,7 +209,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796406414" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796416304" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -241,8 +241,6 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
     </div>
     <div class="stapel" id="plan-daten" hidden style="gap:8px">
       <div class="sr-zeile"><input type="text" id="plan-name" maxlength="60" placeholder="Name des Plans" aria-label="Name des Plans"></div>
-      <div class="sr-zeile"><span class="sr-lab">Von</span><input type="date" id="plan-datum" aria-label="Datum von"><input type="time" id="plan-uhr-von" aria-label="Uhrzeit von"></div>
-      <div class="sr-zeile"><span class="sr-lab">Bis</span><input type="date" id="plan-bis" aria-label="Datum bis"><input type="time" id="plan-uhr-bis" aria-label="Uhrzeit bis"></div>
       <div class="sr-zeile"><span style="font-weight:600">Maximal</span>
         <span class="sr-max"><input type="number" id="plan-max-s" min="0" max="999" inputmode="numeric" placeholder="beliebig" aria-label="Maximal Stühle"> Stühle</span>
         <span class="sr-max"><input type="number" id="plan-max-t" min="0" max="999" inputmode="numeric" placeholder="beliebig" aria-label="Maximal Tische"> Tische</span></div>
@@ -367,6 +365,12 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
   <p class="sr-grenze" id="konflikt-text" role="status" hidden></p>
   <p class="sr-hinweis" id="hilfe" hidden></p>
 
+  <!-- Wann der Termin ist: steht unter der Karte -->
+  <section class="karte stapel" id="termin-karte" hidden style="gap:8px">
+    <span class="feld">Termin</span>
+    <div class="sr-zeile"><span class="sr-lab">Von</span><input type="date" id="plan-datum" aria-label="Datum von"><input type="time" id="plan-uhr-von" aria-label="Uhrzeit von"></div>
+    <div class="sr-zeile"><span class="sr-lab">Bis</span><input type="date" id="plan-bis" aria-label="Datum bis"><input type="time" id="plan-uhr-bis" aria-label="Uhrzeit bis"></div>
+  </section>
   <section class="karte stapel" id="notiz-karte" hidden style="gap:6px">
     <label class="feld" for="notiz">Anmerkungen</label>
     <textarea id="notiz" rows="3" maxlength="1000" placeholder="Zum Beispiel Technik, Getränke, Ablauf"></textarea>
@@ -389,8 +393,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796406414";
-import { leisteStarten } from "./js/leiste.js?v=1796406414";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796416304";
+import { leisteStarten } from "./js/leiste.js?v=1796416304";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -556,7 +560,7 @@ async function starten() {
 async function kundeStarten() {
   document.body.classList.add("kunde");
   zeigeBereich(true);
-  ["plan-auswahl", "plan-daten", "link-bereich", "plan-loeschen", "eigene-bereich", "vorlagen-knopf"].forEach((k) => zeige(k, false));
+  ["plan-auswahl", "plan-daten", "termin-karte", "link-bereich", "plan-loeschen", "eigene-bereich", "vorlagen-knopf"].forEach((k) => zeige(k, false));
   zeige("hilfe-knopf", true);
   $("titel").textContent = "Seminarraum planen";
   try { if (!auth.currentUser) await signInAnonymously(auth); }
@@ -579,7 +583,7 @@ async function kundeStarten() {
   }, (err) => { console.error(err); kundeFehler("Dieser Link ist nicht mehr gültig. Bitte wenden Sie sich an die Helmut-Körnig-Halle."); });
 }
 function kundeFehler(text) {
-  ["kunde-info", "werkzeug", "saal-karte", "massstab", "notiz-karte", "hilfe", "plan-karte"].forEach((k) => zeige(k, false));
+  ["kunde-info", "werkzeug", "saal-karte", "massstab", "notiz-karte", "termin-karte", "hilfe", "plan-karte"].forEach((k) => zeige(k, false));
   $("kunde-fehler").textContent = text; $("kunde-fehler").hidden = false;
 }
 /* ---------- Anleitung: Schritt für Schritt, jeweils direkt am erklärten Knopf ---------- */
@@ -688,7 +692,7 @@ function listeZeichnen() {
   $("plan-wahl").innerHTML = l.map(([id, p]) => `<option value="${esc(id)}"${id === AKTIV ? " selected" : ""}>${esc(p.name)} · ${esc(zeitraumText(p))}${p.token ? " · Kunden-Link" : ""}</option>`).join("");
   $("plan-wahl").hidden = !l.length;
   const da = !!AKTIV;
-  ["plan-daten", "werkzeug", "saal-karte", "massstab", "hilfe", "plan-loeschen", "link-bereich", "notiz-karte"].forEach((k) => zeige(k, da));
+  ["plan-daten", "termin-karte", "werkzeug", "saal-karte", "massstab", "hilfe", "plan-loeschen", "link-bereich", "notiz-karte"].forEach((k) => zeige(k, da));
   $("keine-plaene").hidden = da;
   if (!da) return;
   const p = PLAENE[AKTIV];
