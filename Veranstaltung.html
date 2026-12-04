@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796381843">
-<link rel="modulepreload" href="./js/leiste.js?v=1796381843">
-<link rel="modulepreload" href="./js/feier.js?v=1796381843">
-<link rel="modulepreload" href="./js/archiv.js?v=1796381843">
+<link rel="modulepreload" href="./js/zugang.js?v=1796399495">
+<link rel="modulepreload" href="./js/leiste.js?v=1796399495">
+<link rel="modulepreload" href="./js/feier.js?v=1796399495">
+<link rel="modulepreload" href="./js/archiv.js?v=1796399495">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -280,7 +280,7 @@ html.tablett #alle-zeigen{display:none !important}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png" alt="Dortmunder Sportstätten" width="480" height="241">
+    <img src="./bilder/logo.png?v=1796399495" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -492,10 +492,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796381843";
-import { leisteStarten } from "./js/leiste.js?v=1796381843";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796381843";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796381843";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796399495";
+import { leisteStarten } from "./js/leiste.js?v=1796399495";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796399495";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796399495";
 
 const $ = (id) => document.getElementById(id);
 const darfAufgabe = (s, was, eigen, gemeinsam = false) => darfAufgabeBereich(s, was, eigen, gemeinsam, "veranstaltung");
@@ -2012,7 +2012,7 @@ function zeileHtml(e, nr, mitGriff) {
     ? `<button class="griff" type="button" data-griff="${esc(e.id)}" aria-label="Priorität ändern: nach oben oder unten ziehen" title="Zum Ändern der Priorität ziehen">${GRIFF_SVG}</button>`
     : `<span class="griff-platz" aria-hidden="true"></span>`;
   const inArbeit = istOffen(e) && e.status === "bearbeitung";
-  return `<li class="${istOffen(e) ? "offen" : "erledigt"}${inArbeit ? " inarbeit" : ""}" data-id="${esc(e.id)}">${griff}<span class="abzeichen" style="background:${farbe}; color:${kontrast(farbe)}">${nr ?? ""}</span><span class="zeile"><button class="textknopf" type="button" data-zeigen="${esc(e.id)}" style="text-align:left; color:var(--ink); min-height:auto">${esc(titelVon(e))}</button><span class="wann">${inArbeit ? `<span class="inarbeit-marke" title="In Bearbeitung">${BEARB_SVG}</span>` : ""}${esc(untertitelVon(e))}${(e.zeilen ?? []).some((z) => z.art === "anhang") ? `<span class="anhang-marke" title="Mit Anhang" aria-label="Mit Anhang"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" /></svg></span>` : ""}</span></span><button class="hin-knopf" type="button" data-hin="${esc(e.id)}" aria-label="Auf der Karte zeigen" title="Auf der Karte zeigen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0" /> <path d="M12 2l0 2" /> <path d="M12 20l0 2" /> <path d="M20 12l2 0" /> <path d="M2 12l2 0" /></svg></button></li>`;
+  return `<li class="${istOffen(e) ? "offen" : "erledigt"}${inArbeit ? " inarbeit" : ""}" data-id="${esc(e.id)}">${griff}<span class="abzeichen" style="background:${farbe}; color:${kontrast(farbe)}">${nr ?? ""}</span><span class="zeile"><button class="textknopf" type="button" data-zeigen="${esc(e.id)}" style="text-align:left; color:var(--ink); min-height:auto">${esc(titelVon(e))}</button><span class="wann">${inArbeit ? `<span class="inarbeit-marke" title="In Bearbeitung">${BEARB_SVG}</span>` : ""}${esc(untertitelVon(e))}${(e.zeilen ?? []).some((z) => z.art === "anhang") ? `<span class="anhang-marke" title="Mit Anhang" aria-label="Mit Anhang"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" /></svg></span>` : ""}</span></span></li>`;
 }
 /* Offene Aufgaben nach Prio. Erledigte stehen im eigenen Kasten, neueste zuerst. */
 function alleZeichnen() {
