@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796402175">
-<link rel="modulepreload" href="./js/leiste.js?v=1796402175">
-<link rel="modulepreload" href="./js/feier.js?v=1796402175">
-<link rel="modulepreload" href="./js/archiv.js?v=1796402175">
+<link rel="modulepreload" href="./js/zugang.js?v=1796405815">
+<link rel="modulepreload" href="./js/leiste.js?v=1796405815">
+<link rel="modulepreload" href="./js/feier.js?v=1796405815">
+<link rel="modulepreload" href="./js/archiv.js?v=1796405815">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -100,7 +100,11 @@ textarea{resize:vertical; line-height:1.35}
 .frage-text{margin:0; font-weight:600; color:var(--ink)}
 .haken-zeile{display:flex; align-items:center; gap:10px; min-height:44px; margin:0; font-weight:500; color:var(--ink); cursor:pointer}
 .haken-zeile input{width:24px; height:24px; flex:none; margin:0; padding:0; accent-color:var(--accent)}
+.wahl-reihe{display:flex; flex-wrap:wrap; gap:8px}
 .wahl{position:relative; display:inline-block}
+.wahl-knopf.leer{color:var(--ink-2)}
+.wahl-menue{max-width:calc(100vw - 24px)}
+.wahl-halle{font-weight:700; letter-spacing:.04em}
 .wahl-pfeil{font-size:12px; color:var(--ink-2); margin-left:2px}
 .wahl-menue{position:absolute; top:calc(100% + 6px); left:0; z-index:30; display:flex; flex-direction:column; gap:6px; min-width:220px; max-height:min(60vh, 460px); overflow:auto; padding:8px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 10px 28px rgba(0,0,0,.25)}
 .wahl-menue[hidden]{display:none}
@@ -261,7 +265,7 @@ html.tablett #alle-zeigen{display:none !important}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796402175" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796405815" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -337,7 +341,7 @@ html.tablett #alle-zeigen{display:none !important}
       <button class="zb" id="z-andere" type="button" aria-pressed="false" aria-label="Aufgaben anderer Mitarbeiter anzeigen" title="Aufgaben anderer Mitarbeiter anzeigen" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.1a4 4 0 0 1 0 7.8" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.9" /></svg></button>
       <button class="zb" id="z-rein" type="button" aria-label="Näher heranzoomen" title="Näher heran">+</button>
       <button class="zb" id="z-raus" type="button" aria-label="Weiter weg zoomen" title="Weiter weg">−</button>
-      <button class="zb klein" id="z-ganz" type="button" aria-label="Ganzen Plan zeigen" title="Ganzer Plan">Alles</button>
+      <button class="zb" id="z-ganz" type="button" aria-label="Ganzen Plan zeigen" title="Ganzen Plan zeigen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg></button>
     </div>
   </div>
   <p class="meldung" id="karten-hinweis" aria-live="polite">Tippe auf einen Punkt oder Pfeil, um Details zu sehen.</p>
@@ -456,10 +460,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796402175";
-import { leisteStarten } from "./js/leiste.js?v=1796402175";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796402175";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796402175";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796405815";
+import { leisteStarten } from "./js/leiste.js?v=1796405815";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796405815";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796405815";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -1777,14 +1781,18 @@ function personenZeichnen() {
   } else {
     /* Mit dem Recht "Für andere eintragen" lässt sich umstellen, in wessen Namen
        eingetragen wird. An den eigenen Rechten ändert das nichts. */
-    /* Aufklappmenü wie in der Hallenreinigung, mit den Überschriften HKH und ESZ */
-    const auf = $("wahl-menue") ? !$("wahl-menue").hidden : false;
+    /* Zwei Aufklappmenüs nebeneinander: links die HKH, rechts die ESZ */
+    const offen = document.querySelector("#ich-wahl .wahl-menue:not([hidden])")?.dataset.halle ?? "";
     const gew = PERSONEN.find((p) => p.n === ALS) ?? { n: ALS, c: ICH.farbe, bid: ICH.bid };
-    const gruppen = personenGruppen(NAMEN_ROH, ICH, { immer: [gew.bid, ICH.bid] });
-    $("ich-wahl").innerHTML = `<div class="wahl"><button class="person wahl-knopf" type="button" id="wahl-knopf" aria-haspopup="true" aria-expanded="${auf}"><span class="farbe" style="background:${esc(gew.c)}"></span>${esc(gew.n)}<span class="wahl-pfeil" aria-hidden="true">▾</span></button>
-      <div class="wahl-menue" id="wahl-menue" role="menu" aria-label="Für wen wird eingetragen?"${auf ? "" : " hidden"}>${gruppen.map((g) =>
-        `<p class="wahl-titel">${esc(g.titel)}</p>` + g.leute.map((p) =>
-          `<button class="person" type="button" role="menuitemradio" data-als="${esc(p.name)}" aria-checked="${ALS === p.name}" aria-pressed="${ALS === p.name}"><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</button>`).join("")).join("")}</div></div>`;
+    const gruppen = personenGruppen(NAMEN_ROH, ICH);
+    $("ich-wahl").innerHTML = `<div class="wahl-reihe">${gruppen.map((g) => {
+      const drin = g.leute.find((p) => p.name === ALS);
+      const auf = offen === g.halle;
+      return `<div class="wahl"><button class="person wahl-knopf${drin ? "" : " leer"}" type="button" data-wahl="${g.halle}" aria-haspopup="true" aria-expanded="${auf}" aria-label="${g.titel}: Für wen wird eingetragen?">${drin ? `<span class="farbe" style="background:${esc(drin.farbe)}"></span>${esc(drin.name)}` : `<span class="wahl-halle">${g.titel}</span>`}<span class="wahl-pfeil" aria-hidden="true">▾</span></button>
+      <div class="wahl-menue" data-halle="${g.halle}" role="menu" aria-label="${g.titel}"${auf ? "" : " hidden"}><p class="wahl-titel">${g.titel}</p>${g.leute.map((p) =>
+        `<button class="person" type="button" role="menuitemradio" data-als="${esc(p.name)}" aria-checked="${ALS === p.name}" aria-pressed="${ALS === p.name}"><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</button>`).join("")}</div></div>`;
+    }).join("")}</div>`;
+    void gew;
   }
   $("f-personen").innerHTML = PERSONEN.map((p) =>
     `<button class="person" type="button" data-person="${esc(p.n)}" aria-pressed="${S.personen.includes(p.n)}"><span class="farbe" style="background:${p.c}"></span>${esc(p.n)}${S.personen.includes(p.n) ? " ✓" : ""}</button>`
@@ -1794,23 +1802,24 @@ function personenZeichnen() {
   $("f-alle-erledigen").checked = S.alleErl;
 }
 function wahlZu() {
-  if (!$("wahl-menue") || $("wahl-menue").hidden) return;
-  $("wahl-menue").hidden = true;
-  $("wahl-knopf").setAttribute("aria-expanded", "false");
+  document.querySelectorAll("#ich-wahl .wahl-menue").forEach((m) => { m.hidden = true; });
+  document.querySelectorAll("#ich-wahl [data-wahl]").forEach((k) => k.setAttribute("aria-expanded", "false"));
 }
 document.addEventListener("click", (e) => { if (!e.target.closest(".wahl")) wahlZu(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") wahlZu(); });
-window.addEventListener("hkh-andere-halle", () => { if (ICH) personenZeichnen(); });
 $("ich-wahl").addEventListener("click", (e) => {
-  if (e.target.closest("#wahl-knopf")) {
-    const auf = $("wahl-menue").hidden;
-    $("wahl-menue").hidden = !auf;
-    $("wahl-knopf").setAttribute("aria-expanded", String(auf));
+  const wk = e.target.closest("[data-wahl]");
+  if (wk) {
+    const menue = document.querySelector(`#ich-wahl .wahl-menue[data-halle="${wk.dataset.wahl}"]`);
+    const auf = menue.hidden;
+    wahlZu();
+    menue.hidden = !auf;
+    wk.setAttribute("aria-expanded", String(auf));
     return;
   }
   const knopf = e.target.closest("[data-als]");
   if (!knopf) return;
-  $("wahl-menue").hidden = true;
+  wahlZu();
   ALS = knopf.dataset.als;
   S.ich = ALS;
   $("ich-text").textContent = ICH && ALS === ICH.name ? "Angemeldet als" : "Eingetragen wird für";

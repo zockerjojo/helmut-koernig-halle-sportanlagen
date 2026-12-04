@@ -315,7 +315,7 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
 <body>
 <div id="app">
   <header class="top">
-    <div class="brand"><a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite"><img src="./bilder/logo.png?v=1796402175" alt="Dortmunder Sportstätten" width="474" height="238"><span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></a><h1>Reinigungsplan</h1></div>
+    <div class="brand"><a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite"><img src="./bilder/logo.png?v=1796405815" alt="Dortmunder Sportstätten" width="474" height="238"><span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></a><h1>Reinigungsplan</h1></div>
     <div class="hr"><span id="prog" aria-live="polite"></span><button class="live s-none" id="live" type="button" aria-label="Live-Abgleich und Zugangscode"><span class="ld"></span><span id="live-t">Nur dieses Gerät</span></button></div>
   </header>
 
@@ -417,7 +417,7 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
       <button class="zb" id="redo" aria-label="Wiederherstellen" title="Wiederherstellen" disabled>&#8631;</button>
       <button class="zb" id="z-in" aria-label="Hineinzoomen">+</button>
       <button class="zb" id="z-out" aria-label="Herauszoomen">&minus;</button>
-      <button class="zb txt" id="z-fit" aria-label="Ganze Halle zeigen">Alles</button>
+      <button class="zb" id="z-fit" type="button" aria-label="Ganze Halle zeigen" title="Ganze Halle zeigen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle"><path d="M4 8v-2a2 2 0 0 1 2 -2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2 -2v-2"/></svg></button>
       <button class="zb" id="z-rot" type="button" aria-label="Plan drehen" title="Plan drehen">&#10227;</button>
       <button class="zb" id="z-full" type="button" aria-pressed="false" aria-label="Vollbild">&#9974;</button>
     </div>
@@ -657,7 +657,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796402175";
+var ZUGANG="./js/zugang.js?v=1796405815";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -750,7 +750,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";sync.ich=ich;
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe,halle:ich.halle};
-      import("./js/leiste.js?v=1796402175").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796405815").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));
@@ -1246,7 +1246,7 @@ var DARF_VERTRETEN=false,DARF_UEBERMALEN=false;
 /* Die Mitarbeiter unter den Überschriften HKH und ESZ. Die andere Halle nur, wenn in den Einstellungen an. */
 function peopleZeichnen(){
   var ziel=$("people");ziel.innerHTML="";
-  var gruppen=sync.Z&&sync.Z.personenGruppen?sync.Z.personenGruppen(NAMEN,sync.ich,{immer:[S.who]}):[{titel:"",leute:Object.keys(NAMEN).map(function(bid){return{bid:bid,name:NAMEN[bid].name,farbe:NAMEN[bid].farbe}})}];
+  var gruppen=sync.Z&&sync.Z.personenGruppen?sync.Z.personenGruppen(NAMEN,sync.ich,{immer:[S.who],nurHalle:"hkh"}):[{titel:"",leute:Object.keys(NAMEN).map(function(bid){return{bid:bid,name:NAMEN[bid].name,farbe:NAMEN[bid].farbe}})}];
   gruppen.forEach(function(g){
     if(g.titel){var t=document.createElement("p");t.className="wtitel";t.textContent=g.titel;ziel.appendChild(t)}
     g.leute.forEach(function(p){
@@ -1258,7 +1258,6 @@ function peopleZeichnen(){
     });
   });
 }
-window.addEventListener("hkh-andere-halle",function(){peopleZeichnen()});
 function menuZu(){$("people").classList.remove("open");$("who-btn").setAttribute("aria-expanded","false")}
 $("who-btn").addEventListener("click",function(e){
   if(!DARF_VERTRETEN)return;

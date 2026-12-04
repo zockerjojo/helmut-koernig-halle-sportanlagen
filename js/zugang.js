@@ -376,26 +376,16 @@ export async function adminWechseln(an) {
 }
 
 /* ---- Personen-Auswahl nach Halle ----
-   Im Menü „Für wen wird eingetragen?“ stehen die Mitarbeiter unter den Überschriften HKH und ESZ.
-   Die andere Halle erscheint nur, wenn das in den Einstellungen eingeschaltet ist (pro Gerät). */
+   Für jede Halle ein eigenes Aufklappmenü „Für wen wird eingetragen?“: links HKH, rechts ESZ. */
 export const HALLEN = [["hkh", "HKH"], ["esz", "ESZ"]];
-export function andereHalleZeigen() {
-  try { return localStorage.getItem("hkh-andere-halle") === "1"; } catch (e) { return false; }
-}
-export function andereHalleSetzen(an) {
-  try { localStorage.setItem("hkh-andere-halle", an ? "1" : "0"); } catch (e) {}
-  try { window.dispatchEvent(new CustomEvent("hkh-andere-halle", { detail: an })); } catch (e) {}
-}
 /* namen: { bid: { name, farbe, halle?, reihe? } }. Gibt [{ halle, titel, leute: [{ bid, name, farbe }] }] zurück,
-   leere Gruppen fallen weg. immer: bids, die auf jeden Fall drinbleiben (z. B. die gerade gewählte Person). */
-export function personenGruppen(namen, sitz, { immer = [] } = {}) {
-  const eigene = sitz?.bid && sitz?.halle ? sitz.halle : "";
-  const alle = !eigene || andereHalleZeigen();
+   leere Gruppen fallen weg. nurHalle: nur diese Halle; immer: bids, die auf jeden Fall drinbleiben. */
+export function personenGruppen(namen, sitz, { immer = [], nurHalle = "" } = {}) {
   const halleVon = (n) => (n?.halle === "esz" ? "esz" : "hkh");
   const leute = Object.entries(namen ?? {}).filter(([, n]) => n && n.name)
     .map(([bid, n]) => ({ bid, name: n.name, farbe: n.farbe || "#55635C", halle: halleVon(n), reihe: typeof n.reihe === "number" ? n.reihe : 1e9 }))
-    .filter((p) => alle || p.halle === eigene || immer.includes(p.bid))
+    .filter((p) => !nurHalle || p.halle === nurHalle || immer.includes(p.bid))
     .sort((a, b) => a.reihe - b.reihe || a.name.localeCompare(b.name, "de", { numeric: true }));
-  const reihe = eigene === "esz" ? [...HALLEN].reverse() : HALLEN;
-  return reihe.map(([h, titel]) => ({ halle: h, titel, leute: leute.filter((p) => p.halle === h) })).filter((g) => g.leute.length);
+  return HALLEN.filter(([h]) => !nurHalle || h === nurHalle)
+    .map(([h, titel]) => ({ halle: h, titel, leute: leute.filter((p) => p.halle === h || (nurHalle && immer.includes(p.bid))) })).filter((g) => g.leute.length);
 }

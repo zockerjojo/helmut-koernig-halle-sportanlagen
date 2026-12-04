@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796402175">
-<link rel="modulepreload" href="./js/leiste.js?v=1796402175">
-<link rel="modulepreload" href="./js/feier.js?v=1796402175">
+<link rel="modulepreload" href="./js/zugang.js?v=1796405815">
+<link rel="modulepreload" href="./js/leiste.js?v=1796405815">
+<link rel="modulepreload" href="./js/feier.js?v=1796405815">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -248,7 +248,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796402175" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796405815" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -289,7 +289,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
     <section class="karte" id="k-benutzer">
       <div class="kopfzeile">
         <h2>Benutzer</h2>
-        <span class="bv-knoepfe"><button class="knopf ansicht-knopf sym-only" id="ansicht" type="button" aria-pressed="false" title="Kacheln oder Liste"></button>
+        <span class="bv-knoepfe">
         <button class="knopf voll-nur sym-only" id="reihenfolge" type="button" aria-pressed="false" title="Reihenfolge der Benutzer ändern" aria-label="Reihenfolge ändern"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4v16"/><path d="M4 7l3 -3l3 3"/><path d="M17 20v-16"/><path d="M14 17l3 3l3 -3"/></svg></button>
         <button class="knopf primaer voll-nur sym-only" id="neu" type="button" title="Benutzer hinzufügen" aria-label="Benutzer hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></span>
       </div>
@@ -369,11 +369,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796402175";
-import { leisteStarten } from "./js/leiste.js?v=1796402175";
-import { verlaufPaar } from "./js/dienst.js?v=1796402175";
-import { pruefsumme } from "./js/passwort.js?v=1796402175";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796402175";
+} from "./js/zugang.js?v=1796405815";
+import { leisteStarten } from "./js/leiste.js?v=1796405815";
+import { verlaufPaar } from "./js/dienst.js?v=1796405815";
+import { pruefsumme } from "./js/passwort.js?v=1796405815";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796405815";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -505,26 +505,7 @@ const halleVon = (b) => (b?.halle === "esz" ? "esz" : "hkh");
 function hallenKnoepfe(id, wert) {
   document.querySelectorAll(`#${id} [data-halle]`).forEach((k) => k.setAttribute("aria-pressed", String(k.dataset.halle === wert)));
 }
-/* Kacheln oder Liste: pro Gerät gemerkt */
-let KACHELN = false;
-try { KACHELN = localStorage.getItem("hkh-ansicht-benutzer") === "kacheln"; } catch (e) {}
-function ansichtZeigen() {
-  $("liste").classList.toggle("kacheln", KACHELN);
-  $("ansicht").setAttribute("aria-pressed", String(KACHELN));
-  $("ansicht").innerHTML = ANSICHT_SYM[KACHELN ? "liste" : "kacheln"];
-  $("ansicht").title = KACHELN ? "Als Liste untereinander zeigen" : "Als Kacheln nebeneinander zeigen";
-  $("ansicht").setAttribute("aria-label", $("ansicht").title);
-}
-const ANSICHT_SYM = {
-  kacheln: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
-  liste: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="4" rx="1.5"/><rect x="4" y="10" width="16" height="4" rx="1.5"/><rect x="4" y="15.5" width="16" height="4" rx="1.5"/></svg>',
-};
-ansichtZeigen();
-$("ansicht").addEventListener("click", () => {
-  KACHELN = !KACHELN;
-  try { localStorage.setItem("hkh-ansicht-benutzer", KACHELN ? "kacheln" : "liste"); } catch (e) {}
-  ansichtZeigen();
-});
+
 $("f-halle").addEventListener("click", (e) => {
   const k = e.target.closest("[data-halle]");
   if (!k) return;

@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796402175">
-<link rel="modulepreload" href="./js/leiste.js?v=1796402175">
-<link rel="modulepreload" href="./js/dienst.js?v=1796402175">
+<link rel="modulepreload" href="./js/zugang.js?v=1796405815">
+<link rel="modulepreload" href="./js/leiste.js?v=1796405815">
+<link rel="modulepreload" href="./js/dienst.js?v=1796405815">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -182,7 +182,7 @@ button.eintrag{cursor:pointer}
 <div class="wrap">
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796402175" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796405815" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -207,22 +207,13 @@ button.eintrag{cursor:pointer}
 <section id="panel" class="stapel" hidden>
   <div class="kopfzeile"><h1>Arbeitszeiterfassung</h1>
     <div class="kopf-rechts">
-      <button class="knopf klein" id="verlauf-knopf" type="button" aria-pressed="false" aria-controls="verlauf-karte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Verlauf</button>
-      <button class="knopf klein ansicht-knopf" id="ansicht" type="button" aria-pressed="true"></button>
+
     </div>
   </div>
 
-  <section class="karte" id="verlauf-karte" aria-labelledby="verlauf-titel" hidden>
-    <h2 id="verlauf-titel">Verlauf</h2>
-    <p class="hinweis-klein">Wer hat wann den Dienst begonnen oder beendet, wer wurde ausgetragen, welche Zeiten wurden geändert. Die neuesten stehen oben.</p>
-    <div class="v-filter" id="v-filter" role="group" aria-label="Verlauf filtern"></div>
-    <ul class="verlauf" id="v-liste"></ul>
-    <p class="muted" id="v-leer" hidden>Keine Einträge in dieser Auswahl.</p>
-  </section>
-
   <section class="karte leute-karte" aria-labelledby="leute-titel">
     <h2 id="leute-titel">Wer ist im Dienst?</h2>
-    <div class="leute" id="leute"></div>
+    <div class="leute als-liste" id="leute"></div>
     <div class="auswahl" id="auswahl" aria-live="polite" hidden>
       <span class="text" id="auswahl-text"></span>
       <div class="aktionen" id="aus-start"><button class="knopf klein rot" type="button" id="austragen">Aus dem Dienst austragen</button></div>
@@ -279,9 +270,9 @@ button.eintrag{cursor:pointer}
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796402175";
-import { leisteStarten } from "./js/leiste.js?v=1796402175";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796402175";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796405815";
+import { leisteStarten } from "./js/leiste.js?v=1796405815";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796405815";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -314,25 +305,8 @@ let markiert = "";   // ohne „Kalender aller sehen“: die zum Austragen anget
 let NAMEN = {}, AKTIV = {}, STATUS = {};
 const halleVon = (bid) => (NAMEN[bid]?.halle === "esz" ? "esz" : "hkh");
 const HALLEN_NAME = { hkh: "HKH", esz: "ESZ" };
-/* Kacheln nebeneinander oder Liste untereinander: pro Gerät gemerkt */
-let KACHELN = true;
-try { KACHELN = localStorage.getItem("hkh-ansicht-zeit") !== "liste"; } catch (e) {}
-const ANSICHT_SYM = {
-  kacheln: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>',
-  liste: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="4" rx="1.5"/><rect x="4" y="10" width="16" height="4" rx="1.5"/><rect x="4" y="15.5" width="16" height="4" rx="1.5"/></svg>',
-};
-function ansichtZeigen() {
-  $("leute").classList.toggle("als-liste", !KACHELN);
-  $("ansicht").setAttribute("aria-pressed", String(KACHELN));
-  $("ansicht").innerHTML = ANSICHT_SYM[KACHELN ? "liste" : "kacheln"] + `<span>${KACHELN ? "Liste" : "Kacheln"}</span>`;
-  $("ansicht").title = KACHELN ? "Als Liste untereinander zeigen" : "Als Kacheln nebeneinander zeigen";
-}
-ansichtZeigen();
-$("ansicht").addEventListener("click", () => {
-  KACHELN = !KACHELN;
-  try { localStorage.setItem("hkh-ansicht-zeit", KACHELN ? "kacheln" : "liste"); } catch (e) {}
-  ansichtZeigen();
-});
+/* Mitarbeiter stehen immer als Liste untereinander */
+
 let gewaehlt = "", monat = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let eintraege = {}, eintraegeAb = null;
 
@@ -356,7 +330,6 @@ async function starten() {
   zeigeBereich(true);
   leisteStarten(s, "arbeitszeit");
   $("nachtragen").hidden = !DARF_AENDERN;
-  $("verlauf-knopf").hidden = !KAL_ALLE;
   $("leute-hinweis").textContent = ((KAL_ALLE ? "Antippen zeigt unten den Kalender." : "")
     + (DARF_AUSTRAGEN ? " Wer im Dienst ist, lässt sich nach dem Antippen austragen." : "")).trim();
   $("leute-hinweis").hidden = !$("leute-hinweis").textContent;
@@ -365,7 +338,6 @@ async function starten() {
   onValue(ref(db, "namen"), (sn) => { NAMEN = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, () => {});
   onValue(ref(db, "arbeitszeit/personen"), (sn) => { AKTIV = sn.val() ?? {}; leuteZeichnen(); }, (err) => fehlerZeigen(err));
   onValue(ref(db, "arbeitszeit/status"), (sn) => { STATUS = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, (err) => fehlerZeigen(err));
-  if (KAL_ALLE) onValue(query(ref(db, "arbeitszeit/verlauf"), orderByChild("ts"), limitToLast(400)), (sn) => { VERLAUF = sn.val() ?? {}; verlaufZeichnen(); }, (err) => console.error(err));
   setInterval(() => { leuteZeichnen(); kalenderZeichnen(); }, 60000);
 }
 async function fehlerZeigen(err) {
@@ -465,7 +437,7 @@ function verlaufSatz(v) {
   }
 }
 function verlaufZeichnen() {
-  if ($("verlauf-karte").hidden) return;
+  if (!$("verlauf-karte") || $("verlauf-karte").hidden) return;
   $("v-filter").innerHTML = V_FILTER.map(([w, t]) => `<button type="button" data-filter="${w}" aria-pressed="${vFilter === w}">${esc(t)}</button>`).join("");
   const reihe = Object.values(VERLAUF)
     .filter((v) => v && v.was && v.person && (vFilter === "alle" || v.was === vFilter || V_GRUPPE[v.was] === vFilter))
@@ -475,18 +447,13 @@ function verlaufZeichnen() {
   ).join("");
   $("v-leer").hidden = reihe.length > 0;
 }
-$("v-filter").addEventListener("click", (e) => {
+$("v-filter")?.addEventListener("click", (e) => {
   const k = e.target.closest("[data-filter]");
   if (!k) return;
   vFilter = k.dataset.filter;
   verlaufZeichnen();
 });
-$("verlauf-knopf").addEventListener("click", () => {
-  const auf = $("verlauf-karte").hidden;
-  $("verlauf-karte").hidden = !auf;
-  $("verlauf-knopf").setAttribute("aria-pressed", String(auf));
-  verlaufZeichnen();
-});
+
 $("leute").addEventListener("click", (e) => {
   const b = e.target.closest("[data-bid]");
   if (!b) return;
