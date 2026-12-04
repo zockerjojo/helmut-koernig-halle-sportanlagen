@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796331920">
-<link rel="modulepreload" href="./js/leiste.js?v=1796331920">
-<link rel="modulepreload" href="./js/feier.js?v=1796331920">
-<link rel="modulepreload" href="./js/archiv.js?v=1796331920">
+<link rel="modulepreload" href="./js/zugang.js?v=1796381843">
+<link rel="modulepreload" href="./js/leiste.js?v=1796381843">
+<link rel="modulepreload" href="./js/feier.js?v=1796381843">
+<link rel="modulepreload" href="./js/archiv.js?v=1796381843">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -128,10 +128,9 @@ textarea{resize:vertical; line-height:1.35}
 #svg[data-etage="halle"] #ebene-aussen{display:none}
 #svg[data-etage="aussen"] #ebene-halle{display:none}
 /* Aufgaben und Pfeile im Plan */
-#punkte circle.kugel{stroke:#14201B; stroke-width:1.2}
-#punkte circle.kugel.gewaehlt{stroke-width:2.4}
-#punkte circle.kugel.inarbeit{stroke:#F2B705; stroke-width:2.6}
-#punkte circle.kugel.inarbeit.gewaehlt{stroke-width:3.4}
+/* Randstärke kommt als Attribut aus dem Skript (an den Zoom angepasst), hier nur die Farbe */
+#punkte circle.kugel{stroke:#14201B}
+#punkte circle.kugel.inarbeit{stroke:#F2B705}
 li.inarbeit{background:color-mix(in srgb, #F2B705 13%, transparent); border-radius:12px; box-shadow:inset 3px 0 0 #F2B705}
 li.inarbeit .abzeichen{border:2px solid #F2B705}
 .inarbeit-marke{display:inline-flex; vertical-align:-3px; margin-right:4px; color:#B07D00}
@@ -457,10 +456,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796331920";
-import { leisteStarten } from "./js/leiste.js?v=1796331920";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796331920";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796331920";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796381843";
+import { leisteStarten } from "./js/leiste.js?v=1796381843";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796381843";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796381843";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -986,7 +985,7 @@ function kreisZeichnen(ziel, x, y, e, nummer, p, gewaehlt) {
   ziel.appendChild(neu("circle", {
     cx: x, cy: y, r: 8 * p, fill: mehrere ? "none" : farbe,
     class: "kugel" + (gewaehlt ? " gewaehlt" : "") + (istOffen(e) && e.status === "bearbeitung" ? " inarbeit" : ""),
-    "stroke-width": (gewaehlt ? 2.4 : 1.2) * p,
+    "stroke-width": (istOffen(e) && e.status === "bearbeitung" ? (gewaehlt ? 3.4 : 2.6) : (gewaehlt ? 2.4 : 1.2)) * p,
   }));
   if (!nummer) return;
   const t = neu("text", { x: x, y: y + 3.6 * p, "text-anchor": "middle", "font-size": 10 * p, fill: kontrast(farbe), class: "nummer" });

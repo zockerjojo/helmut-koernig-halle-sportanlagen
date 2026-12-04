@@ -370,7 +370,7 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
         <rect class="track" x="31" y="18" width="700" height="39"/>
         <path class="track" fill-rule="evenodd" d="M268 60 H552 A113 113 0 0 1 552 286 H268 A113 113 0 0 1 268 60 Z M268 93 H552 A80 80 0 0 1 552 253 H268 A80 80 0 0 1 268 93 Z"/>
         <path class="floor" d="M268 93 H552 A80 80 0 0 1 552 253 H268 A80 80 0 0 1 268 93 Z"/>
-        <rect class="track" x="119" y="60" width="31" height="254"/>
+        <rect class="track" x="119" y="106" width="31" height="208"/>
         <rect class="mat" x="117" y="66" width="35" height="40"/>
         <path class="sand" d="M8.7 162.2 L91.8 162.2 L100.6 236.4 L15.7 236.4 L15.2 225.9 L12.9 211 L10.6 191.1 Z"/>
         <rect class="track" x="200" y="137" width="339" height="53"/>
@@ -389,8 +389,8 @@ a.ghost{display:flex;align-items:center;justify-content:center;gap:2px;color:var
           <path class="ln" d="M268 93 H552 A80 80 0 0 1 552 253 H268 A80 80 0 0 1 268 93 Z"/>
           <rect class="ln" x="200" y="137" width="339" height="53"/>
           <path class="ln thin" d="M200 143.625 H539 M200 150.25 H539 M200 156.875 H539 M200 163.5 H539 M200 170.125 H539 M200 176.75 H539 M200 183.375 H539 M217 137 V190"/>
-          <rect class="ln" x="119" y="60" width="31" height="254"/>
-          <path class="ln thin" d="M126.75 60 V314 M134.5 60 V314 M142.25 60 V314"/>
+          <rect class="ln" x="119" y="106" width="31" height="208"/>
+          <path class="ln thin" d="M126.75 106 V314 M134.5 106 V314 M142.25 106 V314"/>
           <rect class="ln dash" x="117" y="66" width="35" height="40"/>
           <!-- Wurfbereich am Kopfende: Kugelstoßkreise, Sandgrube und rechts daneben der Zaun (unter der Brücke) -->
           <path class="ln" d="M8.7 162.2 L91.8 162.2 L100.6 236.4 L15.7 236.4 L15.2 225.9 L12.9 211 L10.6 191.1 Z"/><path class="fence" d="M91.8 162.2 L100.6 236.4"/><circle class="ln" cx="27.4" cy="116.5" r="5.4"/><circle class="ln" cx="31.7" cy="150.2" r="5.4"/><circle class="ln" cx="29.5" cy="133.3" r="6.7"/><circle class="ln" cx="85.8" cy="133.5" r="5.4"/>
@@ -540,7 +540,7 @@ function region(p){
   if(p.y>=288.5&&p.y<303&&((p.x>=159&&p.x<=351)||(p.x>=364&&p.x<=563)))return"lager";
   if(p.x>=351&&p.x<=364&&p.y>=286&&p.y<303)return"gang";
   if(inPoly(p,ZAUN))return"zaun";
-  if(p.x>=119&&p.x<=150&&p.y>=57)return"anlauf";
+  if(p.x>=119&&p.x<=150&&p.y>=106)return"anlauf";   /* die Anlaufbahn beginnt erst hinter der Sandgrube */
   return"out";
 }
 function addLane(d,closed,w,grp,reg,label,clip){
@@ -567,9 +567,10 @@ rows(1,57,60,268,552,"gerade","out","Streifen zwischen Sprintgerade und Rundbahn
   addLane("M268 "+(173-r)+" H552 A"+r+" "+r+" 0 0 1 552 "+(173+r)+" H268 A"+r+" "+r+" 0 0 1 268 "+(173-r)+" Z",true,5.5,"rund","track","Rundbahn, Bahn "+(6-i),null);
 });
 rows(6,93,137,188,632,"innen-a","inf","Innenfeld, Seite zur Sprintgeraden","inf");
-rows(8,137,190,188,632,"innen-b","inf",function(k){return"Innenfeld, Sprintbahn "+(k+1)},"inf");
+/* Die Abschnitte sind so verteilt, dass genau an den Enden der Sprintbahnen (x 200 und 539) eine Grenze liegt */
+rows(8,137,190,185.0441,633.7206,"innen-b","inf",function(k){return"Innenfeld, Sprintbahn "+(k+1)},"inf");
 rows(9,190,253,188,632,"innen-c","inf","Innenfeld, Seite zur Tribüne","inf");
-cols(4,119,150,60,314,"anlauf","anlauf",function(k){return"Anlaufbahn am Kopfende, Bahn "+(k+1)},null);
+cols(4,119,150,106,314,"anlauf","anlauf",function(k){return"Anlaufbahn am Kopfende, Bahn "+(k+1)},null);
 cols(16,4,119,57,316,"kopf-aussen","out","Kopfende, Wurfbereich","outc");
 cols(17,150,268,57,316,"kopf-innen","out","Fläche zwischen Anlaufbahn und Rundbahn","outc");
 cols(22,552,704,57,316,"ende","out","Fläche hinter der Rundbahn","outc");
@@ -583,7 +584,8 @@ rows(2,6,18,35,675,"tribuene","out","Streifen an der Tribüne","outc");
 cols(3,14,31,18,57,"rand-links","out","Rand links neben der Sprintgerade","outc");
 cols(5,704,737,16,64,"ecke-rechts","out","Ecke oben rechts","outc");
 cols(4,675,704,6,18,"ecke-oben","out","Ecke oben rechts an der Tribüne","outc");
-rows(1,57,60,119,150,"anlauf-kopf","anlauf","Streifen über der Anlaufbahn",null);
+rows(1,57,66,119,150,"anlauf-kopf","out","Fläche über der Sandgrube","outc");
+cols(2,19,35,6,18,"ecke-links-oben","out","Ecke oben links","outc");
 function near(l,p){var b=null,bd=1e9;for(var i=0;i<l.pts.length;i++){var q=l.pts[i],d=(q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y);if(d<bd){bd=d;b=q}}return{s:b.s,dist:Math.sqrt(bd)}}
 function key(v){return v?v.p+"|"+v.d:""}
 function seg(l,a,len,v){
@@ -652,7 +654,7 @@ function load(){
 /* ---------- Live-Abgleich mit den anderen Handys (Firebase Realtime Database) ---------- */
 /* Zugang und Datenbank kommen aus js/zugang.js. Das Gerät wird einmal mit dem Zugangscode freigeschaltet, für alle Bereiche.
    Die Datenbank prüft bei jedem Lesen und Schreiben, ob das Gerät freigeschaltet ist. */
-var ZUGANG="./js/zugang.js?v=1796331920";
+var ZUGANG="./js/zugang.js?v=1796381843";
 var sync={on:false,db:null,fn:null,Z:null,base:"putzplan",outbox:[],pending:{},timer:0,conn:false,gotL:false,gotN:false,state:"none",saveT:0};
 var STATE_TXT={none:"Nur dieses Gerät",nocode:"Code fehlt",connecting:"Verbinde …",live:"Live",offline:"Offline",denied:"Code ungültig",fail:"Keine Verbindung"};
 var STATE_LONG={
@@ -745,7 +747,7 @@ function startSync(){
       }
       S.who=ich.bid||"admin";sync.ich=ich;
       NAMEN[S.who]={name:ich.name,farbe:ich.farbe,halle:ich.halle};
-      import("./js/leiste.js?v=1796331920").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
+      import("./js/leiste.js?v=1796381843").then(function(L){L.leisteStarten(ich,"reinigung")}).catch(function(e){try{console.error(e)}catch(x){}});
       DARF_VERTRETEN=Z.darfVertreten(ich,"reinigung");DARF_UEBERMALEN=Z.darfZusatz(ich,"reinigung","uebermalen");
       $("who-car").hidden=!DARF_VERTRETEN;
       $("who-btn").setAttribute("aria-haspopup",String(DARF_VERTRETEN));
