@@ -66,7 +66,11 @@ tbody th{font-weight:400}
 .aushang-text{margin:0; font-size:16px; line-height:1.35; color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere}
 .aushang-text.ohne{color:var(--ink2)}
 .verbindung{margin:0; font-size:13px; font-weight:600; color:var(--ink)}
-.stand{margin:0; font-size:14px; font-weight:500; color:var(--ink2)}
+.stand{margin:0; font-size:14px; font-weight:500; color:var(--ink2); display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px}
+.live{display:inline-flex; align-items:center; gap:6px; color:#E5322D; font-weight:800; letter-spacing:.06em; text-transform:uppercase}
+.live-punkt{width:9px; height:9px; border-radius:50%; background:#E5322D; animation:live-puls 1.6s ease-in-out infinite}
+@keyframes live-puls{0%,100%{opacity:1} 50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){ .live-punkt{animation:none} }
 /* Auf schmalen Bildschirmen steht der Name über dem Status, damit er nicht mitten im Wort umbricht */
 @media (max-width:599px){
   table, tbody{display:block}
@@ -146,7 +150,7 @@ tbody th{font-weight:400}
 <header class="kopf">
   <div class="kopfzeile">
     <a class="logo-link" href="./" aria-label="Zur Startseite">
-      <img src="./bilder/logo.png?v=1796416304" alt="Dortmunder Sportstätten" width="474" height="238">
+      <img src="./bilder/logo.png?v=1796558972" alt="Dortmunder Sportstätten" width="474" height="238">
       <span class="marke">Helmut-Körnig-Halle</span>
     </a>
     <div class="kopf-knoepfe">
@@ -155,7 +159,7 @@ tbody th{font-weight:400}
     </div>
   </div>
   <h1>Status Sportanlagen</h1>
-  <p class="stand" id="stand">Stand: –</p>
+  <p class="stand"><span class="live"><span class="live-punkt" aria-hidden="true"></span>Live</span><span id="stand">Zuletzt geändert: –</span></p>
   <p class="push-hinweis" id="push-hinweis" role="status" hidden></p>
 </header>
 
@@ -248,9 +252,9 @@ tbody th{font-weight:400}
   function stand() {
     var ms = Math.max(standA, standB), s = el("stand");
     if (!s) return;
-    if (!ms) { s.textContent = "Stand: –"; return; }
+    if (!ms) { s.textContent = "Zuletzt geändert: –"; return; }
     var d = new Date(ms);
-    s.textContent = "Stand: " + zwei(d.getDate()) + "." + zwei(d.getMonth() + 1) + "." + d.getFullYear() + ", " + zwei(d.getHours()) + ":" + zwei(d.getMinutes()) + " Uhr";
+    s.textContent = "Zuletzt geändert: " + zwei(d.getDate()) + "." + zwei(d.getMonth() + 1) + "." + d.getFullYear() + ", " + zwei(d.getHours()) + ":" + zwei(d.getMinutes()) + " Uhr";
   }
   function holen(pfad, fertig) {
     var x = new XMLHttpRequest();
@@ -361,10 +365,10 @@ knopf.addEventListener("contextmenu", (e) => e.preventDefault());
    Die Bereiche erreicht man danach über die Personal-Leiste unten rechts. Die Anmeldung wird erst hier nachgeladen, damit die Anzeige für Sportler schlank bleibt. */
 let zugangModul = null;
 let vorherFokus = null;
-const ladeZugang = async () => (zugangModul ??= await import("./js/zugang.js?v=1796416304"));
+const ladeZugang = async () => (zugangModul ??= await import("./js/zugang.js?v=1796558972"));
 /* Personal-Leiste unten rechts. Für Sportler bleibt davon nichts sichtbar. */
 async function leisteZeigen(s) {
-  try { (await import("./js/leiste.js?v=1796416304")).leisteStarten(s, ""); } catch (err) { console.error(err); }
+  try { (await import("./js/leiste.js?v=1796558972")).leisteStarten(s, ""); } catch (err) { console.error(err); }
 }
 /* War auf diesem Gerät schon jemand angemeldet, erscheint das Symbol gleich beim Öffnen,
    ohne den Hell/Dunkel-Knopf gedrückt zu halten. Das Merkzeichen setzt die Anmeldung. */
@@ -539,7 +543,7 @@ const db = getDatabase(app);
 /* ---- Glocke: Push-Nachrichten bei neuem Aushang oder geänderter Anlage ---- */
 const glocke = $("glocke");
 let pushModul = null;
-const ladePush = async () => (pushModul ??= await import("./js/push.js?v=1796416304"));
+const ladePush = async () => (pushModul ??= await import("./js/push.js?v=1796558972"));
 let hinweisUhr = 0;
 function pushHinweis(text, dauer = 9000) {
   const el = $("push-hinweis");
@@ -598,7 +602,7 @@ let standAnlagen = 0;
 let standAushang = 0;
 function standZeigen() {
   const neuste = Math.max(standAnlagen, standAushang);
-  $("stand").textContent = neuste ? `Stand: ${standZeit(neuste)}` : "Stand: –";
+  $("stand").textContent = neuste ? `Zuletzt geändert: ${standZeit(neuste)}` : "Zuletzt geändert: –";
 }
 onValue(ref(db, "matten"), (snap) => {
   const v = snap.val() ?? {};
