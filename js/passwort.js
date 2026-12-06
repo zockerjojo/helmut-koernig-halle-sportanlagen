@@ -5,7 +5,7 @@
 
    Damit zwei Leute nie dasselbe Passwort haben (die Anmeldung sucht nur nach dem Passwort),
    gibt es unter passwoerter/<Prüfsumme> einen Eintrag pro vergebenem Passwort. */
-import { db, ref, get, update, anmelden, abmelden } from "./zugang.js?v=1796559992";
+import { db, ref, get, update, anmelden, abmelden } from "./zugang.js?v=1796583932";
 
 export async function pruefsumme(code) {
   const daten = new TextEncoder().encode(String(code).trim().toLowerCase());

@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796559992">
-<link rel="modulepreload" href="./js/leiste.js?v=1796559992">
-<link rel="modulepreload" href="./js/feier.js?v=1796559992">
-<link rel="modulepreload" href="./js/archiv.js?v=1796559992">
+<link rel="modulepreload" href="./js/zugang.js?v=1796583932">
+<link rel="modulepreload" href="./js/leiste.js?v=1796583932">
+<link rel="modulepreload" href="./js/feier.js?v=1796583932">
+<link rel="modulepreload" href="./js/archiv.js?v=1796583932">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -130,7 +130,13 @@ textarea{resize:vertical; line-height:1.35}
 .eb{position:relative; z-index:1; height:30px; border:0; background:none; font:inherit; font-size:calc(12px + var(--schrift-plus,0px)); font-weight:600; color:var(--ink-2); cursor:pointer; border-radius:8px; padding:0; -webkit-tap-highlight-color:transparent}
 .eb[aria-pressed="true"]{color:var(--on-accent)}
 /* Filter nach Person */
-.filter-feld{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.filter-feld{display:flex; flex-direction:column; gap:10px}
+.filter-spalten{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 12px; align-items:start}
+.filter-spalten:has(> .filter-spalte:only-child){grid-template-columns:minmax(0,1fr)}
+.filter-spalte{display:flex; flex-direction:column; gap:6px; min-width:0}
+.filter-spalte .person{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; justify-content:flex-start}
+.filter-titel{margin:0; font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--ink-2)}
+#live-text:empty, #karten-hinweis:empty{display:none}
 .filter-feld .person{flex:none}
 #svg[data-etage="halle"] #ebene-aussen{display:none}
 #svg[data-etage="aussen"] #ebene-halle{display:none}
@@ -268,7 +274,7 @@ html.tablett #alle-zeigen{display:none !important}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796559992" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796583932" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -297,7 +303,7 @@ html.tablett #alle-zeigen{display:none !important}
 
 <section id="panel" class="stapel" hidden style="padding-top:16px">
   <h1>Aufgaben und Arbeitsplan</h1>
-  <p class="muted" id="live-text">Aufgaben und Pfeile für die ganze Halle. Alle sehen dasselbe.</p>
+  <p class="muted" id="live-text"></p>
 
   <div class="feld">
     <span id="ich-text">Angemeldet als</span>
@@ -463,10 +469,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796559992";
-import { leisteStarten } from "./js/leiste.js?v=1796559992";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796559992";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796559992";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796583932";
+import { leisteStarten } from "./js/leiste.js?v=1796583932";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796583932";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796583932";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -1171,7 +1177,7 @@ function planGetippt(punkt) {
 
 /* ---- Tafel unten ---- */
 const HINWEISE = {
-  ansehen: "Tippen öffnet einen Punkt oder Pfeil. Gedrückt halten und ziehen versetzt ihn. Zoomen mit zwei Fingern oder dem Mausrad.",
+  ansehen: "",
   aufgabe: "Tippe auf den Plan, auch draußen. Dort entsteht eine neue Aufgabe.",
   pfeil: "Tippe erst auf den Start, dann auf das Ziel.",
 };
@@ -1900,9 +1906,12 @@ function filterPersonenZeichnen() {
   const ohneDa = Object.values(S.eintraege).some((e) => !e.personen?.length);
   const knopf = (wert, name, farbe, extra) =>
     `<button class="person" type="button" ${extra} aria-pressed="${S.nurPersonen.includes(wert)}"><span class="farbe" style="background:${farbe}"></span>${esc(name)}</button>`;
+  /* Links die HKH, rechts die ESZ, jeweils in der Reihenfolge aus der Benutzer Verwaltung */
+  const gruppen = personenGruppen(NAMEN_ROH, ICH);
   $("filter-personen").innerHTML =
-    PERSONEN.map((p) => knopf(p.n, p.n, p.c, `data-filter="${esc(p.n)}"`)).join("") +
-    (ohneDa ? knopf(OHNE, "Ohne Person", "#9AA6A0", 'data-filter-ohne="1"') : "");
+    `<div class="filter-spalten">${gruppen.map((g) => `<div class="filter-spalte"><p class="filter-titel">${g.titel}</p>${
+      g.leute.map((p) => knopf(p.name, p.name, p.farbe, `data-filter="${esc(p.name)}"`)).join("")}</div>`).join("")}</div>` +
+    (ohneDa ? `<div class="filter-ohne">${knopf(OHNE, "Ohne Person", "#9AA6A0", 'data-filter-ohne="1"')}</div>` : "");
   const gewaehlt = S.nurPersonen.map((x) => (x === OHNE ? "ohne Person" : x));
   $("filter-stand").textContent = gewaehlt.length === 0
     ? "Es werden alle Einträge gezeigt."
@@ -2312,7 +2321,7 @@ function starteSync() {
     S.roh = snap.val() ?? {};
     S.eintraege = sauber(S.roh);
     zeilenUmstellen();
-    $("live-text").textContent = "Aufgaben und Pfeile für die ganze Halle. Alle sehen dasselbe.";
+    $("live-text").textContent = "";
     if (S.gewaehlt && !S.eintraege[S.gewaehlt]) {
       S.gewaehlt = null;
       if (S.tafel === "detail") { tafelZeigen("aus"); hinweisSetzen("Der Eintrag wurde inzwischen gelöscht."); }
