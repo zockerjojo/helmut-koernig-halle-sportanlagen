@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796662337">
-<link rel="modulepreload" href="./js/leiste.js?v=1796662337">
+<link rel="modulepreload" href="./js/zugang.js?v=1796662871">
+<link rel="modulepreload" href="./js/leiste.js?v=1796662871">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -181,8 +181,33 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
   .k-daten b{color:var(--ink); font-weight:600}
   .k-wer{margin-top:3px; font-size:11.5px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 }
-.neu-knopf{position:fixed; right:max(16px, env(safe-area-inset-right)); bottom:calc(max(16px, env(safe-area-inset-bottom)) + var(--hkh-leiste-h, 62px) + 10px); z-index:30; min-height:50px; padding:0 18px 0 14px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); font:600 16px var(--body); display:inline-flex; align-items:center; gap:8px; cursor:pointer; box-shadow:0 6px 20px rgba(20,32,27,.28)}
-.neu-knopf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+/* Aktionen unter der Liste */
+.p-fuss{display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; padding-top:16px; border-top:1px solid var(--line)}
+.p-fuss .knopf{display:inline-flex; align-items:center; gap:7px}
+.p-fuss .knopf svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.p-fuss .wachs{flex:1}
+#druck-kopf{display:none}
+/* Drucken: nur die Tabelle, schwarz auf weiß, A4 quer – wie im Dienstplan */
+@media print{
+  @page{size:A4 landscape; margin:10mm}
+  .hkh-leiste, .kopf, .steuer, .legende, #p-meldung, .karten, .p-fuss, #leer, .p-kopfzeile, .thema{display:none !important}
+  html, body{background:#fff !important; color:#000 !important}
+  .wrap{max-width:none !important; padding:0 !important; margin:0 !important}
+  #panel{display:block !important}
+  #druck-kopf{display:block !important; margin:0 0 4mm}
+  #druck-kopf h2{margin:0; font-family:var(--display); font-weight:600; font-size:18pt; line-height:1.1; color:#000}
+  #druck-kopf p{margin:1mm 0 0; font-size:10pt; color:#333}
+  .tab-huelle{display:block !important; overflow:visible !important}
+  .tab{border:0 !important; border-radius:0 !important; background:#fff !important}
+  .tab thead th{position:static; background:#fff !important; color:#000 !important; border-bottom:1.2pt solid #000; font-size:8.5pt; text-transform:none; letter-spacing:0; padding:4px 6px; cursor:auto}
+  .tab thead th .pf{display:none}
+  .tab tbody td{color:#000 !important; border-bottom:.4pt solid #999; font-size:8.5pt; padding:4px 6px}
+  .tab tbody tr{break-inside:avoid}
+  .bereich-tag{background:none !important; color:#000 !important; padding:0; font-weight:700}
+  .status{border:0 !important; background:none !important; padding:0; font-weight:600; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  .st-rot{color:#B3261E !important} .st-gelb{color:#9A6B00 !important} .st-gruen{color:#1B7F3B !important} .st-grau{color:#555 !important}
+  .p-wer, .p-bem{color:#333 !important}
+}
 .sheet{position:fixed; inset:0; z-index:100; display:flex; align-items:flex-end; justify-content:center; background:rgba(8,14,11,.5); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
 .sheet[hidden]{display:none}
 .sheet-karte{width:min(560px,100%); max-height:92vh; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:22px 22px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow:0 -8px 30px rgba(0,0,0,.25)}
@@ -208,7 +233,7 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796662337" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796662871" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -231,6 +256,7 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
 </section>
 
 <section id="panel" class="stapel" hidden>
+  <div id="druck-kopf"><h2>Prüfungen</h2><p id="druck-unter"></p></div>
   <div class="p-kopfzeile">
     <h1>Prüfungen</h1>
     <p class="p-unter">Prüfungs- und Verpflichtungstermine der Hallen</p>
@@ -270,11 +296,15 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
   </div>
   <div class="karten" id="karten"></div>
   <div class="p-leer" id="leer" hidden>Keine Einträge gefunden.</div>
+
+  <div class="p-fuss" id="p-fuss" hidden>
+    <button class="knopf" id="drucken" type="button" title="Liste drucken oder als PDF speichern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z"/></svg>Drucken / PDF</button>
+    <span class="wachs"></span>
+    <button class="knopf primaer" id="neu" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neuer Eintrag</button>
+  </div>
 </section>
 
 </div>
-
-<button class="neu-knopf" id="neu" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Neuer Eintrag</button>
 
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-karte" role="dialog" aria-modal="true" aria-labelledby="sheet-titel">
@@ -331,8 +361,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, onValue, update, remove, runTransaction, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796662337";
-import { leisteStarten } from "./js/leiste.js?v=1796662337";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796662871";
+import { leisteStarten } from "./js/leiste.js?v=1796662871";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -363,6 +393,7 @@ function zeigeBereich(angemeldet) {
   $("pruefung").hidden = true;
   $("anmeldung").hidden = angemeldet;
   $("panel").hidden = !angemeldet;
+  $("p-fuss").hidden = !angemeldet;
   $("neu").hidden = !(angemeldet && DARF);
 }
 async function starten() {
@@ -547,6 +578,16 @@ $("e-loeschen").addEventListener("click", async ()=>{
 $("koerper").addEventListener("click", e=>{ const tr=e.target.closest("tr"); if(tr) oeffne(tr.dataset.k); });
 $("karten").addEventListener("click", e=>{ const k=e.target.closest(".karte-p"); if(k) oeffne(k.dataset.k); });
 $("neu").addEventListener("click", ()=>oeffne(null));
+
+/* Drucken / PDF: druckt die gerade sichtbare (gefilterte, sortierte) Liste */
+const BEREICH_NAME = {alle:"Alle Bereiche", "Helmut-Körnig-Halle":"Helmut-Körnig-Halle", "Eissportzentrum":"Eissportzentrum", "Gesamtunternehmen":"Gesamtunternehmen"};
+$("drucken").addEventListener("click", () => {
+  const anzahl = $("koerper").querySelectorAll("tr").length;
+  const heute = new Date().toLocaleDateString("de-DE");
+  $("druck-unter").textContent = `${BEREICH_NAME[filter] || "Alle Bereiche"} · ${anzahl} ${anzahl===1?"Eintrag":"Einträge"} · Stand ${heute}`;
+  document.activeElement?.blur?.();
+  window.print();
+});
 
 document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
   document.querySelectorAll(".chip").forEach(o=>o.setAttribute("aria-pressed","false"));
