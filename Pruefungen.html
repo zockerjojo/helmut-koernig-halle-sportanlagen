@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796660217">
-<link rel="modulepreload" href="./js/leiste.js?v=1796660217">
+<link rel="modulepreload" href="./js/zugang.js?v=1796662337">
+<link rel="modulepreload" href="./js/leiste.js?v=1796662337">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -169,14 +169,17 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
 .karten{display:none}
 @media (max-width:759px){
   .tab-huelle{display:none}
-  .karten{display:flex; flex-direction:column; gap:10px}
-  .karte-p{background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--line); border-radius:14px; padding:12px 14px; cursor:pointer}
+  .karten{display:flex; flex-direction:column; gap:7px}
+  .karte-p{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:11px; padding:8px 11px; cursor:pointer}
   .karte-p.k-gruen{border-left-color:var(--gruen)} .karte-p.k-gelb{border-left-color:#C58900} .karte-p.k-rot{border-left-color:var(--rot)} .karte-p.k-grau{border-left-color:var(--ink-2)}
-  .karte-p .oben{display:flex; justify-content:space-between; gap:10px; align-items:flex-start; margin-bottom:6px}
-  .karte-p .p-was{font-size:16px}
-  .karte-p .zeile{display:flex; gap:8px; font-size:13.5px; margin-top:3px}
-  .karte-p .zeile b{flex:none; width:118px; color:var(--ink-2); font-weight:600}
-  .karte-p .zeile span{color:var(--ink)}
+  .karte-p .oben{display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:4px}
+  .karte-p .p-was{font-size:13.5px; font-weight:600; line-height:1.25}
+  .karte-p .status{font-size:11px; padding:2px 8px 2px 7px; gap:5px}
+  .k-meta{display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; line-height:1.3}
+  .k-meta .bereich-tag{font-size:10.5px; padding:1px 7px}
+  .k-daten{font-size:12.5px; color:var(--ink-2)}
+  .k-daten b{color:var(--ink); font-weight:600}
+  .k-wer{margin-top:3px; font-size:11.5px; color:var(--ink-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 }
 .neu-knopf{position:fixed; right:max(16px, env(safe-area-inset-right)); bottom:calc(max(16px, env(safe-area-inset-bottom)) + var(--hkh-leiste-h, 62px) + 10px); z-index:30; min-height:50px; padding:0 18px 0 14px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); font:600 16px var(--body); display:inline-flex; align-items:center; gap:8px; cursor:pointer; box-shadow:0 6px 20px rgba(20,32,27,.28)}
 .neu-knopf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
@@ -205,7 +208,7 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796660217" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796662337" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -328,8 +331,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, onValue, update, remove, runTransaction, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796660217";
-import { leisteStarten } from "./js/leiste.js?v=1796660217";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796662337";
+import { leisteStarten } from "./js/leiste.js?v=1796662337";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -455,13 +458,14 @@ function zeichnen(){
   }).join("");
   $("karten").innerHTML = r.map(x=>{
     const s=statusVon(x.naechste);
+    const teile = [`<b>${datum(x.naechste)}</b>`];
+    if (x.monate) teile.push(esc(MON_LABEL[x.monate]));
+    if (x.letzte) teile.push(`zuletzt ${datum(x.letzte)}`);
+    const unten = [x.wer, x.bem].filter(Boolean).join(" · ");
     return `<div class="karte-p k-${s.k}" data-k="${esc(x._key)}">
       <div class="oben"><span class="p-was">${esc(x.was)}</span><span class="status st-${s.k}">${s.t}</span></div>
-      <div class="zeile"><b>Bereich</b><span>${esc(x.bereich)}</span></div>
-      <div class="zeile"><b>Nächste Prüfung</b><span><b>${datum(x.naechste)}</b> · ${esc(MON_LABEL[x.monate] ?? "—")}</span></div>
-      <div class="zeile"><b>Letzte Prüfung</b><span>${datum(x.letzte)}</span></div>
-      <div class="zeile"><b>Wer</b><span>${esc(x.wer)||"—"}</span></div>
-      ${x.bem?`<div class="zeile"><b>Bemerkung</b><span>${esc(x.bem)}</span></div>`:""}
+      <div class="k-meta"><span class="bereich-tag">${esc(KURZ[x.bereich]||x.bereich)}</span><span class="k-daten">${teile.join(" · ")}</span></div>
+      ${unten?`<div class="k-wer">${esc(unten)}</div>`:""}
     </div>`;
   }).join("");
   $("leer").hidden = r.length>0 || EINTRAEGE.length===0;
