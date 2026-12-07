@@ -981,6 +981,7 @@
         }
       },
       "vorlagen": {
+        ".read": "auth != null",
         "$vid": {
           ".write": "((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('seminarraum').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true)))",
           ".validate": "newData.hasChildren(['name','moebel','ts'])",
@@ -992,6 +993,9 @@
           },
           "ts": {
             ".validate": "newData.isNumber()"
+          },
+          "fuerKunden": {
+            ".validate": "newData.isBoolean()"
           },
           "$anderes": {
             ".validate": false

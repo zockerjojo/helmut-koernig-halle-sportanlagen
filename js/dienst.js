@@ -3,7 +3,7 @@
 // Am Tablet in der Halle wird der Standort nicht geprüft. Auf Handy und PC (auch über den QR-Code
 // oder den NFC-Aufkleber an der Wand) geht es nur, wenn der Standort in der Halle liegt.
 // Beginn und Ende setzt immer die Uhr des Servers, nie die des Geräts; das prüft auch die Datenbank.
-import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1796659319";
+import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1796660217";
 import { push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 /* Die Hallen. Jeder Mitarbeiter wird an der Halle geprüft, zu der er gehört (HKH oder ESZ). */
