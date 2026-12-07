@@ -590,6 +590,9 @@
           "arbeitszeit": {
             ".validate": "newData.isBoolean()"
           },
+          "pruefungen": {
+            ".validate": "newData.isBoolean()"
+          },
           "arbeitszeit_tun": {
             "alleSehen": {
               ".validate": "newData.isBoolean()"
@@ -1142,6 +1145,40 @@
           "$anderes": {
             ".validate": false
           }
+        }
+      }
+    },
+    "pruefungen": {
+      ".read": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('pruefungen').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true)))",
+      ".write": "((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('pruefungen').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true)))",
+      "$id": {
+        ".validate": "newData.hasChildren(['bereich','was'])",
+        "bereich": {
+          ".validate": "newData.isString() && newData.val().length < 60"
+        },
+        "was": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "wer": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "monate": {
+          ".validate": "newData.isNumber()"
+        },
+        "frist": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "letzte": {
+          ".validate": "newData.isString() && (newData.val().length == 0 || newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/))"
+        },
+        "naechste": {
+          ".validate": "newData.isString() && (newData.val().length == 0 || newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/))"
+        },
+        "bem": {
+          ".validate": "newData.isString() && newData.val().length <= 300"
+        },
+        "$anderes": {
+          ".validate": false
         }
       }
     },

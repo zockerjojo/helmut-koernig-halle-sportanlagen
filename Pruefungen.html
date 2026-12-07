@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="helmut-körnig-halle-sportanlagen/Prüfungen">
+<title>helmut-körnig-halle-sportanlagen/Prüfungen</title>
+<link rel="icon" type="image/png" href="./bilder/favicon.png">
+<link rel="apple-touch-icon" href="./bilder/symbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
+<link rel="modulepreload" href="./js/config.js">
+<link rel="modulepreload" href="./js/zugang.js?v=1796659319">
+<link rel="modulepreload" href="./js/leiste.js?v=1796659319">
+<style>
+:root{
+  --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
+  --accent:#17694B; --on-accent:#FFFFFF; --fehler:#B3261E;
+  --gruen:#1B7F3B; --rot:#B3261E; --weiss:#FFFFFF;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0F1512; --panel:#18211C; --ink:#E7EEE9; --ink-2:#9BAAA1; --line:#33413A;
+  --accent:#4CC38A; --on-accent:#06150E; --fehler:#F2766B;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.4}
+.wrap{max-width:900px; margin:0 auto; padding:0 20px 40px}
+.kopf{display:flex; justify-content:space-between; align-items:center; gap:12px 16px; flex-wrap:wrap; padding-top:24px}
+/* Kopfzeile wie im Reinigungsplan: Logo 12 px vom Rand oben und links, auf jeder Seite und jeder Breite gleich.
+   Die Zeile reicht dafür über die ganze Fensterbreite, auch wenn der Inhalt darunter mittig steht. */
+.wrap{padding-left:12px; padding-right:12px}
+.wrap > .kopf > .logo-link{align-self:flex-start; align-items:flex-start; flex-shrink:1; min-width:0}
+.wrap > .kopf > .logo-link .hkh-marke{min-width:0}
+.wrap > .kopf{padding-top:var(--kopf-oben, 12px); padding-left:12px; padding-right:12px; margin-left:calc((100% - 100vw + var(--sb, 0px)) / 2); margin-right:calc((100% - 100vw + var(--sb, 0px)) / 2)}
+.marke{font-family:var(--display); font-weight:600; font-size:24px; line-height:1; letter-spacing:.04em; text-transform:uppercase}
+.werkzeuge{display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap}
+.thema-knopf{display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation}
+.thema-knopf:hover{border-color:var(--ink)}
+.thema-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.thema-knopf .sonne{display:none}
+:root[data-theme="dark"] .thema-knopf .sonne{display:block}
+:root[data-theme="dark"] .thema-knopf .mond{display:none}
+.knopf{font:inherit; font-size:15px; font-weight:600; min-height:44px; padding:8px 18px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.knopf.primaer{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.knopf[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+a.knopf{display:inline-flex; align-items:center; justify-content:center; gap:4px; text-decoration:none}
+#auswahl{padding-left:12px}
+a.knopf svg{flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+button:focus-visible, input:focus-visible, a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+h1{margin:0; font-family:var(--display); font-weight:600; font-size:clamp(32px, 8vw, 44px); line-height:1; text-wrap:balance}
+.muted{margin:0; font-size:15px; color:var(--ink-2)}
+.meldung{margin:0; min-height:20px; font-size:14px; color:var(--ink-2)}
+.meldung.fehler{color:var(--fehler)}
+.stapel{display:flex; flex-direction:column; gap:16px}
+.anmeldung{max-width:420px; margin:48px auto 0; display:flex; flex-direction:column; gap:16px}
+.feld{display:flex; flex-direction:column; gap:6px; font-size:15px; color:var(--ink-2)}
+.feld textarea{font:inherit; font-size:16px; line-height:1.4; color:var(--ink); background:var(--bg); padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; resize:vertical; min-height:96px}
+input[type="password"], input[type="text"], input[type="date"], input[type="time"]{font:inherit; font-size:16px; color:var(--ink); background:var(--panel); min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; min-width:0}
+/* Augen-Taste: blendet den eingegebenen Code ein und aus */
+.feld-eingabe{position:relative; display:flex}
+.feld-eingabe input{padding-right:52px}
+.augen-knopf{position:absolute; top:0; right:0; bottom:0; width:48px; display:flex; align-items:center; justify-content:center; padding:0; border:0; border-radius:0 10px 10px 0; background:none; color:var(--ink-2); cursor:pointer}
+.augen-knopf:hover{color:var(--ink)}
+.augen-knopf:focus-visible{outline:3px solid var(--accent); outline-offset:-3px}
+.augen-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.augen-knopf .auge-zu{display:none}
+.augen-knopf[aria-pressed="true"] .auge-auf{display:none}
+.augen-knopf[aria-pressed="true"] .auge-zu{display:block}
+.kopfzeile{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; border-bottom:2px solid var(--ink); padding-bottom:10px}
+.liste{display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding-top:8px}
+@media (min-width:760px){ .liste{grid-template-columns:repeat(2, minmax(0,1fr))} }
+.karte{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; min-width:0}
+/* Logo oben links: führt zurück zur Startseite */
+.logo-link{display:inline-flex; align-items:center; gap:10px; min-width:0; text-decoration:none; color:inherit; border-radius:6px}
+.logo-link img{flex:none; display:block; height:34px; width:auto}
+.logo-link:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+/* Besucherzahlen der öffentlichen Anzeige */
+.zahlen{display:flex; flex-wrap:wrap; gap:14px 28px}
+.zahl{display:flex; flex-direction:column; gap:2px}
+.zahl b{font-family:var(--display); font-weight:600; font-size:30px; line-height:1}
+.zahl span{font-size:14px; color:var(--ink-2)}
+.balken{display:flex; flex-direction:column; gap:5px}
+.balken-zeile{display:grid; grid-template-columns:72px minmax(0,1fr) 36px; align-items:center; gap:10px; font-size:14px}
+.balken-tag{color:var(--ink-2); font-variant-numeric:tabular-nums}
+.balken-feld{display:block; width:100%; height:10px; border-radius:999px; background:var(--line)}
+.balken-strich{display:block; height:100%; min-width:3px; border-radius:999px; background:var(--accent)}
+.balken-zahl{text-align:right; font-variant-numeric:tabular-nums}
+.karte-kopf{display:flex; flex-direction:column; gap:4px}
+.karte h2{margin:0; font-family:var(--display); font-weight:600; font-size:30px; line-height:1.05; text-wrap:balance; overflow-wrap:anywhere}
+fieldset{border:0; margin:0; padding:0; min-width:0; display:flex; flex-direction:column; gap:8px}
+legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
+.wahl label{display:flex; align-items:center; gap:12px; min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; cursor:pointer; color:var(--ink)}
+.wahl input{width:20px; height:20px; margin:0; accent-color:var(--accent); flex:none}
+.leeren-knopf{align-self:end; flex:none; width:44px; height:44px; padding:0; margin:0 0 2px; border-radius:12px; border:1px solid var(--line); background:transparent; color:var(--ink-2); display:inline-flex; align-items:center; justify-content:center; cursor:pointer}
+.leeren-knopf:hover{color:var(--fehler,#B3261E); border-color:currentColor}
+.leeren-knopf svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.zeit{display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto; gap:10px; align-items:end}
+.punkt{display:inline-block; flex:none; width:12px; height:12px; border-radius:50%}
+.punkt.gruen{background:var(--gruen)}
+.punkt.rot{background:var(--rot)}
+.kasten{margin:6px 0 0; padding:8px 10px; border-radius:10px; color:var(--weiss); font-family:var(--display); font-weight:600; font-size:18px; line-height:1.15}
+.kasten.gruen{background:var(--gruen)}
+.kasten.rot{background:var(--rot)}
+/* Am PC: breiter, drei Anlagen nebeneinander */
+@media (min-width:1200px){
+  .wrap{max-width:1280px}
+  .liste{grid-template-columns:repeat(3, minmax(0,1fr))}
+}
+/* Ab 1600 px etwas mehr Breite; drei Spalten bleiben, damit die Anlagen in ganzen Reihen stehen */
+@media (min-width:1600px){
+  html:not(.tablett) .wrap{max-width:1560px}
+}
+/* Einheitlicher Kopf auf allen Personalseiten: Logo, darunter-/daneben "Helmut-Körnig-Halle" und "Personal" wie auf der Startseite */
+.hkh-kopf{display:inline-flex !important; align-items:center; gap:10px; min-width:0; flex:none; text-decoration:none; color:inherit; border-radius:6px}
+.hkh-kopf img{flex:none; display:block; height:34px !important; width:auto}
+.hkh-marke{display:flex; flex-direction:column; gap:2px; margin:0; font-family:Barlow, system-ui, -apple-system, "Segoe UI", sans-serif; font-size:13px; font-weight:500; line-height:1.15; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-2)}
+#panel{margin-top:22px}
+/* Speichern-Leiste: erscheint, sobald etwas geändert wurde, immer unten sichtbar (über der Personal-Leiste) */
+.speicher-leiste{position:fixed; z-index:58; left:max(12px, env(safe-area-inset-left)); right:max(12px, env(safe-area-inset-right)); bottom:calc(max(12px, env(safe-area-inset-bottom)) + var(--hkh-leiste-h, 62px)); max-width:640px; margin:0 auto; display:flex; align-items:center; gap:10px; padding:8px 8px 8px 16px; border-radius:16px; border:1px solid var(--accent); background:var(--panel); box-shadow:0 6px 24px rgba(20,32,27,.22)}
+.speicher-leiste[hidden]{display:none}
+#push-senden{display:inline-flex; align-items:center; gap:8px}
+#push-senden .push-sym{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+#push-senden.bestaetigen{background:#B3261E; border-color:#B3261E; color:#fff}
+.speicher-text{flex:1 1 auto; min-width:0; font-size:14px; font-weight:600; color:var(--ink)}
+.speicher-text.fehler{color:var(--fehler)}
+body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(safe-area-inset-bottom))}
+.karte.geaendert{border-color:var(--accent); box-shadow:inset 4px 0 0 var(--accent)}
+
+/* ---- Prüfungen ---- */
+.p-kopfzeile{display:flex; flex-direction:column; gap:2px}
+.p-unter{margin:0; color:var(--ink-2); font-size:15px}
+.steuer{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 2px}
+.chip{font:600 14px var(--body); min-height:40px; padding:7px 15px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:7px}
+.chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.chip .z{font-size:12px; opacity:.8}
+.suche{flex:1 1 180px; min-width:150px; min-height:40px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font:500 15px var(--body)}
+.legende{display:flex; flex-wrap:wrap; gap:8px 16px; font-size:13.5px; color:var(--ink-2)}
+.legende span{display:inline-flex; align-items:center; gap:7px}
+.punkt{width:13px; height:13px; border-radius:50%; flex:none}
+.p-gruen{background:var(--gruen)} .p-gelb{background:#C58900} .p-rot{background:var(--rot)} .p-grau{background:var(--ink-2)}
+.tab{width:100%; border-collapse:separate; border-spacing:0; background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden}
+.tab thead th{background:var(--panel); text-align:left; font:600 13px var(--body); letter-spacing:.02em; text-transform:uppercase; color:var(--ink-2); padding:12px 12px; border-bottom:1px solid var(--line); white-space:nowrap; cursor:pointer; user-select:none}
+.tab thead th .pf{opacity:.5; font-size:11px}
+.tab tbody td{padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top; font-size:14.5px}
+.tab tbody tr:last-child td{border-bottom:0}
+.tab tbody tr{cursor:pointer}
+.tab tbody tr:hover{background:color-mix(in srgb, var(--ink) 4%, transparent)}
+.p-was{font-weight:600}
+.status{display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 8px; border-radius:999px; font-size:12.5px; font-weight:600; white-space:nowrap; border:1px solid}
+.st-gruen{background:color-mix(in srgb, var(--gruen) 14%, var(--panel)); color:var(--gruen); border-color:color-mix(in srgb, var(--gruen) 40%, transparent)}
+.st-gelb{background:color-mix(in srgb, #C58900 14%, var(--panel)); color:#9A6B00; border-color:color-mix(in srgb, #C58900 40%, transparent)}
+.st-rot{background:color-mix(in srgb, var(--rot) 12%, var(--panel)); color:var(--rot); border-color:color-mix(in srgb, var(--rot) 40%, transparent)}
+.st-grau{background:color-mix(in srgb, var(--ink-2) 10%, var(--panel)); color:var(--ink-2); border-color:var(--line)}
+:root[data-theme="dark"] .st-gelb{color:#E6B54A}
+.bereich-tag{display:inline-block; font-size:11.5px; font-weight:700; letter-spacing:.03em; padding:2px 8px; border-radius:6px; background:color-mix(in srgb, var(--accent) 16%, transparent); color:var(--accent); white-space:nowrap}
+.p-wer, .p-bem{color:var(--ink-2)}
+.p-leer{padding:40px; text-align:center; color:var(--ink-2)}
+.karten{display:none}
+@media (max-width:759px){
+  .tab-huelle{display:none}
+  .karten{display:flex; flex-direction:column; gap:10px}
+  .karte-p{background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--line); border-radius:14px; padding:12px 14px; cursor:pointer}
+  .karte-p.k-gruen{border-left-color:var(--gruen)} .karte-p.k-gelb{border-left-color:#C58900} .karte-p.k-rot{border-left-color:var(--rot)} .karte-p.k-grau{border-left-color:var(--ink-2)}
+  .karte-p .oben{display:flex; justify-content:space-between; gap:10px; align-items:flex-start; margin-bottom:6px}
+  .karte-p .p-was{font-size:16px}
+  .karte-p .zeile{display:flex; gap:8px; font-size:13.5px; margin-top:3px}
+  .karte-p .zeile b{flex:none; width:118px; color:var(--ink-2); font-weight:600}
+  .karte-p .zeile span{color:var(--ink)}
+}
+.neu-knopf{position:fixed; right:max(16px, env(safe-area-inset-right)); bottom:calc(max(16px, env(safe-area-inset-bottom)) + var(--hkh-leiste-h, 62px) + 10px); z-index:30; min-height:50px; padding:0 18px 0 14px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); font:600 16px var(--body); display:inline-flex; align-items:center; gap:8px; cursor:pointer; box-shadow:0 6px 20px rgba(20,32,27,.28)}
+.neu-knopf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.sheet{position:fixed; inset:0; z-index:100; display:flex; align-items:flex-end; justify-content:center; background:rgba(8,14,11,.5); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+.sheet[hidden]{display:none}
+.sheet-karte{width:min(560px,100%); max-height:92vh; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:22px 22px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+@media (min-width:620px){ .sheet{align-items:center} .sheet-karte{border-radius:22px} }
+.sheet-griff{width:40px; height:4px; border-radius:2px; background:var(--line); margin:0 auto 12px}
+.sheet h2{margin:0 0 14px; font-family:var(--display); font-weight:600; font-size:28px; line-height:1}
+.e-feld{display:flex; flex-direction:column; gap:5px; margin-bottom:13px; font-size:13.5px; color:var(--ink-2); font-weight:600}
+.e-feld input, .e-feld select{font:500 16px var(--body); color:var(--ink); background:var(--bg); min-height:46px; padding:10px 12px; border:1px solid var(--line); border-radius:11px; width:100%}
+.e-feld .auto{font-weight:500; color:var(--accent); font-size:12.5px}
+.e-feld.berechnet input{background:color-mix(in srgb, var(--accent) 7%, var(--bg))}
+.zwei{display:flex; gap:10px}
+.zwei .e-feld{flex:1}
+.sheet-knoepfe{display:flex; gap:10px; margin-top:6px}
+.sbtn{flex:1; min-height:48px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font:600 16px var(--body); cursor:pointer}
+.sbtn.primaer{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.sbtn.loeschen{flex:0 0 auto; width:52px; border-color:color-mix(in srgb, var(--rot) 40%, transparent); color:var(--rot); background:color-mix(in srgb, var(--rot) 10%, var(--panel)); display:inline-flex; align-items:center; justify-content:center}
+.sbtn.loeschen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.p-meldung{margin:0; font-size:14px; color:var(--ink-2); min-height:18px}
+
+</style>
+<body>
+<div class="wrap">
+
+<header class="kopf">
+  <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
+    <img src="./bilder/logo.png?v=1796659319" alt="Dortmunder Sportstätten" width="474" height="238">
+    <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
+  </a>
+</header>
+
+<p class="muted" id="pruefung" style="margin-top:48px">Einen Moment …</p>
+
+<section id="anmeldung" class="anmeldung" hidden>
+  <h1>Anmelden</h1>
+  <form id="formular" class="stapel" novalidate>
+    <div class="feld">
+      <label for="code">Zugangscode</label>
+      <div class="feld-eingabe">
+        <input id="code" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <button class="augen-knopf" id="augen" type="button" aria-pressed="false" aria-label="Code anzeigen" title="Code anzeigen"><svg class="auge-auf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="auge-zu" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20C5 20 1 12 1 12a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button>
+      </div>
+    </div>
+    <button class="knopf primaer" id="anmelden-knopf" type="submit">Anmelden</button>
+    <p class="meldung fehler" id="anmeldung-fehler" role="alert"></p>
+  </form>
+</section>
+
+<section id="panel" class="stapel" hidden>
+  <div class="p-kopfzeile">
+    <h1>Prüfungen</h1>
+    <p class="p-unter">Prüfungs- und Verpflichtungstermine der Hallen</p>
+  </div>
+
+  <div class="steuer">
+    <button class="chip" data-f="alle" aria-pressed="true">Alle <span class="z" id="z-alle"></span></button>
+    <button class="chip" data-f="Helmut-Körnig-Halle" aria-pressed="false">HKH <span class="z" id="z-hkh"></span></button>
+    <button class="chip" data-f="Eissportzentrum" aria-pressed="false">ESZ <span class="z" id="z-esz"></span></button>
+    <button class="chip" data-f="Gesamtunternehmen" aria-pressed="false">Gesamt <span class="z" id="z-gu"></span></button>
+    <input class="suche" id="suche" type="search" placeholder="Suchen (Was, Firma, Bemerkung) …" aria-label="Suchen">
+  </div>
+
+  <div class="legende">
+    <span><i class="punkt p-rot"></i> überfällig</span>
+    <span><i class="punkt p-gelb"></i> in den nächsten 30 Tagen fällig</span>
+    <span><i class="punkt p-gruen"></i> aktuell</span>
+    <span><i class="punkt p-grau"></i> ohne festen Termin</span>
+  </div>
+
+  <p class="p-meldung" id="p-meldung" aria-live="polite"></p>
+
+  <div class="tab-huelle">
+    <table class="tab">
+      <thead><tr>
+        <th data-s="bereich">Bereich <span class="pf"></span></th>
+        <th data-s="was">Was <span class="pf"></span></th>
+        <th data-s="wer">Wer beauftragt / verlangt <span class="pf"></span></th>
+        <th data-s="monate">Frist <span class="pf"></span></th>
+        <th data-s="letzte">Letzte <span class="pf"></span></th>
+        <th data-s="naechste">Nächste <span class="pf">&#9650;</span></th>
+        <th data-s="status">Status <span class="pf"></span></th>
+        <th data-s="bem">Bemerkung <span class="pf"></span></th>
+      </tr></thead>
+      <tbody id="koerper"></tbody>
+    </table>
+  </div>
+  <div class="karten" id="karten"></div>
+  <div class="p-leer" id="leer" hidden>Keine Einträge gefunden.</div>
+</section>
+
+</div>
+
+<button class="neu-knopf" id="neu" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Neuer Eintrag</button>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-karte" role="dialog" aria-modal="true" aria-labelledby="sheet-titel">
+    <div class="sheet-griff"></div>
+    <h2 id="sheet-titel">Eintrag bearbeiten</h2>
+    <label class="e-feld">Bereich
+      <select id="e-bereich">
+        <option value="Helmut-Körnig-Halle">Helmut-Körnig-Halle</option>
+        <option value="Eissportzentrum">Eissportzentrum</option>
+        <option value="Gesamtunternehmen">Gesamtunternehmen</option>
+      </select>
+    </label>
+    <label class="e-feld">Was wird geprüft
+      <input id="e-was" type="text" maxlength="200" placeholder="z. B. Prüfung Blitzschutzanlagen">
+    </label>
+    <label class="e-feld">Wer beauftragt / verlangt
+      <input id="e-wer" type="text" maxlength="120" placeholder="z. B. TÜV Nord">
+    </label>
+    <label class="e-feld">Frist
+      <select id="e-frist">
+        <option value="1">monatlich</option>
+        <option value="3">vierteljährlich</option>
+        <option value="6">halbjährlich</option>
+        <option value="12">jährlich</option>
+        <option value="24">alle 2 Jahre</option>
+        <option value="36">alle 3 Jahre</option>
+        <option value="60">alle 5 Jahre</option>
+        <option value="72">alle 6 Jahre</option>
+        <option value="0">ohne festen Rhythmus</option>
+      </select>
+    </label>
+    <div class="zwei">
+      <label class="e-feld">Letzte Prüfung
+        <input id="e-letzte" type="date">
+      </label>
+      <label class="e-feld berechnet">Nächste Prüfung <span class="auto" id="auto-hinweis">wird berechnet</span>
+        <input id="e-naechste" type="date">
+      </label>
+    </div>
+    <label class="e-feld">Bemerkung
+      <input id="e-bem" type="text" maxlength="300" placeholder="optional">
+    </label>
+    <p class="p-meldung" id="e-meldung"></p>
+    <div class="sheet-knoepfe">
+      <button class="sbtn loeschen" id="e-loeschen" title="Eintrag löschen" aria-label="Eintrag löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12M9 7V4a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button>
+      <button class="sbtn" id="e-abbrechen">Abbrechen</button>
+      <button class="sbtn primaer" id="e-speichern">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, update, remove, runTransaction, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { firebaseConfig } from "./js/config.js";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796659319";
+import { leisteStarten } from "./js/leiste.js?v=1796659319";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const wurzel = document.documentElement;
+let gemerkt = null;
+try { gemerkt = localStorage.getItem("hkh-thema"); } catch (e) {}
+wurzel.dataset.theme = (gemerkt ? gemerkt === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+
+const SEED = [{"bereich":"Eissportzentrum","was":"Brandverhütungsschau","wer":"Stadt Dortmund / Feuerwehr","frist":"alle 3 Jahre","letzte":"2025-04-01","naechste":"2028-04-01","bem":"","monate":36},{"bereich":"Eissportzentrum","was":"Wiederkehrende Prüfung von Sonderbauten","wer":"Bauordnungsamt","frist":"alle 6 Jahre","letzte":"2019-07-01","naechste":"2025-07-01","bem":"Bauordnungsamt meldet sich selbständig","monate":72},{"bereich":"Eissportzentrum","was":"Prüfung Sicherheitsbeleuchtung","wer":"Sachverständigenbüro (IB Rypalla)","frist":"alle 3 Jahre","letzte":"2025-07-01","naechste":"2028-07-01","bem":"","monate":36},{"bereich":"Eissportzentrum","was":"Prüfung Sicherheitsbeleuchtung","wer":"CEAG über Fa. Eichhorn","frist":"jährlich","letzte":"2026-09-25","naechste":"2027-09-25","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung Elektrische Anlagen","wer":"Sachverständigenbüro (IB Rypalla)","frist":"alle 6 Jahre","letzte":"2025-07-01","naechste":"2031-07-01","bem":"","monate":72},{"bereich":"Eissportzentrum","was":"Prüfung Elektrische Geräte DGUV V3","wer":"Augustin","frist":"jährlich","letzte":"2025-08-01","naechste":"2026-08-01","bem":"beauftragt","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung Blitzschutzanlagen","wer":"Vertragsfirma (Blitzschutz Ehrenberg)","frist":"alle 3 Jahre","letzte":"2026-07-01","naechste":"2029-07-01","bem":"","monate":36},{"bereich":"Eissportzentrum","was":"Prüfung Rauchabzugsanlage","wer":"Vertragsfirma (Renner&Niemitz)","frist":"jährlich","letzte":"2026-03-01","naechste":"2027-03-01","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung CO2 Gaswarnanlage Tiefgarage","wer":"Sachverständigenbüro","frist":"alle 3 Jahre","letzte":"2024-10-01","naechste":"2027-10-01","bem":"","monate":36},{"bereich":"Eissportzentrum","was":"Prüfung CO2 Gaswarnanlage Tiefgarage","wer":"Vertragsfirma (Gawado)","frist":"jährlich","letzte":"2026-08-01","naechste":"2027-08-01","bem":"Wartungsvertrag","monate":12},{"bereich":"Eissportzentrum","was":"Türhalteanlagen","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"Jährlich","letzte":"2026-11-01","naechste":"2027-11-01","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung Spiegelanlage","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-08-01","naechste":"2027-08-01","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung Rolltore","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-08-01","naechste":"2027-08-01","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung Gastankstelle","wer":"Vertragsfirma (Lange Gas)","frist":"jährlich","letzte":"2026-08-01","naechste":"2027-08-01","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung kraftbetr. Arbeitsmittel (WM Ice Technics)","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-10-08","naechste":"2027-10-08","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung kraftbetr. Arbeitsmittel (Zamboni)","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-10-08","naechste":"2027-10-08","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Legionellenprüfung Kälteanlage","wer":"UCL Jörg Unrath","frist":"jährlich","letzte":"2026-08-01","naechste":"2027-08-01","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Legionellenprüfung Trinkwasser","wer":"UCL Jörg Unrath","frist":"jährlich","letzte":"2026-12-03","naechste":"2027-12-03","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung Kleingüteraufzugsanlage","wer":"Vertragsfirma (Schindler)","frist":"1/4 jährlich","letzte":"2026-09-15","naechste":"2027-01-15","bem":"","monate":3},{"bereich":"Eissportzentrum","was":"Prüfung Lüftungsanlage Tiefgarage","wer":"Sachverständigenbüro (Landwehr)","frist":"alle 3 Jahre","letzte":"2024-10-01","naechste":"2027-10-01","bem":"","monate":36},{"bereich":"Eissportzentrum","was":"Prüfung Lüftungsanlage Hallen","wer":"Sachverständigenbüro (Landwehr)","frist":"alle 3 Jahre","letzte":"2024-10-01","naechste":"2027-10-01","bem":"","monate":36},{"bereich":"Eissportzentrum","was":"Prüfung Kälteanlage","wer":"TÜV Nord","frist":"alle 5 Jahre","letzte":"2022-09-01","naechste":"2027-09-01","bem":"","monate":60},{"bereich":"Eissportzentrum","was":"Prüfung Kälteanlage","wer":"Vertragsfirma (ARCTOS)","frist":"jährlich","letzte":"2026-06-01","naechste":"2027-06-01","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Prüfung NH3 Warnanlage","wer":"Vertragsfirma (GAWADO)","frist":"1/2 jährlich","letzte":"2026-03-01","naechste":"2027-03-01","bem":"","monate":6},{"bereich":"Eissportzentrum","was":"Prüfung Druckbehälter Gastankstelle","wer":"TÜV Nord","frist":"alle 5 Jahre","letzte":"2022-09-01","naechste":"2027-09-01","bem":"","monate":60},{"bereich":"Eissportzentrum","was":"Prüfung Druckbehälter","wer":"Vertragsfirma (ARCTOS)","frist":"jährlich","letzte":"2026-06-01","naechste":"2027-06-01","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Überprüfung Dachkonstruktion Bahn 2","wer":"Vertragsfirma G und L","frist":"jährlich","letzte":"2026-05-01","naechste":"2027-05-01","bem":"","monate":12},{"bereich":"Eissportzentrum","was":"Brandverhütungsschau","wer":"Stadt Dortmund / Feuerwehr","frist":"alle 3 Jahre","letzte":"2025-06-01","naechste":"2028-06-01","bem":"","monate":36},{"bereich":"Eissportzentrum","was":"Überprüfung Feuerlöscher","wer":"Vertragsfirma (Renner & Niemitz)","frist":"alle 2 jahre","letzte":"2025-08-01","naechste":"2027-08-01","bem":"","monate":24},{"bereich":"Helmut-Körnig-Halle","was":"Überprüfung Feuerlöscher","wer":"Vertragsfirma (Renner & Niemitz)","frist":"alle 2 jahre","letzte":"2026-04-01","naechste":"2028-04-01","bem":"","monate":24},{"bereich":"Helmut-Körnig-Halle","was":"Brandverhütungsschau","wer":"Stadt Dortmund / Feuerwehr","frist":"alle 3 Jahre","letzte":"2024-09-01","naechste":"2027-09-01","bem":"","monate":36},{"bereich":"Helmut-Körnig-Halle","was":"Wiederkehrende Prüfung von Sonderbauten","wer":"Bauordnungsamt","frist":"alle 6 Jahre","letzte":"2014-08-11","naechste":"2020-08-11","bem":"","monate":72},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Sicherheitsbeleuchtung","wer":"Sachverständigenbüro (IB Rypalla)","frist":"alle 3 Jahre","letzte":"2026-07-01","naechste":"2029-07-01","bem":"","monate":36},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Sicherheitslichtgerät Altbau","wer":"Vertragsfirma Eichhorn + Ruhstrat","frist":"jährlich","letzte":"2026-09-01","naechste":"2027-09-01","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Sicherheitslichtgerät Neubau","wer":"Vertragsfirma Eichhorn + CEAG","frist":"jährlich","letzte":"2026-09-24","naechste":"2027-09-24","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Elektrische Anlagen","wer":"Sachverständigenbüro (IB Rypalla)","frist":"alle 6 Jahre","letzte":"2026-07-01","naechste":"2032-07-01","bem":"","monate":72},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Elektrische Geräte DGUV V3","wer":"Augustin","frist":"jährlich","letzte":"2025-08-01","naechste":"2026-08-01","bem":"beauftragt","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Blitzschutzanlagen","wer":"Vertragsfirma (Blitzschutz Ehrenberg)","frist":"alle 2 Jahre","letzte":"2026-07-01","naechste":"2028-07-01","bem":"","monate":24},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Rauchabzugsanlage","wer":"Vertragsfirma (Renner&Niemitz)","frist":"jährlich","letzte":"2026-10-05","naechste":"2027-10-05","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Brandschutzklappen","wer":"Sachverständigenbüro (Landwehr)","frist":"alle 3 Jahre","letzte":"2024-10-01","naechste":"2027-10-01","bem":"","monate":36},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung UVV Rolltore","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-10-08","naechste":"2027-10-08","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Legionellenprüfung Trinkwasser","wer":"UCL Jörg Unrath","frist":"jährlich","letzte":"2026-12-03","naechste":"2027-12-03","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Schornsteinfeger","wer":"Vertragsfirma (Udo Baune)","frist":"jährlich","letzte":"2026-01-01","naechste":"2027-01-01","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Lüftungsanlage Hallen","wer":"Sachverständigenbüro (Landwehr)","frist":"alle 3 Jahre","letzte":"2024-10-01","naechste":"2027-10-01","bem":"","monate":36},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Brandmeldeanlage","wer":"Sachverständigenbüro (IB Rypalla)","frist":"alle 3 Jahre","letzte":"2026-07-08","naechste":"2029-07-01","bem":"","monate":36},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Brandmeldeanlage","wer":"Vertragsfirma (Fa. Weiss)","frist":"jährlich","letzte":"2026-06-01","naechste":"2027-06-01","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung ELA","wer":"Sachverständigenbüro (IB Rypalla)","frist":"alle 3 Jahre","letzte":"2026-07-01","naechste":"2029-07-01","bem":"","monate":36},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung ELA","wer":"Vertragsfirma VR-Intercom","frist":"jährlich","letzte":"2026-07-01","naechste":"2027-07-01","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Türhalteanlagen, BSK Flur Nord","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"alle 3 Jahre","letzte":"2026-08-01","naechste":"2029-08-01","bem":"","monate":36},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Fluchttüren","wer":"Vertragsfirma (Elektro Eichhorn)","frist":"jährlich","letzte":"2026-03-01","naechste":"2027-03-01","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Video Wall Motoren","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2025-08-01","naechste":"2026-08-01","bem":"außer Betrieb nehmen!","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung UVV Netzhebeanlage","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-10-08","naechste":"2027-10-08","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"UVV Kehrmaschine","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-10-08","naechste":"2027-10-08","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"UVV Reinigungsmaschinen (EG + OG)","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-10-08","naechste":"2027-10-08","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"UVV Traktor","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-10-08","naechste":"2027-10-08","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Tüv Traktor","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"alle 2 Jahre","letzte":"2026-11-04","naechste":"2028-11-04","bem":"","monate":24},{"bereich":"Helmut-Körnig-Halle","was":"Tüv Anhänger","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"alle 2 Jahre","letzte":"2026-11-04","naechste":"2028-11-04","bem":"","monate":24},{"bereich":"Helmut-Körnig-Halle","was":"UVV Gabelstapler alt","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2025-08-01","naechste":"2026-08-01","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"UVV Gabelstapler neu","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-10-08","naechste":"2027-10-08","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"UVV Scherenarbeitsbühnebühne","wer":"Sachverständigenbüro (K/K/RE Oliver Knappe)","frist":"jährlich","letzte":"2026-10-08","naechste":"2027-10-08","bem":"","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Feuerwehrschlüsseldepot","wer":"Feuerwehr","frist":"alle 2 Jahre","letzte":"2026-06-01","naechste":"2027-06-01","bem":"","monate":24},{"bereich":"Helmut-Körnig-Halle","was":"Prüfung Wandhydranten","wer":"Vertragsfirma (Renner & Niemitz)","frist":"jährlich","letzte":"2026-01-06","naechste":"2027-10-06","bem":"","monate":12},{"bereich":"Gesamtunternehmen","was":"Mitarbeiterunterweisung Erste Hilfe","wer":"Malteser","frist":"alle 2 Jahre","letzte":"2025-06-10","naechste":"2027-06-10","bem":"","monate":24},{"bereich":"Gesamtunternehmen","was":"Mitarbeiterunterweisung  Ammoniak","wer":"Firma Arctos (Online)","frist":"jährlich","letzte":"2026-07-07","naechste":"2027-07-07","bem":"","monate":12},{"bereich":"Gesamtunternehmen","was":"Mitarbeiterunterweisung Arbeitsschutz","wer":"Firma ASZ","frist":"jährlich","letzte":"2023-05-01","naechste":"2024-05-01","bem":"beuaftragt","monate":12},{"bereich":"Gesamtunternehmen","was":"Mitarbeiterunterweisung Brandschutzschulung","wer":"Firma ASZ","frist":"jährlich","letzte":"2023-05-01","naechste":"2024-05-01","bem":"beauftragt","monate":12},{"bereich":"Gesamtunternehmen","was":"Umsatzsteuervorauszahlungen","wer":"Finanzamt","frist":"monatlich","letzte":"","naechste":"","bem":"","monate":1},{"bereich":"Gesamtunternehmen","was":"Personalkosten - Lohnsteuern","wer":"Finanzamt","frist":"monatlich","letzte":"","naechste":"","bem":"","monate":1},{"bereich":"Gesamtunternehmen","was":"Personalkosten - Krankenkassenbeiträge","wer":"Krankenkassen","frist":"monatlich","letzte":"","naechste":"","bem":"","monate":1},{"bereich":"Helmut-Körnig-Halle","was":"Antrag auf Steuerentlastung BHKW","wer":"Zoll","frist":"jährlich","letzte":"","naechste":"","bem":"Bis 31.12. des Folgejahres","monate":12},{"bereich":"Eissportzentrum","was":"Antrag auf Steuerentlastung BHKW","wer":"Zoll","frist":"jährlich","letzte":"","naechste":"","bem":"Bis 31.12. des Folgejahres","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Verwendungsnachweis Bauunterhaltung","wer":"Stadt Dortmund","frist":"jährlich","letzte":"","naechste":"","bem":"Bis 31.12. des laufenden Jahres","monate":12},{"bereich":"Helmut-Körnig-Halle","was":"Verwendungsnachweis Modernisierungsarbeiten","wer":"Stadt Dortmund","frist":"jährlich","letzte":"","naechste":"","bem":"Bis 31.12. des laufenden Jahres","monate":12},{"bereich":"Eissportzentrum","was":"Verwendungsnachweis Modernisierungsarbeiten","wer":"Stadt Dortmund","frist":"jährlich","letzte":"","naechste":"","bem":"Bis 31.12. des laufenden Jahres","monate":12},{"bereich":"Gesamtunternehmen","was":"Aufstellung eines Wirtschaftsplanes incl. Erläuterungen","wer":"Sport- und Freizeitbetriebe","frist":"jährlich","letzte":"","naechste":"","bem":"Bis 15.11. des laufenden Jahres","monate":12},{"bereich":"Gesamtunternehmen","was":"Erstellen des Jahresabschlusses incl. Erläuterungen","wer":"Sport- und Freizeitbetriebe","frist":"jährlich","letzte":"","naechste":"","bem":"Bis 15.11. des laufenden Jahres","monate":12}];
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const istRechteFehler = (err) => /PERMISSION_DENIED/.test(`${err?.code ?? ""} ${err?.message ?? ""}`);
+function anmeldeFehler(err) {
+  if (istRechteFehler(err)) return "Der Code stimmt nicht.";
+  switch (err?.code) {
+    case "auth/network-request-failed": return "Keine Verbindung zum Server.";
+    case "auth/too-many-requests": return "Zu viele Versuche. Bitte warte einen Moment.";
+    default: return "Anmeldung hat nicht geklappt. Bitte noch einmal versuchen.";
+  }
+}
+
+let ICH = null, DARF = false, hoertSchon = false;
+function zeigeBereich(angemeldet) {
+  $("pruefung").hidden = true;
+  $("anmeldung").hidden = angemeldet;
+  $("panel").hidden = !angemeldet;
+  $("neu").hidden = !(angemeldet && DARF);
+}
+async function starten() {
+  let s = null;
+  try { s = await sitzung(); } catch (err) { console.error(err); }
+  if (!s) { zeigeBereich(false); return; }
+  if (!darf(s, "pruefungen")) {
+    zeigeBereich(false);
+    $("anmeldung-fehler").textContent = "Dieser Zugang darf die Prüfungen nicht sehen.";
+    return;
+  }
+  ICH = s;
+  DARF = true; /* wer die Prüfungen sehen darf, darf sie hier auch bearbeiten */
+  leisteStarten(s, "pruefungen");
+  zeigeBereich(true);
+  pruefungenHoeren();
+}
+
+/* ---- Daten ---- */
+const MON_LABEL = {1:"monatlich",3:"vierteljährlich",6:"halbjährlich",12:"jährlich",24:"alle 2 Jahre",36:"alle 3 Jahre",60:"alle 5 Jahre",72:"alle 6 Jahre",0:"—"};
+const KURZ = {"Helmut-Körnig-Halle":"HKH","Eissportzentrum":"ESZ","Gesamtunternehmen":"Gesamt"};
+const HEUTE = new Date(); HEUTE.setHours(0,0,0,0);
+const TAG = 86400000;
+let EINTRAEGE = []; /* [{_key, bereich, was, wer, monate, frist, letzte, naechste, bem}] */
+let filter = "alle", suche = "", sortS = "naechste", sortAuf = true;
+
+function monatePlus(iso, m){
+  if(!iso || !m) return "";
+  let [y,mo,d] = iso.split("-").map(Number);
+  let gesamt = (mo-1)+m; y += Math.floor(gesamt/12); mo = gesamt%12 + 1;
+  const letzterTag = new Date(y, mo, 0).getDate();
+  d = Math.min(d, letzterTag);
+  return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+function statusVon(d){
+  if(!d) return {k:"grau", t:"ohne Termin"};
+  const dt = new Date(d+"T00:00:00");
+  const diff = Math.round((dt-HEUTE)/TAG);
+  if(diff < 0) return {k:"rot", t:"überfällig"};
+  if(diff <= 30) return {k:"gelb", t:"bald fällig"};
+  return {k:"gruen", t:"aktuell"};
+}
+function datum(d){ if(!d) return "—"; const [y,m,t]=d.split("-"); return t+"."+m+"."+y; }
+
+function pruefungenHoeren(){
+  if (hoertSchon) return; hoertSchon = true;
+  onValue(ref(db, "pruefungen"), (snap) => {
+    const v = snap.val();
+    if (v == null) { EINTRAEGE = []; vielleichtAnlegen(); zeichnen(); return; }
+    EINTRAEGE = Object.entries(v).map(([k,x]) => ({ _key:k, bereich:x.bereich||"", was:x.was||"", wer:x.wer||"", monate:(x.monate==null?0:x.monate), frist:x.frist||"", letzte:x.letzte||"", naechste:x.naechste||"", bem:x.bem||"" }));
+    zeichnen();
+  }, (err) => { console.error(err); $("p-meldung").textContent = "Konnte die Liste nicht laden."; });
+}
+/* Beim allerersten Mal die Vorlage aus der Excel in die Datenbank schreiben (nur Admins). */
+let anlegenVersucht = false;
+function vielleichtAnlegen(){
+  if (anlegenVersucht || !ICH?.istAdmin) return;
+  anlegenVersucht = true;
+  const obj = {};
+  SEED.forEach((x,i) => { obj["p"+String(i+1).padStart(4,"0")] = { bereich:x.bereich, was:x.was, wer:x.wer||"", monate:x.monate||0, frist:x.frist||(MON_LABEL[x.monate]||""), letzte:x.letzte||"", naechste:x.naechste||"", bem:x.bem||"" }; });
+  runTransaction(ref(db, "pruefungen"), (cur) => (cur == null ? obj : undefined))
+    .catch((err) => console.error("Anlegen fehlgeschlagen", err));
+}
+
+function sichtbar(){
+  let r = EINTRAEGE.filter(x => filter==="alle" || x.bereich===filter);
+  if(suche){ const q=suche.toLowerCase(); r=r.filter(x=>(x.was+" "+x.wer+" "+x.bem).toLowerCase().includes(q)); }
+  const rang={rot:0,gelb:1,gruen:2,grau:3};
+  r.sort((a,b)=>{
+    let va,vb;
+    if(sortS==="status"){ va=rang[statusVon(a.naechste).k]; vb=rang[statusVon(b.naechste).k]; }
+    else if(sortS==="monate"){ va=a.monate||999; vb=b.monate||999; }
+    else if(sortS==="naechste"||sortS==="letzte"){ va=a[sortS]||"9999"; vb=b[sortS]||"9999"; }
+    else { va=(a[sortS]||"").toLowerCase(); vb=(b[sortS]||"").toLowerCase(); }
+    if(va<vb) return sortAuf?-1:1; if(va>vb) return sortAuf?1:-1; return 0;
+  });
+  return r;
+}
+function zeichnen(){
+  const r = sichtbar();
+  $("koerper").innerHTML = r.map(x=>{
+    const s=statusVon(x.naechste);
+    return `<tr data-k="${esc(x._key)}">
+      <td><span class="bereich-tag">${esc(KURZ[x.bereich]||x.bereich)}</span></td>
+      <td class="p-was">${esc(x.was)}</td>
+      <td class="p-wer">${esc(x.wer)||"—"}</td>
+      <td>${esc(MON_LABEL[x.monate] ?? "—")}</td>
+      <td>${datum(x.letzte)}</td>
+      <td><b>${datum(x.naechste)}</b></td>
+      <td><span class="status st-${s.k}">${s.t}</span></td>
+      <td class="p-bem">${esc(x.bem)||""}</td>
+    </tr>`;
+  }).join("");
+  $("karten").innerHTML = r.map(x=>{
+    const s=statusVon(x.naechste);
+    return `<div class="karte-p k-${s.k}" data-k="${esc(x._key)}">
+      <div class="oben"><span class="p-was">${esc(x.was)}</span><span class="status st-${s.k}">${s.t}</span></div>
+      <div class="zeile"><b>Bereich</b><span>${esc(x.bereich)}</span></div>
+      <div class="zeile"><b>Nächste Prüfung</b><span><b>${datum(x.naechste)}</b> · ${esc(MON_LABEL[x.monate] ?? "—")}</span></div>
+      <div class="zeile"><b>Letzte Prüfung</b><span>${datum(x.letzte)}</span></div>
+      <div class="zeile"><b>Wer</b><span>${esc(x.wer)||"—"}</span></div>
+      ${x.bem?`<div class="zeile"><b>Bemerkung</b><span>${esc(x.bem)}</span></div>`:""}
+    </div>`;
+  }).join("");
+  $("leer").hidden = r.length>0 || EINTRAEGE.length===0;
+  $("p-meldung").textContent = EINTRAEGE.length===0 ? "Noch keine Einträge." : "";
+  document.querySelectorAll(".tab thead .pf").forEach(e=>e.textContent="");
+  const th=document.querySelector(`.tab thead th[data-s="${sortS}"] .pf`); if(th) th.textContent=sortAuf?"▲":"▼";
+  zaehler();
+}
+function zaehler(){
+  $("z-alle").textContent=EINTRAEGE.length;
+  $("z-hkh").textContent=EINTRAEGE.filter(x=>x.bereich==="Helmut-Körnig-Halle").length;
+  $("z-esz").textContent=EINTRAEGE.filter(x=>x.bereich==="Eissportzentrum").length;
+  $("z-gu").textContent=EINTRAEGE.filter(x=>x.bereich==="Gesamtunternehmen").length;
+}
+
+/* ---- Bearbeiten ---- */
+let offenKey = null, naechsteManuell=false;
+function oeffne(key){
+  if(!DARF) return;
+  offenKey = key;
+  const x = key==null ? {bereich:"Helmut-Körnig-Halle",was:"",wer:"",monate:12,letzte:"",naechste:"",bem:""} : (EINTRAEGE.find(e=>e._key===key)||{});
+  $("sheet-titel").textContent = key==null ? "Neuer Eintrag" : "Eintrag bearbeiten";
+  $("e-bereich").value = x.bereich||"Helmut-Körnig-Halle";
+  $("e-was").value = x.was||"";
+  $("e-wer").value = x.wer||"";
+  $("e-frist").value = String(x.monate==null?0:x.monate);
+  $("e-letzte").value = x.letzte||"";
+  $("e-naechste").value = x.naechste||"";
+  naechsteManuell = !!(x.naechste && x.letzte && x.monate && monatePlus(x.letzte,x.monate)!==x.naechste);
+  $("e-meldung").textContent = "";
+  autoHinweis();
+  $("e-loeschen").hidden = (key==null);
+  $("sheet").hidden = false;
+  document.body.style.overflow="hidden";
+}
+function schliesse(){ $("sheet").hidden = true; document.body.style.overflow=""; }
+function autoHinweis(){
+  const m = Number($("e-frist").value), l=$("e-letzte").value;
+  $("auto-hinweis").textContent = (!m) ? "frei eintragen" : (naechsteManuell ? "von Hand geändert" : (l?"aus Frist berechnet":"wird berechnet"));
+}
+function neuBerechnen(){
+  const m = Number($("e-frist").value), l=$("e-letzte").value;
+  if(m && l){ $("e-naechste").value = monatePlus(l,m); naechsteManuell=false; }
+  autoHinweis();
+}
+$("e-letzte").addEventListener("input", neuBerechnen);
+$("e-frist").addEventListener("change", neuBerechnen);
+$("e-naechste").addEventListener("input", ()=>{ naechsteManuell=true; autoHinweis(); });
+$("e-abbrechen").addEventListener("click", schliesse);
+$("sheet").addEventListener("click", e=>{ if(e.target===$("sheet")) schliesse(); });
+$("e-bem").addEventListener("keydown", e=>{ if(e.key==="Enter") $("e-speichern").click(); });
+
+$("e-speichern").addEventListener("click", async ()=>{
+  const m = Number($("e-frist").value);
+  const eintrag = {
+    bereich:$("e-bereich").value, was:$("e-was").value.trim(), wer:$("e-wer").value.trim(),
+    monate:m||0, frist:MON_LABEL[m]||"", letzte:$("e-letzte").value||"", naechste:$("e-naechste").value||"", bem:$("e-bem").value.trim()
+  };
+  if(!eintrag.was){ $("e-was").focus(); $("e-meldung").textContent="Bitte eintragen, was geprüft wird."; return; }
+  $("e-speichern").disabled = true;
+  try {
+    if(offenKey==null){ await push(ref(db, "pruefungen"), eintrag); }
+    else { await update(ref(db, "pruefungen/"+offenKey), eintrag); }
+    schliesse();
+  } catch(err){
+    console.error(err);
+    $("e-meldung").textContent = istRechteFehler(err) ? "Keine Berechtigung zum Speichern." : "Speichern hat nicht geklappt.";
+  } finally { $("e-speichern").disabled = false; }
+});
+let loeschBestaetigt = false;
+$("e-loeschen").addEventListener("click", async ()=>{
+  if(offenKey==null) return;
+  if(!loeschBestaetigt){ loeschBestaetigt=true; $("e-meldung").textContent="Wirklich löschen? Noch einmal tippen."; setTimeout(()=>{loeschBestaetigt=false; if($("e-meldung").textContent.startsWith("Wirklich")) $("e-meldung").textContent="";}, 4000); return; }
+  try { await remove(ref(db, "pruefungen/"+offenKey)); schliesse(); }
+  catch(err){ console.error(err); $("e-meldung").textContent = "Löschen hat nicht geklappt."; }
+  loeschBestaetigt=false;
+});
+
+$("koerper").addEventListener("click", e=>{ const tr=e.target.closest("tr"); if(tr) oeffne(tr.dataset.k); });
+$("karten").addEventListener("click", e=>{ const k=e.target.closest(".karte-p"); if(k) oeffne(k.dataset.k); });
+$("neu").addEventListener("click", ()=>oeffne(null));
+
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+  document.querySelectorAll(".chip").forEach(o=>o.setAttribute("aria-pressed","false"));
+  c.setAttribute("aria-pressed","true"); filter=c.dataset.f; zeichnen();
+}));
+$("suche").addEventListener("input",e=>{ suche=e.target.value.trim(); zeichnen(); });
+document.querySelectorAll(".tab thead th").forEach(th=>th.addEventListener("click",()=>{
+  const s=th.dataset.s; if(sortS===s) sortAuf=!sortAuf; else {sortS=s; sortAuf=true;} zeichnen();
+}));
+
+/* ---- Anmeldung ---- */
+let anmeldungLaeuft = false;
+function augenTaste(knopfId, feldId) {
+  const knopf = $(knopfId), feld = $(feldId);
+  const setzen = (sichtbar) => { feld.type = sichtbar ? "text" : "password"; knopf.setAttribute("aria-pressed", String(sichtbar)); const text = sichtbar ? "Code verbergen" : "Code anzeigen"; knopf.setAttribute("aria-label", text); knopf.title = text; };
+  knopf.addEventListener("click", () => { setzen(feld.type === "password"); feld.focus(); });
+  return () => setzen(false);
+}
+const codeVerbergen = augenTaste("augen", "code");
+$("formular").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const feld = $("code"), knopf = $("anmelden-knopf"), fehler = $("anmeldung-fehler");
+  const code = feld.value.trim(); fehler.textContent = "";
+  if (!code) { fehler.textContent = "Bitte den Zugangscode eingeben."; return; }
+  anmeldungLaeuft = true; knopf.disabled = true;
+  try { await zugangAnmelden(code); feld.value = ""; codeVerbergen(); await starten(); }
+  catch (err) { console.error(err); fehler.textContent = anmeldeFehler(err); await signOut(auth).catch(() => {}); }
+  finally { anmeldungLaeuft = false; knopf.disabled = false; }
+});
+
+starten();
+</script>
+</body>
+</html>
