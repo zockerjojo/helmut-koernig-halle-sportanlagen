@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796817647">
-<link rel="modulepreload" href="./js/leiste.js?v=1796817647">
-<link rel="modulepreload" href="./js/dienst.js?v=1796817647">
+<link rel="modulepreload" href="./js/zugang.js?v=1796818726">
+<link rel="modulepreload" href="./js/leiste.js?v=1796818726">
+<link rel="modulepreload" href="./js/dienst.js?v=1796818726">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -225,7 +225,7 @@ table.az{border-collapse:separate; border-spacing:0; width:100%; font-size:14px;
 <div class="wrap">
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796817647" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796818726" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -319,9 +319,9 @@ table.az{border-collapse:separate; border-spacing:0; width:100%; font-size:14px;
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796817647";
-import { leisteStarten } from "./js/leiste.js?v=1796817647";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796817647";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796818726";
+import { leisteStarten } from "./js/leiste.js?v=1796818726";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796818726";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -426,10 +426,12 @@ function leuteZeichnen() {
   /* Zwei Spalten: links HKH, rechts ESZ */
   $("leute").innerHTML = Object.entries(HALLEN_NAME).map(([h, titel]) => `<div class="hallen-spalte"><p class="spalten-titel">${titel}</p><div class="leute-gitter">${liste.filter((p) => halleVon(p.bid) === h).map((p) => {
     const st = STATUS[p.bid];
-    const text = st?.seit ? `seit ${uhrzeit(st.seit)} · ${dauerText(Date.now() - st.seit)}` : "Nicht im Dienst";
+    /* Am Tablet ohne Anmeldung nur, ob jemand im Dienst ist – ohne Uhrzeit und Dauer */
+    const kurz = !!ICH?.tablett;
+    const text = st?.seit ? (kurz ? "Im Dienst" : `seit ${uhrzeit(st.seit)} · ${dauerText(Date.now() - st.seit)}`) : "Nicht im Dienst";
     return `<button type="button" class="person${st?.seit ? " an" : ""}" data-bid="${esc(p.bid)}" aria-pressed="${p.bid === (KAL_ALLE ? gewaehlt : markiert)}"${KAL_ALLE || DARF_AUSTRAGEN ? "" : ' aria-disabled="true"'}>
       <span class="name"><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</span>
-      <span class="stand">${esc(text)}</span></button>`.replace('class="person', `title="${esc(p.name + ": " + (st?.seit ? "im Dienst " + text : "nicht im Dienst"))}" class="person`);
+      <span class="stand">${esc(text)}</span></button>`.replace('class="person', `title="${esc(p.name + ": " + (st?.seit ? (kurz ? "im Dienst" : "im Dienst " + text) : "nicht im Dienst"))}" class="person`);
   }).join("") || '<p class="muted spalte-leer">Kein Benutzer eingetragen</p>'}</div></div>`).join("");
   auswahlZeichnen();
 }
