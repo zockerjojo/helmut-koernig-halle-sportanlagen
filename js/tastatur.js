@@ -192,19 +192,22 @@ export function tastaturEinrichten() {
     zielFeld = null;
   }
 
+  /* Feste Handler, damit anhaengen() mehrfach aufgerufen werden kann, ohne doppelt
+     zu lauschen – und damit es nach document.write (das alle Listener entfernt, aber
+     dasselbe document-Objekt behält) zuverlässig neu greift. */
+  function beiFokus(e) { if (istFeld(e.target)) zeigen(e.target); }
+  function beiTipp(e) {
+    const t = e.target;
+    if (el.contains(t)) return;
+    if (istFeld(t)) return;
+    verbergen();
+  }
   function anhaengen(doc) {
-    if (!doc || doc.__hkhTastatur) return;
-    doc.__hkhTastatur = true;
-    doc.addEventListener("focusin", (e) => {
-      if (istFeld(e.target)) zeigen(e.target);
-    });
-    /* Tippt man neben Feld und Tastatur, wird sie ausgeblendet */
-    doc.addEventListener("pointerdown", (e) => {
-      const t = e.target;
-      if (el.contains(t)) return;
-      if (istFeld(t)) return;
-      verbergen();
-    }, true);
+    if (!doc) return;
+    doc.removeEventListener("focusin", beiFokus);
+    doc.addEventListener("focusin", beiFokus);
+    doc.removeEventListener("pointerdown", beiTipp, true);
+    doc.addEventListener("pointerdown", beiTipp, true);
   }
 
   return { anhaengen, zeigen, verbergen };

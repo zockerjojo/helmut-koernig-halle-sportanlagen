@@ -14,6 +14,9 @@
   function sag(name) {
     try { if (huelle[name]) huelle[name](); } catch (x) {}
   }
+
+  /* Bildschirmtastatur der Hülle an diese (neu aufgebaute) Seite anhängen */
+  try { if (huelle.hkhTastaturAnhaengen) huelle.hkhTastaturAnhaengen(document); } catch (x) {}
   document.addEventListener("pointerdown", function () {
     sag("hkhVollbild");
     sag("hkhWach");
