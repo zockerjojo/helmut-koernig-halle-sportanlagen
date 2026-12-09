@@ -43,10 +43,26 @@
     "html.tg #panel:has(#erledigt-tafel.zu) { --r3:minmax(0,1fr); --r4:auto }",
     "html.tg #panel:has(#listen-tafel.zu) { --r3:auto; --r4:minmax(0,1fr) }",
     "html.tg #panel:has(#listen-tafel.zu):has(#erledigt-tafel.zu) { --r3:auto; --r4:auto; --rf:minmax(0,1fr) }",
+    /* Am Tablet keine Bilder oder Dateien anhängen oder öffnen */
+    "html.tg #f-anhang-neu, html.tg input[type=file] { display:none !important }",
+    "html.tg [data-datei] { pointer-events:none !important; opacity:.6 }",
     /* Ohne Anmeldung (nur ansehen) braucht es die Knöpfe oben rechts nicht */
     "html.tablett .wrap:has(#listen-tafel) > .kopf { display:none !important }",
   ].join("\n");
   (document.head || document.documentElement).appendChild(lay);
+
+  /* Sicherheitshalber auch per Klick gesperrt: kein Dateifenster, kein Öffnen von Dateien */
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest && e.target.closest('#f-anhang-neu, input[type="file"], [data-datei]');
+    if (!t) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
+  document.addEventListener("DOMContentLoaded", function () {
+    var t = document.getElementById("f-zeilen-text"), l = document.getElementById("f-zeilen-leer");
+    if (t) t.textContent = "Textzeilen (optional)";
+    if (l) l.textContent = "Noch nichts dabei. Mit „+ Textzeile“ kommt etwas dazu.";
+  });
 
   function sag(name) {
     try { if (huelle[name]) huelle[name](); } catch (x) {}

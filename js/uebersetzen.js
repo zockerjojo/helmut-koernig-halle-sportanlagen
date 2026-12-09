@@ -112,6 +112,8 @@ const WOERTER = {
   "Automatisch übersetzt": "Перекладено автоматично",
   "Ändere den Titel, die Textzeilen oder die Person.": "Змініть назву або рядки тексту.",
   "Bild oder Datei": "Фото або файл",
+  "Textzeilen (optional)": "Рядки тексту (необов’язково)",
+  "Noch nichts dabei. Mit „+ Textzeile“ kommt etwas dazu.": "Ще нічого не додано. Натисніть «+ Рядок тексту».",
   /* Verlauf */
   "erstellt": "створено",
   "bearbeitet": "змінено",
