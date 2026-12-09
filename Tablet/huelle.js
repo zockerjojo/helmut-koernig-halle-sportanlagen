@@ -1,6 +1,6 @@
 /* Tablet-Hülle: wird in jede Seite eingebunden, die in der Hülle (/Tablet/) läuft, mit oder ohne Anmeldung.
    Gibt Antippen und Tastendrücke an die Hülle weiter (Vollbild, Bildschirm wach, Zeit bis zur Abmeldung)
-   und hält Links innerhalb der drei Seiten. Downloads bleiben möglich. */
+   und hält Links innerhalb der Seiten. Am Tablet wird nichts heruntergeladen und nichts gedruckt. */
 (function () {
   var huelle = null;
   try { if (window.parent !== window && window.parent.hkhSeite) huelle = window.parent; } catch (x) {}
@@ -77,13 +77,30 @@
   document.addEventListener("keydown", function () { sag("hkhAktiv"); }, true);
   document.addEventListener("scroll", function () { sag("hkhAktiv"); }, true);
 
+
+  /* Kein Drucken und kein Herunterladen am Tablet, mit und ohne Anmeldung */
+  window.print = function () {};
+  window.open = function () { return null; };
+  var klick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (this.hasAttribute("download") || /^(blob:|data:)/.test(this.href || "")) return;
+    return klick.apply(this, arguments);
+  };
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && /^[ps]$/i.test(e.key)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); }, true);
+  var weg = document.createElement("style");
+  weg.textContent = "#drucken, #drucken-knopf, button.druck, [data-drucken], a[download] { display:none !important }";
+  (document.head || document.documentElement).appendChild(weg);
+
   /* Links: nur die drei Seiten, und zwar innerhalb der Hülle. Fremde Adressen bleiben stehen. */
   var ERLAUBT = { "Dienstplan": 1, "Arbeitsplan": 1, "Veranstaltung": 1, "Seminarraum": 1, "Reinigungsplan": 1, "Arbeitszeit": 1, "Elmerhaus": 1 };
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]");
     if (!a) return;
-    if (a.hasAttribute("download") || /^(blob:|data:)/.test(a.href)) return;
     e.preventDefault();
+    if (a.hasAttribute("download") || /^(blob:|data:)/.test(a.href)) return;
     var u;
     try { u = new URL(a.href, location.href); } catch (x) { return; }
     if (u.origin !== location.origin) return;
