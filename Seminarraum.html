@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796809442">
-<link rel="modulepreload" href="./js/leiste.js?v=1796809442">
+<link rel="modulepreload" href="./js/zugang.js?v=1796811381">
+<link rel="modulepreload" href="./js/leiste.js?v=1796811381">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -210,7 +210,7 @@ body.kunde .hkh-kopf{pointer-events:none}
 #massstab, #hilfe, #keine-plaene{display:none !important}
 html.nur-ansehen #plan-neu, html.nur-ansehen #plan-daten, html.nur-ansehen #link-bereich, html.nur-ansehen #plan-loeschen,
 html.nur-ansehen #werkzeug, html.nur-ansehen #auswahl-leiste, html.nur-ansehen #rueckgaengig, html.nur-ansehen #wiederholen,
-html.nur-ansehen #einrasten-knopf, html.nur-ansehen #gruppen-knopf, html.nur-ansehen #plan-auswahl, html.nur-ansehen #stand, html.nur-ansehen #notiz-karte.leer{display:none !important}
+html.nur-ansehen #einrasten-knopf, html.nur-ansehen #gruppen-knopf, html.nur-ansehen #plan-neu, html.nur-ansehen #stand, html.nur-ansehen #notiz-karte.leer{display:none !important}
 html.nur-ansehen #saal{height:min(78vh, 900px)}
 #moebel g.kollidiert rect:not([fill="transparent"]), #moebel g.kollidiert circle{fill:#E53935 !important; stroke:#B71C1C !important; fill-opacity:.75 !important}
 .sr-massstab{margin:-6px 4px 0 0; text-align:right; font-size:14px; color:var(--ink-2)}
@@ -227,7 +227,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796809442" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796811381" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -432,8 +432,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796809442";
-import { leisteStarten } from "./js/leiste.js?v=1796809442";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1796811381";
+import { leisteStarten } from "./js/leiste.js?v=1796811381";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -525,6 +525,9 @@ const LUFT = 4;
 const SAAL = { x: -66, y: -178, w: 292, h: 500 };   /* rechts Platz für die Knöpfe neben der Karte */
 const KUNDE = new URLSearchParams(location.search).get("k");
 let NUR = false;   /* Tablet ohne Anmeldung: nur ansehen */
+/* Nur ansehen: Wer am Tablet selbst einen Plan wählt, behält ihn 10 Minuten. Danach zeigt das Tablet wieder den zuletzt geplanten. */
+let nurGewaehltAm = 0;
+const nurFolgt = () => Date.now() - nurGewaehltAm > 10 * 60 * 1000;
 let ICH = null, PLAENE = {}, EIGENE = {}, AKTIV = null, TOKEN = null, kundeAbo = null;
 let MOEBEL = [], TUEREN = {}, PUNKTE = [], WAHL = null, PWAHL = null, ansicht = { ...SAAL };
 let GRUPPEN_FEST = false, EINRASTEN = true, ZEIGE_PUNKTE = true, letztePunkte = null, KDATEN = null, grenzeZeit = null, punkteNah = null;
@@ -566,6 +569,7 @@ async function starten() {
   if (KUNDE) return kundeStarten();
   let s = null;
   try { s = await sitzung(); } catch (err) { console.error(err); }
+  if (!s && /^\/Tablett?(\/|$)/.test(location.pathname)) { setTimeout(() => location.reload(), 5000); return; }   /* Tablet: kein Code, gleich noch einmal */
   if (!s) { zeigeBereich(false); return; }
   /* Am Tablet sieht jeder den Seminarraum. Ohne Recht nur ansehen. */
   const amTablett = s.tablett || /^\/Tablett?(\/|$)/.test(location.pathname);
@@ -578,7 +582,7 @@ async function starten() {
   if (s.tablett || !darf(s, "seminarraum")) { NUR = true; document.documentElement.classList.add("nur-ansehen"); $("notiz").readOnly = true; }
   leisteStarten(s, "seminarraum");
   zeigeBereich(true);
-  $("hilfe").textContent = NUR ? "Nur ansehen. Zum Bearbeiten bitte oben anmelden. Notiz-Nadeln antippen zeigt ihren Text." : "Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Knopf neben einer Tür antippen: grau = egal, grün = auf, rot = zu. Der rote Streifen ist der Fluchtweg. Stühle rasten an Tischen ein (Magnet-Knopf). Alles wird automatisch gespeichert.";
+  $("hilfe").textContent = NUR ? "Nur ansehen: oben lässt sich ein anderer Plan wählen. Zum Bearbeiten bitte oben anmelden. Notiz-Nadeln antippen zeigt ihren Text." : "Teil antippen zum Drehen, Kopieren oder Entfernen, mit dem Finger verschieben. Knopf neben einer Tür antippen: grau = egal, grün = auf, rot = zu. Der rote Streifen ist der Fluchtweg. Stühle rasten an Tischen ein (Magnet-Knopf). Alles wird automatisch gespeichert.";
   onValue(ref(db, "seminarraum/vorlagen"), (snap) => { EIGENE = snap.val() ?? {}; eigeneZeichnen(); }, (err) => console.error(err));
   onValue(ref(db, "seminarraum/plaene"), (snap) => {
     PLAENE = snap.val() ?? {};
@@ -587,7 +591,7 @@ async function starten() {
       let gemerkt = null; try { gemerkt = localStorage.getItem("hkh-seminar-plan"); } catch (e) {}
       const id = NUR ? zuletztBearbeitet() : (PLAENE[gemerkt] ? gemerkt : (sortiert()[0]?.[0] ?? null));
       if (id) planWaehlen(id);
-    } else if (NUR && zuletztBearbeitet() !== AKTIV) planWaehlen(zuletztBearbeitet());
+    } else if (NUR && nurFolgt() && zuletztBearbeitet() !== AKTIV) planWaehlen(zuletztBearbeitet());
     else if ((PLAENE[AKTIV].token || null) !== TOKEN) planWaehlen(AKTIV);
     else if (!TOKEN) inhaltUebernehmen(PLAENE[AKTIV]);
     if (NUR) kundenZeitHoeren();
@@ -716,7 +720,7 @@ function kundenZeitHoeren() {
     kundenAbos[p.token] = onValue(ref(db, `seminarraum/kunden/${p.token}/ts`), (snap) => {
       KUNDEN_ZEIT[p.token] = snap.val() || 0;
       const id = zuletztBearbeitet();
-      if (id && id !== AKTIV) { planWaehlen(id); ganzerSaal(); }
+      if (id && id !== AKTIV && nurFolgt()) { planWaehlen(id); ganzerSaal(); }
     }, () => {});
   }
 }
@@ -742,7 +746,7 @@ function listeZeichnen() {
   for (const [k, v] of Object.entries(felder)) if (document.activeElement !== $(k) && !speicherZeit) $(k).value = v;
   if (NUR) {
     $("kunde-info").hidden = false;
-    $("kunde-info").innerHTML = `<span class="muted">Zuletzt geplant:</span><br><b>${esc(p.name || "Seminarraum")}</b><br>${esc(zeitraumText(p))}`;
+    $("kunde-info").innerHTML = `<span class="muted">${nurFolgt() ? "Zuletzt geplant:" : "Angezeigter Plan:"}</span><br><b>${esc(p.name || "Seminarraum")}</b><br>${esc(zeitraumText(p))}`;
   }
   zeige("link-machen", !TOKEN); zeige("link-da", !!TOKEN);
   if (TOKEN) $("link-feld").value = kundenLink(TOKEN);
@@ -846,7 +850,7 @@ async function jetztSpeichern() {
   }
 }
 
-$("plan-wahl").addEventListener("change", async () => { if (speicherZeit) await jetztSpeichern(); planWaehlen($("plan-wahl").value); ganzerSaal(); });
+$("plan-wahl").addEventListener("change", async () => { if (NUR) nurGewaehltAm = Date.now(); if (speicherZeit) await jetztSpeichern(); planWaehlen($("plan-wahl").value); ganzerSaal(); });
 $("plan-neu").addEventListener("click", async () => {
   if (speicherZeit) await jetztSpeichern();
   const id = neueId();
@@ -1631,6 +1635,12 @@ $("formular").addEventListener("submit", async (e) => {
 /* Lehnt die Datenbank den Zugang ab (z. B. weil der Code geändert wurde), wird abgemeldet */
 async function zugangAbgelaufen(err) {
   if (!istRechteFehler(err)) return false;
+  /* Am Tablet nie nach einem Code fragen: dort gilt immer mindestens „nur ansehen“. Kurz warten und neu laden. */
+  if (/^\/Tablett?(\/|$)/.test(location.pathname)) {
+    $("stand").textContent = "Gerade keine Verbindung. Die Seite lädt gleich neu …";
+    setTimeout(() => location.reload(), 8000);
+    return true;
+  }
   $("anmeldung-fehler").textContent = "Dein Zugang ist nicht mehr gültig. Bitte den Code neu eingeben.";
   await abmelden().catch(() => {});
   zeigeBereich(false);

@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796809442">
-<link rel="modulepreload" href="./js/leiste.js?v=1796809442">
-<link rel="modulepreload" href="./js/dienst.js?v=1796809442">
+<link rel="modulepreload" href="./js/zugang.js?v=1796811381">
+<link rel="modulepreload" href="./js/leiste.js?v=1796811381">
+<link rel="modulepreload" href="./js/dienst.js?v=1796811381">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -176,13 +176,56 @@ button.eintrag{cursor:pointer}
 .aktionen{display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end}
 .aktionen .links{margin-right:auto}
 .rueckfrage{display:flex; flex-direction:column; gap:10px; padding:12px; border:1px solid var(--fehler); border-radius:12px}
+/* Am Tablet wird nichts geändert: kein Stift hinter den Zeiten */
+html.nur-ansehen .eintrag .geaendert{display:none}
+/* Tabellenansicht: alle Mitarbeiter nebeneinander, wie im Dienstplan */
+:root{--wochenende:#E4E8E5; --heute:#D4F3DF}
+:root[data-theme="dark"]{--wochenende:#222C26; --heute:#1F3D2B}
+#kalender-karte.als-tabelle .wochentage, #kalender-karte.als-tabelle #kal, #kalender-karte.als-tabelle #summe, #kalender-karte.als-tabelle #nachtragen{display:none !important}
+.tab-halle{display:flex; flex-direction:column; gap:8px}
+.tab-halle + .tab-halle{margin-top:18px}
+.tab-halle h3{margin:0; font-family:var(--display); font-weight:600; font-size:22px}
+.tab-rahmen{border:1px solid var(--line); border-radius:12px; overflow:auto; -webkit-overflow-scrolling:touch; background:var(--panel)}
+table.az{border-collapse:separate; border-spacing:0; width:100%; font-size:14px; font-variant-numeric:tabular-nums}
+.az th, .az td{border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:3px 6px; text-align:center; white-space:nowrap; line-height:1.25}
+.az tr > :last-child{border-right:0}
+.az thead th{background:var(--panel); font-weight:700; position:sticky; top:0; z-index:1}
+.az thead th .farbe{display:inline-block; width:10px; height:10px; border-radius:50%; border:1px solid var(--ink); margin-right:5px; vertical-align:0}
+.az .tg{position:sticky; left:0; z-index:2; background:var(--panel); text-align:left; font-weight:600; width:72px; min-width:72px}
+.az thead .tg{z-index:3}
+.az tbody tr.we td{background:var(--wochenende)}
+@media screen{ .az tbody tr.heute td{background:var(--heute)} }
+.az td.zeiten{font-weight:600}
+.az td.zeiten small{display:block; font-weight:500; font-size:12px; color:var(--ink-2)}
+.az tfoot th{background:var(--panel); font-weight:700; border-bottom:0}
+#tabelle-bereich .druckkopf{display:none}
+@media print{
+  @page{size:A4 landscape; margin:8mm}
+  :root,:root[data-theme="dark"]{--panel:#FFF; --bg:#FFF; --ink:#000; --ink-2:#000; --line:#000; --wochenende:#D6D6D6}
+  *{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important}
+  body{background:#FFF}
+  body:has(#kalender-karte.als-tabelle) .kopf, body:has(#kalender-karte.als-tabelle) .kopfzeile, body:has(#kalender-karte.als-tabelle) .leute-karte,
+  body:has(#kalender-karte.als-tabelle) .kal-kopf, body:has(#kalender-karte.als-tabelle) #kal-meldung, body:has(#kalender-karte.als-tabelle) #verlauf-karte, .hkh-leiste{display:none !important}
+  body.hkh-mit-leiste{padding:0 !important}
+  .wrap{max-width:none; padding:0}
+  #panel{margin:0}
+  #kalender-karte.als-tabelle{border:0; padding:0; background:none}
+  #tabelle-bereich .druckkopf{display:block; margin:0 0 6px; font:600 20px/1.1 var(--display)}
+  #tabelle-bereich .druckkopf{display:none}
+  .tab-halle + .tab-halle{break-before:page; margin-top:0}
+  .tab-rahmen{overflow:visible; border:2px solid #000; border-radius:0}
+  .az{font-size:10.5px}
+  .az th, .az td{padding:1px 4px; border-color:#000}
+  .az .tg, .az thead th{position:static}
+  .az td.zeiten small{font-size:9px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796809442" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796811381" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -231,6 +274,11 @@ button.eintrag{cursor:pointer}
         <strong id="monat-name"></strong>
         <button class="rund" id="vor" type="button" aria-label="Nächster Monat" title="Nächster Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>
       </div>
+      <div class="hallen" id="ansicht" role="group" aria-label="Ansicht" hidden>
+        <button type="button" data-ansicht="kalender" aria-pressed="true">Kalender</button>
+        <button type="button" data-ansicht="tabelle" aria-pressed="false">Tabelle</button>
+      </div>
+      <button class="knopf klein" id="drucken" type="button" hidden>Drucken / PDF</button>
     </div>
     <div class="kal-kopf">
       <span class="summe" id="summe"></span>
@@ -238,6 +286,7 @@ button.eintrag{cursor:pointer}
     </div>
     <div class="wochentage" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
     <div class="kal" id="kal"></div>
+    <div id="tabelle-bereich" hidden><p class="druckkopf" id="druck-titel"></p><div id="tabellen"></div></div>
     <p class="meldung" id="kal-meldung" aria-live="polite"></p>
   </section>
 </section>
@@ -270,9 +319,9 @@ button.eintrag{cursor:pointer}
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796809442";
-import { leisteStarten } from "./js/leiste.js?v=1796809442";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796809442";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796811381";
+import { leisteStarten } from "./js/leiste.js?v=1796811381";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796811381";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -301,6 +350,9 @@ function zeigeBereich(angemeldet) {
 }
 
 let ICH = null, DARF_AENDERN = false, DARF_AUSTRAGEN = false, KAL_ALLE = false;
+/* Tabelle aller Mitarbeiter: nur wer alle Kalender sehen darf (auch am Tablet, wenn so jemand angemeldet ist) */
+let TAB_ALLE = false, ansicht = "kalender";
+try { if (localStorage.getItem("hkh-az-ansicht") === "tabelle") ansicht = "tabelle"; } catch (e) {}
 let markiert = "";   // ohne „Kalender aller sehen“: die zum Austragen angetippte Person
 let NAMEN = {}, AKTIV = {}, STATUS = {};
 const halleVon = (bid) => (NAMEN[bid]?.halle === "esz" ? "esz" : "hkh");
@@ -325,6 +377,7 @@ async function starten() {
   DARF_AENDERN = s.istAdmin || darfZusatz(s, "arbeitszeit", "bearbeiten");
   DARF_AUSTRAGEN = DARF_AENDERN || darfZusatz(s, "arbeitszeit", "austragen");
   KAL_ALLE = DARF_AENDERN || darfZusatz(s, "arbeitszeit", "alleSehen");
+  TAB_ALLE = !s.tablett && KAL_ALLE;
   /* Am Tablet nur ansehen: wer im Dienst ist, mit Anmeldung dazu der eigene Kalender. Nichts ändern, niemanden austragen. */
   if (TABLETT || s.tablett) { DARF_AENDERN = DARF_AUSTRAGEN = KAL_ALLE = false; document.documentElement.classList.add("nur-ansehen"); }
   zeigeBereich(true);
@@ -333,12 +386,15 @@ async function starten() {
   $("leute-hinweis").textContent = ((KAL_ALLE ? "Antippen zeigt unten den Kalender." : "")
     + (DARF_AUSTRAGEN ? " Wer im Dienst ist, lässt sich nach dem Antippen austragen." : "")).trim();
   $("leute-hinweis").hidden = !$("leute-hinweis").textContent;
-  if (!KAL_ALLE) { gewaehlt = s.bid || ""; eintraegeHoeren(); }
+  if (!KAL_ALLE) { gewaehlt = s.tablett ? "" : (s.bid || ""); eintraegeHoeren(); }
+  $("ansicht").hidden = !TAB_ALLE;
+  if (!TAB_ALLE) ansicht = "kalender";
+  ansichtSetzen();
   NAMEN = await namen();
   onValue(ref(db, "namen"), (sn) => { NAMEN = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, () => {});
   onValue(ref(db, "arbeitszeit/personen"), (sn) => { AKTIV = sn.val() ?? {}; leuteZeichnen(); }, (err) => fehlerZeigen(err));
   onValue(ref(db, "arbeitszeit/status"), (sn) => { STATUS = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, (err) => fehlerZeigen(err));
-  setInterval(() => { leuteZeichnen(); kalenderZeichnen(); }, 60000);
+  setInterval(() => { leuteZeichnen(); kalenderZeichnen(); tabelleZeichnen(); }, 60000);
 }
 async function fehlerZeigen(err) {
   console.error(err);
@@ -362,7 +418,8 @@ function leuteZeichnen() {
     gewaehlt = liste.some((p) => p.bid === ICH?.bid) ? ICH.bid : (liste[0]?.bid ?? "");
     eintraegeHoeren();
   }
-  $("kalender-karte").hidden = !gewaehlt;
+  $("kalender-karte").hidden = !gewaehlt && ansicht !== "tabelle";
+  if (ansicht === "tabelle") tabelleAbgleichen();
   /* Zwei Spalten: links HKH, rechts ESZ */
   $("leute").innerHTML = Object.entries(HALLEN_NAME).map(([h, titel]) => `<div class="hallen-spalte"><p class="spalten-titel">${titel}</p><div class="leute-gitter">${liste.filter((p) => halleVon(p.bid) === h).map((p) => {
     const st = STATUS[p.bid];
@@ -494,7 +551,7 @@ function eintraegeHoeren() {
 }
 const dauerVon = (e) => Math.max(0, (e.ende ?? Date.now()) - e.beginn);
 function kalenderZeichnen() {
-  if (!gewaehlt) return;
+  if (!gewaehlt || (ansicht === "tabelle" && TAB_ALLE)) return;
   const name = NAMEN[gewaehlt]?.name || "Unbekannt";
   $("kal-titel").textContent = `Kalender von ${name}`;
   $("monat-name").textContent = `${MONATE[monat.getMonth()]} ${monat.getFullYear()}`;
@@ -535,8 +592,86 @@ function kalenderZeichnen() {
   }
   $("kal").innerHTML = zellen.join("");
 }
-$("zurueck").addEventListener("click", () => { monat = new Date(monat.getFullYear(), monat.getMonth() - 1, 1); eintraegeHoeren(); });
-$("vor").addEventListener("click", () => { monat = new Date(monat.getFullYear(), monat.getMonth() + 1, 1); eintraegeHoeren(); });
+$("zurueck").addEventListener("click", () => { monat = new Date(monat.getFullYear(), monat.getMonth() - 1, 1); eintraegeHoeren(); tabelleNeu(); });
+$("vor").addEventListener("click", () => { monat = new Date(monat.getFullYear(), monat.getMonth() + 1, 1); eintraegeHoeren(); tabelleNeu(); });
+
+/* ---- Tabellenansicht: Tage untereinander, Mitarbeiter nebeneinander (HKH und ESZ getrennt) ---- */
+let tabDaten = {}, tabAbos = {};
+function ansichtSetzen() {
+  const tab = ansicht === "tabelle" && TAB_ALLE;
+  document.querySelectorAll("#ansicht [data-ansicht]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ansicht === (tab ? "tabelle" : "kalender"))));
+  $("kalender-karte").classList.toggle("als-tabelle", tab);
+  $("tabelle-bereich").hidden = !tab;
+  $("drucken").hidden = !tab;
+  if (tab) { $("kalender-karte").hidden = false; tabelleNeu(); }
+  else { tabelleWeg(); $("kalender-karte").hidden = !gewaehlt; kalenderZeichnen(); }
+}
+function tabelleWeg() { Object.values(tabAbos).forEach((ab) => ab()); tabAbos = {}; tabDaten = {}; }
+function tabelleNeu() {
+  if (ansicht !== "tabelle" || !TAB_ALLE) return;
+  tabelleWeg();
+  tabelleAbgleichen();
+  tabelleZeichnen();
+}
+/* Für jede Person mit Zeiterfassung einmal die Einträge dieses Monats hören */
+function tabelleAbgleichen() {
+  if (ansicht !== "tabelle" || !TAB_ALLE) return;
+  const [a, e] = monatsGrenzen();
+  for (const p of personen()) {
+    if (tabAbos[p.bid]) continue;
+    const bid = p.bid;
+    const q = query(ref(db, `arbeitszeit/eintraege/${bid}`), orderByChild("beginn"), startAt(a - 24 * 3600 * 1000), endAt(e - 1));
+    tabAbos[bid] = onValue(q, (sn) => { tabDaten[bid] = sn.val() ?? {}; tabelleZeichnen(); }, (err) => fehlerZeigen(err));
+  }
+}
+function tabelleZeichnen() {
+  if (ansicht !== "tabelle" || !TAB_ALLE) return;
+  const [a, e] = monatsGrenzen();
+  const monatText = `${MONATE[monat.getMonth()]} ${monat.getFullYear()}`;
+  $("kal-titel").textContent = "Arbeitszeiten aller Mitarbeiter";
+  $("monat-name").textContent = monatText;
+  $("druck-titel").textContent = `Arbeitszeiten ${monatText}`;
+  const tage = new Date(monat.getFullYear(), monat.getMonth() + 1, 0).getDate();
+  const heute = tagSchluessel(Date.now());
+  const leute = personen();
+  /* pro Person und Tag die Dienste dieses Monats */
+  const proTag = {}, summe = {};
+  for (const p of leute) {
+    proTag[p.bid] = {}; summe[p.bid] = 0;
+    Object.values(tabDaten[p.bid] ?? {}).filter((x) => x && typeof x.beginn === "number" && x.beginn >= a && x.beginn < e)
+      .sort((x, y) => x.beginn - y.beginn)
+      .forEach((x) => { (proTag[p.bid][new Date(x.beginn).getDate()] ??= []).push(x); summe[p.bid] += dauerVon(x); });
+  }
+  const html = Object.entries(HALLEN_NAME).map(([h, titel]) => {
+    const ls = leute.filter((p) => halleVon(p.bid) === h);
+    if (!ls.length) return "";
+    const kopf = `<tr><th class="tg">Tag</th>${ls.map((p) => `<th><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</th>`).join("")}</tr>`;
+    let zeilen = "";
+    for (let t = 1; t <= tage; t++) {
+      const d = new Date(monat.getFullYear(), monat.getMonth(), t);
+      const we = d.getDay() === 0 || d.getDay() === 6;
+      const zellen = ls.map((p) => {
+        const liste = proTag[p.bid][t] ?? [];
+        if (!liste.length) return "<td></td>";
+        const zeiten = liste.map((x) => `${uhrzeit(x.beginn)}–${x.ende ? uhrzeit(x.ende) : "läuft"}`).join("<br>");
+        const std = liste.reduce((s2, x) => s2 + dauerVon(x), 0);
+        return `<td class="zeiten">${zeiten}<small>${esc(dauerText(std))}</small></td>`;
+      }).join("");
+      zeilen += `<tr class="${we ? "we" : ""}${tagSchluessel(d.getTime()) === heute ? " heute" : ""}"><td class="tg">${TAGE[d.getDay()]} ${pad(t)}.</td>${zellen}</tr>`;
+    }
+    const fuss = `<tr><th class="tg">Summe</th>${ls.map((p) => `<th>${esc(dauerText(summe[p.bid]))}</th>`).join("")}</tr>`;
+    return `<section class="tab-halle"><h3>${esc(titel)} · ${esc(monatText)}</h3><div class="tab-rahmen"><table class="az"><thead>${kopf}</thead><tbody>${zeilen}</tbody><tfoot>${fuss}</tfoot></table></div></section>`;
+  }).join("");
+  $("tabellen").innerHTML = html || '<p class="muted">Niemand hat die Zeiterfassung eingeschaltet.</p>';
+}
+$("ansicht").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ansicht]");
+  if (!b) return;
+  ansicht = b.dataset.ansicht;
+  try { localStorage.setItem("hkh-az-ansicht", ansicht); } catch (x) {}
+  ansichtSetzen();
+});
+$("drucken").addEventListener("click", () => window.print());
 
 /* ---- Ändern, nachtragen, löschen ---- */
 let bearb = null;   // { id, neu }

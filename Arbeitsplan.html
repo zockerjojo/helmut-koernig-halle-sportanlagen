@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796809442">
-<link rel="modulepreload" href="./js/leiste.js?v=1796809442">
-<link rel="modulepreload" href="./js/feier.js?v=1796809442">
-<link rel="modulepreload" href="./js/archiv.js?v=1796809442">
+<link rel="modulepreload" href="./js/zugang.js?v=1796811381">
+<link rel="modulepreload" href="./js/leiste.js?v=1796811381">
+<link rel="modulepreload" href="./js/feier.js?v=1796811381">
+<link rel="modulepreload" href="./js/archiv.js?v=1796811381">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -54,6 +54,7 @@ body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); 
 .kopf-knoepfe{display:flex; gap:10px; flex:none}
 .rund-knopf{display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation}
 .rund-knopf:hover{border-color:var(--ink)}
+#sprache-knopf[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
 .rund-knopf svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 #verlauf-knopf[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
 .rund-knopf .sonne{display:none}
@@ -195,6 +196,8 @@ li.inarbeit .abzeichen{border:2px solid #F2B705}
 #alle-liste li{align-items:center}
 .listen-kopf{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px}
 html.tablett #alle-zeigen{display:none !important}
+/* Elmerhaus: ohne Mitarbeiter */
+html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#f-personen), html.elmer #f-frage, html.elmer #f-hinweis, html.elmer #filter-knopf, html.elmer #filter-tafel, html.elmer #z-andere, html.elmer #d-wer, html.elmer .hkh-leiste{display:none !important}
 @media print{#alle-zeigen{display:none !important}}
 #alle-liste .zeile, #erledigt-liste .zeile, #geloescht-liste .zeile{flex:1 1 auto}
 #erledigt-liste li, #geloescht-liste li{align-items:center}
@@ -274,10 +277,11 @@ html.tablett #alle-zeigen{display:none !important}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796809442" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796811381" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
+    <button class="rund-knopf" id="sprache-knopf" type="button" aria-pressed="false" aria-label="Українською / Auf Ukrainisch" title="Українською / Auf Ukrainisch" data-nicht-uebersetzen hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h7" /><path d="M9 3v2c0 4.418 -2.239 8 -5 8" /><path d="M5 9c0 2.144 2.952 3.908 6.7 4" /><path d="M12 20l4 -9l4 9" /><path d="M19.1 18h-6.2" /></svg></button>
     <button class="rund-knopf" id="filter-knopf" type="button" aria-pressed="false" aria-label="Nach Person filtern" title="Nach Person filtern" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18l-7 8.2V21l-4-2.2v-5.6z"/></svg></button>
     <button class="rund-knopf" id="verlauf-knopf" type="button" aria-pressed="false" aria-label="Verlauf anzeigen" title="Verlauf anzeigen" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
   </div>
@@ -469,10 +473,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796809442";
-import { leisteStarten } from "./js/leiste.js?v=1796809442";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796809442";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796809442";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796811381";
+import { leisteStarten } from "./js/leiste.js?v=1796811381";
+import { spracheEinrichten } from "./js/uebersetzen.js?v=1796811381";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796811381";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796811381";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -501,9 +506,12 @@ window.addEventListener("hkh-thema", () => { try { zeichnePlan(); alleZeichnen()
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
-const BASIS = "arbeitsplan";
-/* Anhänge (Bilder und Dateien) liegen getrennt unter "anhaenge/<id>". */
-const ANHANG = "anhaenge";
+/* „Aufgaben Elmerhaus“ (nur am Tablet): dieselbe Seite, aber eigene Daten unter "elmerhaus",
+   ohne Mitarbeiter und für jeden am freigeschalteten Tablet voll bearbeitbar. */
+const ELMER = globalThis.HKH_ELMER === true;
+const BASIS = ELMER ? "elmerhaus" : "arbeitsplan";
+/* Anhänge (Bilder und Dateien) liegen getrennt unter "anhaenge/<id>" (Elmerhaus: "elmerhaus/anhaenge/<id>"). */
+const ANHANG = ELMER ? "elmerhaus/anhaenge" : "anhaenge";
 const ANHANG_ID = /^[A-Za-z0-9_-]{4,40}$/;
 const MAX_DATEI = 7 * 1024 * 1024;
 const DATEI_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /></svg>`;
@@ -550,10 +558,29 @@ function feierBeobachten(si) {
     (snap) => { FEIER = feierBereinigt(snap.val()); },
     () => { FEIER = feierBereinigt(null); });
 }
+/* Elmerhaus: keine Personen, keine Rechte-Unterschiede. Die Datenbank lässt nur freigeschaltete Tablets (und den Admin) schreiben. */
+function elmerStarten(si) {
+  document.documentElement.classList.add("elmer");
+  document.title = "Aufgaben Elmerhaus";
+  document.querySelectorAll("h1").forEach((h) => { h.textContent = "Aufgaben Elmerhaus"; });
+  $("sprache-knopf").hidden = false;
+  spracheEinrichten($("sprache-knopf"));
+  ICH = { uid: si.uid, bid: "", istAdmin: true, name: "Elmerhaus", farbe: "#17694B", rechte: {}, elmer: true };
+  S.ich = "Elmerhaus";
+  ALS = "";
+  NAMEN_ROH = {};
+  PERSONEN = [];
+  zeigeBereich(true);
+  $("filter-knopf").hidden = true;
+  rechteAnwenden();
+  filterPersonenZeichnen();
+  starteSync();
+}
 async function seiteStarten() {
   let si = null;
   try { si = await sitzung(); } catch (err) { console.error(err); }
   if (!si) { zeigeBereich(false); return; }
+  if (ELMER) { elmerStarten(si); return; }
   if (!darf(si, "arbeitsplan")) {
     zeigeBereich(false);
     $("anmeldung-fehler").textContent = "Dieser Zugang darf den Arbeitsplan nicht sehen.";
@@ -940,7 +967,7 @@ const untertitelVon = (e) => {
   const wer = e.personen.join(", ");
   if (!istOffen(e)) return `✓ ${wer ? wer + " · " : ""}${zeitenVon(e) || "erledigt"}`;
   const stand = e.status === "bearbeitung" ? (zeitenVon(e) || "in Bearbeitung") : "offen";
-  return wer ? `${wer} · ${stand}` : `Für alle · ${stand}`;
+  return wer ? `${wer} · ${stand}` : (ELMER ? stand : `Für alle · ${stand}`);
 };
 const punktFarbe = (e) => (istOffen(e) ? farbeVon(e.person) : stilWert("--erledigt", "#6B7770"));
 /* Die Karte bleibt immer weiß, auch im Dunkelmodus. Ihre Farben sind darum fest. Die Liste nimmt die Themenfarben. */
@@ -2098,8 +2125,8 @@ function archivZeichnen() {
     .filter(passtZurPerson)
     .sort((a, b) => (b.erledigtAm ?? b.ts) - (a.erledigtAm ?? a.ts));
   $("archiv-liste").innerHTML = liste.map((e) => {
-    const wer = e.personen?.length ? e.personen.join(", ") : "für alle";
-    return `<li><span class="farbe" style="background:${farbeVon(e.person)}"></span><span class="zeile"><span>${esc(titelVon(e))}</span><span class="wann">${esc(wer)} · erledigt am ${esc(datumText(e.erledigtAm))}</span></span></li>`;
+    const wer = e.personen?.length ? e.personen.join(", ") : (ELMER ? "" : "für alle");
+    return `<li><span class="farbe" style="background:${farbeVon(e.person)}"></span><span class="zeile"><span>${esc(titelVon(e))}</span><span class="wann">${wer ? esc(wer) + " · " : ""}erledigt am ${esc(datumText(e.erledigtAm))}</span></span></li>`;
   }).join("");
   /* Leer ist das Archiv, wenn keine Jahre übrig sind oder der gewählte Monat unter der Auswahl leer ist. */
   const leer = jahre.length === 0 || (monatOffen && liste.length === 0);

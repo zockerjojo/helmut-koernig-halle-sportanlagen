@@ -178,10 +178,13 @@ export function tastaturEinrichten() {
     }
   });
 
+  let platzZeit = null;
   function zeigen(feld) {
     zielFeld = feld;
     if (!el.classList.contains("an")) { lage = "abc"; shift = false; shiftLock = false; zeichnen(); }
     el.classList.add("an");
+    /* Fenster der Hülle (z. B. Anmelden) rutschen nach oben, damit die Tastatur nichts verdeckt */
+    requestAnimationFrame(() => document.documentElement.style.setProperty("--hkh-tastatur", el.offsetHeight + "px"));
     /* Feld in den sichtbaren Bereich oberhalb der Tastatur holen */
     setTimeout(() => {
       try { feld.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
@@ -189,6 +192,9 @@ export function tastaturEinrichten() {
   }
   function verbergen() {
     el.classList.remove("an");
+    /* Erst nach dem Antippen zurücksetzen: sonst rutscht der angetippte Knopf weg, bevor der Klick ankommt */
+    clearTimeout(platzZeit);
+    platzZeit = setTimeout(() => { if (!el.classList.contains("an")) document.documentElement.style.removeProperty("--hkh-tastatur"); }, 400);
     zielFeld = null;
   }
 

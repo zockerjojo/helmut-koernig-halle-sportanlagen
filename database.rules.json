@@ -223,6 +223,167 @@
         ".validate": false
       }
     },
+    "elmerhaus": {
+      ".read": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || (auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true)))",
+      "eintraege": {
+        "$id": {
+          ".write": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || (auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true)))",
+          ".validate": "newData.hasChildren(['art','text','status','ts'])",
+          "art": {
+            ".validate": "newData.val() == 'aufgabe' || newData.val() == 'pfeil'"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+          },
+          "person": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "status": {
+            ".validate": "newData.val() == 'offen' || newData.val() == 'bearbeitung' || newData.val() == 'erledigt'"
+          },
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "y": {
+            ".validate": "newData.isNumber()"
+          },
+          "x1": {
+            ".validate": "newData.isNumber()"
+          },
+          "y1": {
+            ".validate": "newData.isNumber()"
+          },
+          "x2": {
+            ".validate": "newData.isNumber()"
+          },
+          "y2": {
+            ".validate": "newData.isNumber()"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "bearbeitetAm": {
+            ".validate": "newData.isNumber()"
+          },
+          "erledigtAm": {
+            ".validate": "newData.isNumber()"
+          },
+          "reihe": {
+            ".validate": "newData.isNumber()"
+          },
+          "zeilen": {
+            "$zeile": {
+              ".validate": "newData.hasChildren(['reihe'])",
+              "titel": {
+                ".validate": "newData.isString() && newData.val().length <= 80"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length <= 2000"
+              },
+              "reihe": {
+                ".validate": "newData.isNumber()"
+              },
+              "$anderes": {
+                ".validate": false
+              }
+            },
+            ".validate": "newData.isString() ? newData.val().length <= 12000 : newData.hasChildren()"
+          },
+          "etage": {
+            ".validate": "newData.val() == 'halle' || newData.val() == 'aussen'"
+          },
+          "etage2": {
+            ".validate": "newData.val() == 'halle' || newData.val() == 'aussen'"
+          },
+          "ersteller": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "personen": {
+            ".validate": "newData.isString() && newData.val().length <= 400"
+          },
+          "alleDuerfenErledigen": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$anderes": {
+            ".validate": false
+          }
+        }
+      },
+      "verlauf": {
+        ".write": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || (auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true)))",
+        "$id": {
+          ".validate": "newData.hasChildren(['wer','was','titel','ts'])",
+          "wer": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "was": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "titel": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "person": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "$anderes": {
+            ".validate": false
+          }
+        }
+      },
+      "geloescht": {
+        "$id": {
+          ".write": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || (auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true)))",
+          ".validate": "newData.hasChildren(['text','geloescht']) && newData.child('geloescht').isNumber() && newData.child('text').isString() && newData.child('text').val().length <= 200"
+        }
+      },
+      "archiv": {
+        "$jahr": {
+          "$monat": {
+            ".validate": "$monat == '01' || $monat == '02' || $monat == '03' || $monat == '04' || $monat == '05' || $monat == '06' || $monat == '07' || $monat == '08' || $monat == '09' || $monat == '10' || $monat == '11' || $monat == '12'",
+            "$id": {
+              ".write": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || (auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true)))",
+              ".validate": "newData.hasChildren(['text','erledigtAm']) && newData.child('erledigtAm').isNumber() && newData.child('text').isString() && newData.child('text').val().length <= 200"
+            }
+          }
+        }
+      },
+      "anhaenge": {
+        "$aid": {
+          ".write": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || (auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true)))",
+          ".validate": "$aid.matches(/^[A-Za-z0-9_-]+$/) && $aid.length >= 4 && $aid.length <= 40 && newData.hasChildren(['daten', 'typ', 'name', 'groesse', 'eintrag', 'ts'])",
+          "daten": {
+            ".validate": "newData.isString() && newData.val().length <= 10000000"
+          },
+          "typ": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "groesse": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7340032"
+          },
+          "eintrag": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]+$/) && newData.val().length >= 4 && newData.val().length <= 40"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "von": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$anderes": {
+            ".validate": false
+          }
+        }
+      },
+      "$anderes": {
+        ".validate": false
+      }
+    },
     "veranstaltung": {
       ".read": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('veranstaltung').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true)))",
       "eintraege": {

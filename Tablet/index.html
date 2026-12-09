@@ -53,6 +53,7 @@ body{overflow:hidden}
 .sym{width:46px; height:44px; border-radius:12px; border:0; background:none; color:var(--ink); display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent}
 .sym:hover{background:color-mix(in srgb, var(--ink) 8%, transparent)}
 .sym[aria-current="page"]{background:var(--accent); color:var(--on-accent)}
+.sym-e span{font-family:var(--display); font-weight:600; font-size:26px; line-height:1}
 .sym svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
 .links{display:flex; align-items:center; gap:10px; min-width:0}
 .oben .hkh-dienst{margin:0 0 0 22px; min-height:44px; padding:6px 18px 6px 14px; font-size:calc(17px + var(--schrift-plus,0px))}
@@ -74,7 +75,7 @@ body{overflow:hidden}
 #freischalten{height:100%; overflow:auto}
 .fehler{color:var(--fehler); font-weight:600; min-height:1.4em; margin:10px 0 0}
 /* Anmelde-Overlay: der Hintergrund wird dunkler und unscharf */
-.tafel{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(8,14,11,.55); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.tafel{position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:20px 20px calc(20px + var(--hkh-tastatur, 0px)); background:rgba(8,14,11,.72)}
 .tafel-karte{position:relative; width:min(600px, 100%); max-height:100%; overflow:auto; padding:30px 28px 26px; border-radius:24px; border:1px solid var(--line); background:var(--panel); text-align:center}
 .tafel-zu{position:absolute; top:14px; right:14px; width:60px; height:60px; border-radius:50%; border:2px solid var(--ink); background:var(--bg); color:var(--ink); display:inline-flex; align-items:center; justify-content:center; padding:0; cursor:pointer}
 .tafel-zu svg{width:30px; height:30px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
@@ -101,8 +102,9 @@ body{overflow:hidden}
 
 <div id="huelle" hidden>
   <header class="oben">
-    <div class="links"><img class="logo-oben" src="./bilder/logo.png?v=1796809442" alt="Dortmunder Sportstätten" width="474" height="238"><span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></div>
+    <div class="links"><img class="logo-oben" src="./bilder/logo.png?v=1796811381" alt="Dortmunder Sportstätten" width="474" height="238"><span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></div>
     <nav class="knoepfe" aria-label="Seiten">
+      <button type="button" class="sym sym-e" data-seite="Elmerhaus" title="Aufgaben Elmerhaus" aria-label="Aufgaben Elmerhaus"><span aria-hidden="true">E</span></button>
       <button type="button" class="sym" data-seite="Reinigungsplan" title="Hallenreinigung" aria-label="Hallenreinigung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5v-3.5a2 2 0 0 1 2 -2h10.5l3.8 2.6a2 2 0 0 1 .7 1.5v1.4z" /> <path d="M5 18.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0" /> <path d="M16 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0" /> <path d="M10.5 20h4" /> <path d="M7.5 3.3a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0" /> <path d="M8.8 5.5v3.5h3" /> <path d="M8.8 6.5l3.7 1.2" /> <path d="M13 11l1.6 -4.5" /> <path d="M13.4 6.2h2.6" /> <path d="M6 11v-3.5" /></svg></button>
       <button type="button" class="sym" data-seite="Arbeitsplan" title="Aufgaben und Arbeitsplan" aria-label="Aufgaben und Arbeitsplan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l2 -2" /> <path d="M4 4l7 7" /> <path d="M10.5 12.5l2 -2" /> <path d="M13.77 11.23l6.5 6.5a1.8 1.8 0 0 1 -2.54 2.54l-6.5 -6.5a1.8 1.8 0 0 1 2.54 -2.54z" /> <path d="M7.4 16.6l9.2 -9.2" /> <path d="M15.2 14.8l2.4 2.4" /> <path d="M18.99 2.74l.21 2.06l2.06 .21a2.8 2.8 0 1 1 -2.27 -2.27z" /> <path d="M5.01 21.26l-.21 -2.06l-2.06 -.21a2.8 2.8 0 1 1 2.27 2.27z" /></svg></button>
       <button type="button" class="sym" data-seite="Veranstaltung" title="Veranstaltung" aria-label="Veranstaltung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1" /> <path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M17 10h2a2 2 0 0 1 2 2v1" /> <path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M3 13v-1a2 2 0 0 1 2 -2h2" /></svg></button>
@@ -126,7 +128,7 @@ body{overflow:hidden}
 
 <section id="freischalten" class="wrap" hidden>
   <header class="kopf">
-    <img src="./bilder/logo.png?v=1796809442" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796811381" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </header>
   <h1>Tablet freischalten</h1>
@@ -174,12 +176,12 @@ body{overflow:hidden}
     </form>
   </div>
 </div>
-<script src="./js/qrcode.js?v=1796809442"></script>
+<script src="./js/qrcode.js?v=1796811381"></script>
 <script type="module">
-import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796809442";
-import { dienstKnopf } from "./js/dienst.js?v=1796809442";
-import { passwortPflicht } from "./js/passwort.js?v=1796809442";
-import { tastaturEinrichten } from "./js/tastatur.js?v=1796809442";
+import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796811381";
+import { dienstKnopf } from "./js/dienst.js?v=1796811381";
+import { passwortPflicht } from "./js/passwort.js?v=1796811381";
+import { tastaturEinrichten } from "./js/tastatur.js?v=1796811381";
 const tastatur = tastaturEinrichten();
 tastatur.anhaengen(document);
 /* Die eingebetteten Seiten bauen sich per lader.js/huelle.js neu auf (document.write),
@@ -188,7 +190,7 @@ window.hkhTastaturAnhaengen = (doc) => tastatur.anhaengen(doc);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const $ = (id) => document.getElementById(id);
 const SONNE = `<path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />`, MOND = `<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" />`;
-const SEITEN = ["Reinigungsplan", "Arbeitsplan", "Veranstaltung", "Seminarraum", "Arbeitszeit", "Dienstplan"];
+const SEITEN = ["Elmerhaus", "Reinigungsplan", "Arbeitsplan", "Veranstaltung", "Seminarraum", "Arbeitszeit", "Dienstplan"];
 
 /* Hell / dunkel: gilt für die Hülle und die angezeigte Seite */
 const dunkel = () => document.documentElement.dataset.theme === "dark";
@@ -218,7 +220,7 @@ function rahmen(name) {
   f.className = "rahmen weg";
   f.title = name;
   f.setAttribute("allow", "fullscreen; screen-wake-lock");
-  f.src = `./Tablet/${name}.html?v=1796809442`;
+  f.src = `./Tablet/${name}.html?v=1796811381`;
   f.addEventListener("load", () => { themaSetzen(dunkel(), false); try { tastatur.anhaengen(f.contentDocument); } catch (e) {} });
   $("rahmen-box").appendChild(f);
   wache(f, 0);
@@ -242,16 +244,30 @@ function wache(f, versuch) {
     wache(f, versuch + 1);
   }, versuch === 0 ? 12000 : 8000);
 }
+/* Raspberry Pi: höchstens so viele Seiten bleiben gleichzeitig offen. Jede offene Seite hält eine eigene
+   Datenbank-Verbindung und Speicher. Die am längsten nicht benutzte wird geschlossen und beim nächsten Antippen neu geladen. */
+const MAX_OFFEN = 3;
+let zuletztBenutzt = [];
+function aufraeumen(aktuell) {
+  zuletztBenutzt = [aktuell, ...zuletztBenutzt.filter((n) => n !== aktuell)];
+  for (const n of zuletztBenutzt.slice(MAX_OFFEN)) {
+    if (RAHMEN[n]) { try { RAHMEN[n].src = "about:blank"; } catch (e) {} RAHMEN[n].remove(); delete RAHMEN[n]; }
+  }
+  zuletztBenutzt = zuletztBenutzt.slice(0, MAX_OFFEN);
+}
 function seite(name) {
   if (!SEITEN.includes(name)) name = "Arbeitsplan";
   document.querySelectorAll("[data-seite]").forEach((b) => b.setAttribute("aria-current", b.dataset.seite === name ? "page" : "false"));
   rahmen(name);
   Object.entries(RAHMEN).forEach(([n, f]) => f.classList.toggle("weg", n !== name));
+  aufraeumen(name);
   /* Die gezeigte Seite misst sich neu (Karte im Arbeitsplan) */
   try { const w = RAHMEN[name].contentWindow; requestAnimationFrame(() => w.dispatchEvent(new w.Event("resize"))); } catch (e) {}
   history.replaceState(null, "", location.pathname + location.search + "#" + name);
 }
-function vorladen() { setTimeout(() => SEITEN.forEach(rahmen), 1500); }
+/* Früher wurden alle Seiten vorab geladen. Das war für den Raspberry Pi zu viel (ruckeln, hängen).
+   Jetzt lädt jede Seite erst beim ersten Antippen. */
+function vorladen() {}
 window.hkhSeite = seite;
 document.querySelectorAll("[data-seite]").forEach((b) => b.addEventListener("click", () => seite(b.dataset.seite)));
 
@@ -315,6 +331,7 @@ async function neuAufbauen() {
   try { s = await sitzung(); } catch (err) { console.error(err); }
   if (!s) { location.reload(); return; }
   Object.keys(RAHMEN).forEach((n) => { RAHMEN[n].remove(); delete RAHMEN[n]; });
+  zuletztBenutzt = [];
   ausgemeldet = false;
   willkommenZu();
   kontoZeigen(s);
