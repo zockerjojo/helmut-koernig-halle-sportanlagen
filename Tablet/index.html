@@ -109,7 +109,7 @@ body{overflow:hidden}
 
 <div id="huelle" hidden>
   <header class="oben">
-    <div class="links"><img class="logo-oben" src="./bilder/logo.png?v=1796815301" alt="Dortmunder Sportstätten" width="474" height="238"><span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></div>
+    <div class="links"><img class="logo-oben" src="./bilder/logo.png?v=1796815790" alt="Dortmunder Sportstätten" width="474" height="238"><span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></div>
     <nav class="knoepfe" aria-label="Seiten">
       <button type="button" class="sym sym-e" data-seite="Elmerhaus" title="Aufgaben Elmerhaus" aria-label="Aufgaben Elmerhaus"><span aria-hidden="true">E</span></button>
       <button type="button" class="sym" data-seite="Reinigungsplan" title="Hallenreinigung" aria-label="Hallenreinigung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5v-3.5a2 2 0 0 1 2 -2h10.5l3.8 2.6a2 2 0 0 1 .7 1.5v1.4z" /> <path d="M5 18.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0" /> <path d="M16 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0" /> <path d="M10.5 20h4" /> <path d="M7.5 3.3a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0" /> <path d="M8.8 5.5v3.5h3" /> <path d="M8.8 6.5l3.7 1.2" /> <path d="M13 11l1.6 -4.5" /> <path d="M13.4 6.2h2.6" /> <path d="M6 11v-3.5" /></svg></button>
@@ -135,7 +135,7 @@ body{overflow:hidden}
 
 <section id="freischalten" class="wrap" hidden>
   <header class="kopf">
-    <img src="./bilder/logo.png?v=1796815301" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796815790" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </header>
   <h1>Tablet freischalten</h1>
@@ -183,12 +183,12 @@ body{overflow:hidden}
     </form>
   </div>
 </div>
-<script src="./js/qrcode.js?v=1796815301"></script>
+<script src="./js/qrcode.js?v=1796815790"></script>
 <script type="module">
-import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796815301";
-import { dienstKnopf } from "./js/dienst.js?v=1796815301";
-import { passwortPflicht } from "./js/passwort.js?v=1796815301";
-import { tastaturEinrichten } from "./js/tastatur.js?v=1796815301";
+import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796815790";
+import { dienstKnopf } from "./js/dienst.js?v=1796815790";
+import { passwortPflicht } from "./js/passwort.js?v=1796815790";
+import { tastaturEinrichten } from "./js/tastatur.js?v=1796815790";
 const tastatur = tastaturEinrichten();
 tastatur.anhaengen(document);
 /* Die eingebetteten Seiten bauen sich per lader.js/huelle.js neu auf (document.write),
@@ -227,7 +227,7 @@ function rahmen(name) {
   f.className = "rahmen weg";
   f.title = name;
   f.setAttribute("allow", "fullscreen; screen-wake-lock");
-  f.src = `./Tablet/${name}.html?v=1796815301`;
+  f.src = `./Tablet/${name}.html?v=1796815790`;
   f.addEventListener("load", () => { themaSetzen(dunkel(), false); try { tastatur.anhaengen(f.contentDocument); } catch (e) {} });
   $("rahmen-box").appendChild(f);
   wache(f, 0);
@@ -250,11 +250,11 @@ function wache(f, versuch) {
     try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; }
     ladenBeobachten();
     wache(f, versuch + 1);
-  }, versuch === 0 ? 12000 : 8000);
+  }, versuch === 0 ? 30000 : 20000);   /* Raspberry Pi: großzügig warten, sonst lädt eine langsame Seite immer wieder neu */
 }
 /* Raspberry Pi: höchstens so viele Seiten bleiben gleichzeitig offen. Jede offene Seite hält eine eigene
    Datenbank-Verbindung und Speicher. Die am längsten nicht benutzte wird geschlossen und beim nächsten Antippen neu geladen. */
-const MAX_OFFEN = 3;
+const MAX_OFFEN = 7;   /* alle Seiten dürfen offen bleiben; geladen wird aber nacheinander (siehe vorladen) */
 let zuletztBenutzt = [];
 function aufraeumen(aktuell) {
   zuletztBenutzt = [aktuell, ...zuletztBenutzt.filter((n) => n !== aktuell)];
@@ -299,7 +299,23 @@ function seite(name) {
 }
 /* Früher wurden alle Seiten vorab geladen. Das war für den Raspberry Pi zu viel (ruckeln, hängen).
    Jetzt lädt jede Seite erst beim ersten Antippen. */
-function vorladen() {}
+/* Nacheinander im Hintergrund vorladen: erst wenn die angezeigte Seite fertig ist, dann eine Seite nach der anderen,
+   jeweils mit Pause. So startet das Tablet ruhig, und danach ist der Wechsel sofort da. */
+let vorladTakt = null;
+function vorladen() {
+  clearTimeout(vorladTakt);
+  const naechste = () => {
+    const offen = RAHMEN[aktuell];
+    if (offen && !fertig(offen)) { vorladTakt = setTimeout(naechste, 2000); return; }
+    const fehlt = SEITEN.find((n) => !RAHMEN[n]);
+    if (!fehlt) return;
+    const f = rahmen(fehlt);
+    zuletztBenutzt.push(fehlt);
+    const warten = () => { vorladTakt = setTimeout(() => (fertig(f) || !f.isConnected ? (vorladTakt = setTimeout(naechste, 4000)) : warten()), 1500); };
+    warten();
+  };
+  vorladTakt = setTimeout(naechste, 3000);
+}
 window.hkhSeite = seite;
 /* Vollbild nur beim Wechsel der Kategorie, nicht bei jedem Antippen: so kommt man zum Neuladen aus dem Vollbild heraus */
 document.querySelectorAll("[data-seite]").forEach((b) => b.addEventListener("click", () => { vollbild(); seite(b.dataset.seite); }));
