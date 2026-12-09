@@ -212,11 +212,16 @@ export function tastaturEinrichten() {
   /* Feste Handler, damit anhaengen() mehrfach aufgerufen werden kann, ohne doppelt
      zu lauschen – und damit es nach document.write (das alle Listener entfernt, aber
      dasselbe document-Objekt behält) zuverlässig neu greift. */
-  function beiFokus(e) { if (istFeld(e.target)) zeigen(e.target); }
+  /* Die eigene Bildschirmtastatur des Raspberry (Chromium) soll nicht zusätzlich aufgehen:
+     inputmode="none" sagt dem Browser, dass die Seite selbst eine Tastatur mitbringt. */
+  function systemTastaturAus(f) {
+    try { if (f && !f.isContentEditable && f.getAttribute("inputmode") !== "none") f.setAttribute("inputmode", "none"); } catch (e) {}
+  }
+  function beiFokus(e) { if (istFeld(e.target)) { systemTastaturAus(e.target); zeigen(e.target); } }
   function beiTipp(e) {
     const t = e.target;
     if (el.contains(t)) return;
-    if (istFeld(t)) return;
+    if (istFeld(t)) { systemTastaturAus(t); return; }
     verbergen();
   }
   function anhaengen(doc) {

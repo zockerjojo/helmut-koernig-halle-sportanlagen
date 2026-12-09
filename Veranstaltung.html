@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796816742">
-<link rel="modulepreload" href="./js/leiste.js?v=1796816742">
-<link rel="modulepreload" href="./js/feier.js?v=1796816742">
-<link rel="modulepreload" href="./js/archiv.js?v=1796816742">
+<link rel="modulepreload" href="./js/zugang.js?v=1796817647">
+<link rel="modulepreload" href="./js/leiste.js?v=1796817647">
+<link rel="modulepreload" href="./js/feier.js?v=1796817647">
+<link rel="modulepreload" href="./js/archiv.js?v=1796817647">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -292,7 +292,7 @@ html.tablett #alle-zeigen{display:none !important}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796816742" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796817647" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -504,10 +504,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796816742";
-import { leisteStarten } from "./js/leiste.js?v=1796816742";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796816742";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796816742";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796817647";
+import { leisteStarten } from "./js/leiste.js?v=1796817647";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796817647";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796817647";
 
 const $ = (id) => document.getElementById(id);
 const darfAufgabe = (s, was, eigen, gemeinsam = false) => darfAufgabeBereich(s, was, eigen, gemeinsam, "veranstaltung");
@@ -993,7 +993,8 @@ const KARTE_DUNKEL = "#14201B", KARTE_ERLEDIGT = "#6B7770";
 const kartenFarbe = (e) => (istOffen(e) ? (e.person ? farbeVon(e.person) : KARTE_DUNKEL) : KARTE_ERLEDIGT);
 /* Schrift im Kreis: dunkel auf hellen Farben, hell auf dunklen. */
 const kontrast = (hex) => {
-  const text = String(hex);
+  let text = String(hex).trim();
+  if (/^#[0-9a-fA-F]{3}$/.test(text)) text = "#" + text.slice(1).split("").map((z) => z + z).join("");
   if (text.length !== 7 || !/^#[0-9a-fA-F]{6}$/.test(text)) return "#14201B";
   const n = parseInt(text.slice(1), 16);
   const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
