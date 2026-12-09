@@ -108,6 +108,8 @@ const WOERTER = {
   "Zum Ändern der Priorität ziehen": "Перетягніть, щоб змінити пріоритет",
   "Zurück auf offen": "Повернути у відкриті",
   "Zurück zur Karte": "Назад до плану",
+  "Original:": "Оригінал:",
+  "Automatisch übersetzt": "Перекладено автоматично",
   "Ändere den Titel, die Textzeilen oder die Person.": "Змініть назву або рядки тексту.",
   "Bild oder Datei": "Фото або файл",
   /* Verlauf */
@@ -231,8 +233,83 @@ function ausschalten() {
   if (document.title === WOERTER["Aufgaben Elmerhaus"]) document.title = "Aufgaben Elmerhaus";
 }
 
-/* Der Knopf schaltet zwischen Deutsch und Ukrainisch um */
-export function spracheEinrichten(knopf) {
+/* ---- Eingetippte Texte (Titel und Zeilen der Aufgaben) maschinell übersetzen ----
+   Ukrainisch an: deutsche Texte werden ukrainisch. Ukrainisch aus: ukrainische Texte werden deutsch,
+   so versteht das Personal auch, was die Reinigungsfirma geschrieben hat. Gespeichert wird immer das Original.
+   Übersetzt wird über Google Übersetzer (Ersatz: MyMemory). Ergebnisse bleiben am Tablet zwischengespeichert. */
+const KYRILLISCH = /[\u0400-\u04FF]/;
+const SPEICHER = "hkh-elmer-uebersetzt";
+let zwischen = {};
+try { zwischen = JSON.parse(localStorage.getItem(SPEICHER) || "{}") || {}; } catch (e) { zwischen = {}; }
+let speichernZeit = null;
+function zwischenSpeichern() {
+  clearTimeout(speichernZeit);
+  speichernZeit = setTimeout(() => {
+    const k = Object.keys(zwischen);
+    if (k.length > 600) k.slice(0, k.length - 600).forEach((x) => delete zwischen[x]);
+    try { localStorage.setItem(SPEICHER, JSON.stringify(zwischen)); } catch (e) {}
+  }, 1000);
+}
+const laeuft = new Map();
+let warteschlange = [], aktiv = 0, neuZeichnen = null, neuZeit = null;
+const zielSprache = (text) => (an ? (KYRILLISCH.test(text) ? null : "uk") : (KYRILLISCH.test(text) ? "de" : null));
+
+async function holen(text, ziel) {
+  try {
+    const u = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + ziel + "&dt=t&q=" + encodeURIComponent(text);
+    const r = await fetch(u);
+    if (r.ok) {
+      const j = await r.json();
+      const t = (j?.[0] ?? []).map((x) => x?.[0] ?? "").join("");
+      if (t) return t;
+    }
+  } catch (e) {}
+  try {
+    const von = ziel === "uk" ? "de" : "uk";
+    const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text.slice(0, 450)) + "&langpair=" + von + "|" + ziel);
+    if (r.ok) {
+      const j = await r.json();
+      const t = j?.responseData?.translatedText;
+      if (typeof t === "string" && t && j.responseStatus == 200) return t;
+    }
+  } catch (e) {}
+  return null;
+}
+function weiter() {
+  while (aktiv < 3 && warteschlange.length) {
+    const [schluessel, text, ziel] = warteschlange.shift();
+    aktiv++;
+    holen(text, ziel).then((t) => {
+      if (t) { zwischen[schluessel] = t; zwischenSpeichern(); }
+      else zwischen[schluessel] = zwischen[schluessel] ?? null;
+    }).finally(() => {
+      aktiv--; laeuft.delete(schluessel);
+      clearTimeout(neuZeit);
+      neuZeit = setTimeout(() => { if (neuZeichnen) neuZeichnen(); }, 120);
+      weiter();
+    });
+  }
+}
+/* Gibt die Übersetzung zurück, wenn sie schon da ist, sonst das Original (und holt sie im Hintergrund). */
+export function eingabeText(text) {
+  if (typeof text !== "string" || !text.trim()) return text;
+  const ziel = zielSprache(text);
+  if (!ziel) return text;
+  const schluessel = ziel + "|" + text;
+  if (typeof zwischen[schluessel] === "string") return zwischen[schluessel];
+  if (!(schluessel in zwischen) && !laeuft.has(schluessel)) {
+    laeuft.set(schluessel, true);
+    warteschlange.push([schluessel, text, ziel]);
+    weiter();
+  }
+  return text;
+}
+/* Ist dieser Text gerade übersetzt dargestellt? */
+export const istUebersetzt = (text) => eingabeText(text) !== text;
+
+/* Der Knopf schaltet zwischen Deutsch und Ukrainisch um. nachher() zeichnet die Seite neu. */
+export function spracheEinrichten(knopf, nachher) {
+  neuZeichnen = nachher || null;
   const zeigen = () => {
     knopf.setAttribute("aria-pressed", String(an));
     const t = an ? "Deutsch / Німецькою" : "Українською / Auf Ukrainisch";
@@ -242,11 +319,13 @@ export function spracheEinrichten(knopf) {
     an ? ausschalten() : einschalten();
     try { an ? localStorage.setItem(MERKER, "uk") : localStorage.removeItem(MERKER); } catch (e) {}
     zeigen();
+    if (neuZeichnen) neuZeichnen();
   });
   let gemerkt = null;
   try { gemerkt = localStorage.getItem(MERKER); } catch (e) {}
   if (gemerkt === "uk") einschalten();
   zeigen();
+  if (neuZeichnen) neuZeichnen();
 }
 
 export const _test = { tr };

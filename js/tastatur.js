@@ -178,13 +178,19 @@ export function tastaturEinrichten() {
     }
   });
 
-  let platzZeit = null;
+  let platzZeit = null, platzDoc = null;
   function zeigen(feld) {
     zielFeld = feld;
     if (!el.classList.contains("an")) { lage = "abc"; shift = false; shiftLock = false; zeichnen(); }
     el.classList.add("an");
     /* Fenster der Hülle (z. B. Anmelden) rutschen nach oben, damit die Tastatur nichts verdeckt */
-    requestAnimationFrame(() => document.documentElement.style.setProperty("--hkh-tastatur", el.offsetHeight + "px"));
+    platzDoc = feld.ownerDocument && feld.ownerDocument !== document ? feld.ownerDocument : null;
+    requestAnimationFrame(() => {
+      const h = el.offsetHeight + "px";
+      document.documentElement.style.setProperty("--hkh-tastatur", h);
+      /* Auch die Seite im Rahmen weiß, wie hoch die Tastatur ist, und rückt ihr Formular darüber */
+      try { if (platzDoc) platzDoc.documentElement.style.setProperty("--hkh-tastatur", h); } catch (e) {}
+    });
     /* Feld in den sichtbaren Bereich oberhalb der Tastatur holen */
     setTimeout(() => {
       try { feld.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
@@ -194,7 +200,12 @@ export function tastaturEinrichten() {
     el.classList.remove("an");
     /* Erst nach dem Antippen zurücksetzen: sonst rutscht der angetippte Knopf weg, bevor der Klick ankommt */
     clearTimeout(platzZeit);
-    platzZeit = setTimeout(() => { if (!el.classList.contains("an")) document.documentElement.style.removeProperty("--hkh-tastatur"); }, 400);
+    const d = platzDoc;
+    platzZeit = setTimeout(() => {
+      if (el.classList.contains("an")) return;
+      document.documentElement.style.removeProperty("--hkh-tastatur");
+      try { if (d) d.documentElement.style.removeProperty("--hkh-tastatur"); } catch (e) {}
+    }, 400);
     zielFeld = null;
   }
 

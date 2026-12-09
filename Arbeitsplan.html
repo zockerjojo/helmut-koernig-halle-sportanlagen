@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796811381">
-<link rel="modulepreload" href="./js/leiste.js?v=1796811381">
-<link rel="modulepreload" href="./js/feier.js?v=1796811381">
-<link rel="modulepreload" href="./js/archiv.js?v=1796811381">
+<link rel="modulepreload" href="./js/zugang.js?v=1796813144">
+<link rel="modulepreload" href="./js/leiste.js?v=1796813144">
+<link rel="modulepreload" href="./js/feier.js?v=1796813144">
+<link rel="modulepreload" href="./js/archiv.js?v=1796813144">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -197,7 +197,7 @@ li.inarbeit .abzeichen{border:2px solid #F2B705}
 .listen-kopf{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px}
 html.tablett #alle-zeigen{display:none !important}
 /* Elmerhaus: ohne Mitarbeiter */
-html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#f-personen), html.elmer #f-frage, html.elmer #f-hinweis, html.elmer #filter-knopf, html.elmer #filter-tafel, html.elmer #z-andere, html.elmer #d-wer, html.elmer .hkh-leiste{display:none !important}
+html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#f-personen), html.elmer #f-frage, html.elmer #f-hinweis, html.elmer #filter-knopf, html.elmer #filter-tafel, html.elmer #z-andere, html.elmer #d-wer, html.elmer .hkh-leiste{display:none !important}
 @media print{#alle-zeigen{display:none !important}}
 #alle-liste .zeile, #erledigt-liste .zeile, #geloescht-liste .zeile{flex:1 1 auto}
 #erledigt-liste li, #geloescht-liste li{align-items:center}
@@ -277,7 +277,7 @@ html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#f-personen), html.elmer #
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796811381" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796813144" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -365,6 +365,7 @@ html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#f-personen), html.elmer #
       <div class="kopfzeile">
         <p class="obertitel" id="d-art">Aufgabe</p>
         <h2 id="d-titel">—</h2>
+        <p class="muted" id="d-original" hidden><span>Original:</span> <span id="d-original-text" data-nicht-uebersetzen></span></p>
         <p class="muted" id="d-wer">—</p>
       </div>
       <div class="zeilen-ansicht" id="d-zeilen" hidden></div>
@@ -473,11 +474,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796811381";
-import { leisteStarten } from "./js/leiste.js?v=1796811381";
-import { spracheEinrichten } from "./js/uebersetzen.js?v=1796811381";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796811381";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796811381";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796813144";
+import { leisteStarten } from "./js/leiste.js?v=1796813144";
+import { spracheEinrichten, eingabeText } from "./js/uebersetzen.js?v=1796813144";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796813144";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796813144";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -488,6 +489,9 @@ let PERSONEN = [], NAMEN_ROH = {};
 /* Der Plan: Ebene -4 aus dem Fluchtwegeplan, ohne Fluchtzeichen, rote Linien und Feuermelder.
    Der Rand um das Gebäude gehört dazu, damit man auch draußen etwas eintragen kann. */
 const PLAN = { x: 30.6, y: 23, w: 793, h: 525.1 };
+/* Am Tablet (großer Bildschirm) füllt der Plan die Fläche: eingepasst wird nur der Teil mit Gebäude und Gelände, ohne leeren Rand. */
+const AM_TABLET = /^\/Tablett?(\/|$)/.test(location.pathname);
+const PASSEN = AM_TABLET ? { x: 82, y: 60, w: 712, h: 462 } : PLAN;
 /* Symbol zum Verschieben: sechs Punkte. */
 const GRIFF_SVG = '<svg viewBox="0 0 12 18" aria-hidden="true" focusable="false"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="3" cy="15" r="1.7"/><circle cx="9" cy="15" r="1.7"/></svg>';
 
@@ -564,7 +568,11 @@ function elmerStarten(si) {
   document.title = "Aufgaben Elmerhaus";
   document.querySelectorAll("h1").forEach((h) => { h.textContent = "Aufgaben Elmerhaus"; });
   $("sprache-knopf").hidden = false;
-  spracheEinrichten($("sprache-knopf"));
+  spracheEinrichten($("sprache-knopf"), () => {
+    alleZeichnen(); zeichnePlan();
+    const e = S.gewaehlt && S.tafel === "detail" ? S.eintraege[S.gewaehlt] : null;
+    if (e) { detailTitel(e); if ((e.zeilen ?? []).some((z) => z.art !== "anhang")) zeilenAnsichtZeichnen(e); }
+  });
   ICH = { uid: si.uid, bid: "", istAdmin: true, name: "Elmerhaus", farbe: "#17694B", rechte: {}, elmer: true };
   S.ich = "Elmerhaus";
   ALS = "";
@@ -710,7 +718,7 @@ const neu = (name, werte) => { const el = document.createElementNS(NS, name); fo
 const leeren = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 
 /* ---- Ansicht: Zoom und Verschieben ---- */
-const V = { z: 1, cx: PLAN.x + PLAN.w / 2, cy: PLAN.y + PLAN.h / 2 };
+const V = { z: 1, cx: PASSEN.x + PASSEN.w / 2, cy: PASSEN.y + PASSEN.h / 2 };
 const klemm = (w, min, max) => Math.min(max, Math.max(min, w));
 /* Wie beim Reinigungsplan: Herauszoomen geht nur, bis der ganze Plan zu sehen ist, und verschieben
    lässt sich die Karte nur bis zum Rand des Plans. Liegt ein Eintrag außerhalb des Plans, zählt der
@@ -732,14 +740,18 @@ function kartenGrenzen() {
 function ansichtSetzen() {
   const r = svg.getBoundingClientRect();
   if (r.width < 2 || r.height < 2) return;
-  const ca = r.width / r.height, wa = PLAN.w / PLAN.h;
+  const ca = r.width / r.height, wa = PASSEN.w / PASSEN.h;
   let bw, bh;
-  if (ca > wa) { bh = PLAN.h * 1.03; bw = bh * ca; } else { bw = PLAN.w * 1.03; bh = bw / ca; }
+  if (ca > wa) { bh = PASSEN.h * 1.03; bw = bh * ca; } else { bw = PASSEN.w * 1.03; bh = bw / ca; }
   V.z = klemm(V.z, ZOOM_MIN, ZOOM_MAX);
   const w = bw / V.z, h = bh / V.z;
   const g = kartenGrenzen();
-  V.cx = w >= g.x1 - g.x0 ? (g.x0 + g.x1) / 2 : klemm(V.cx, g.x0 + w / 2 - RAND, g.x1 - w / 2 + RAND);
-  V.cy = h >= g.y1 - g.y0 ? (g.y0 + g.y1) / 2 : klemm(V.cy, g.y0 + h / 2 - RAND, g.y1 - h / 2 + RAND);
+  /* Ganzer Plan (Zoom 1): mittig. Sonst innerhalb der Grenzen verschieben. */
+  if (AM_TABLET && V.z <= 1) { V.cx = PASSEN.x + PASSEN.w / 2; V.cy = PASSEN.y + PASSEN.h / 2; }
+  else {
+    V.cx = w >= g.x1 - g.x0 ? (g.x0 + g.x1) / 2 : klemm(V.cx, g.x0 + w / 2 - RAND, g.x1 - w / 2 + RAND);
+    V.cy = h >= g.y1 - g.y0 ? (g.y0 + g.y1) / 2 : klemm(V.cy, g.y0 + h / 2 - RAND, g.y1 - h / 2 + RAND);
+  }
   sicht = { x: V.cx - w / 2, y: V.cy - h / 2, w: w, h: h };
   svg.setAttribute("viewBox", `${sicht.x.toFixed(2)} ${sicht.y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
 }
@@ -783,7 +795,7 @@ $("z-erledigt").addEventListener("click", () => {
   $("z-erledigt").setAttribute("aria-pressed", String(S.zeigeErledigt));
   zeichnePlan();
 });
-$("z-ganz").addEventListener("click", () => { V.z = 1; V.cx = PLAN.x + PLAN.w / 2; V.cy = PLAN.y + PLAN.h / 2; ansichtSetzen(); zeichnePlan(); });
+$("z-ganz").addEventListener("click", () => { V.z = 1; V.cx = PASSEN.x + PASSEN.w / 2; V.cy = PASSEN.y + PASSEN.h / 2; ansichtSetzen(); zeichnePlan(); });
 
 /* ---- Etage ---- */
 /* Halle und Außenbereich liegen deckungsgleich übereinander. Beim Umschalten
@@ -958,6 +970,10 @@ const istPfeil = (e) => e.art === "pfeil";
 const istOffen = (e) => e.status !== "erledigt";
 /* Der Titel ist die Aufgabe selbst. Die Textzeilen stehen nur in der Ansicht und im Formular. */
 const titelVon = (e) => e.text;
+/* Anzeige eingetippter Texte: im Elmerhaus übersetzt (Ukrainisch an: ins Ukrainische, sonst Ukrainisches ins Deutsche).
+   In die Datenbank und den Verlauf kommt immer das Original. */
+const zeige = (t) => (ELMER ? eingabeText(t) : t);
+const titelZeige = (e) => zeige(titelVon(e));
 /* Wann die Aufgabe in Bearbeitung gesetzt und wann sie erledigt wurde. */
 const zeitenVon = (e) => [
   e.bearbeitetAm ? `in Bearbeitung seit ${zeitText(e.bearbeitetAm)}` : null,
@@ -1075,7 +1091,7 @@ function zeichnePlan() {
     if (schatten) { schatten.setAttribute("dy", 1 * p); schatten.setAttribute("stdDeviation", 1.2 * p); }
     const belegt = [];
     alle.forEach((e) => {
-      etikettZeichnen(istPfeil(e) ? e.x1 : e.x, istPfeil(e) ? e.y1 : e.y, titelVon(e), p, belegt);
+      etikettZeichnen(istPfeil(e) ? e.x1 : e.x, istPfeil(e) ? e.y1 : e.y, titelZeige(e), p, belegt);
     });
   }
   if (S.start) {
@@ -1220,6 +1236,12 @@ function tafelZeigen(welche) {
   map.classList.toggle("setzen", welche !== "formular" && welche !== "verlauf" && S.modus !== "ansehen");
 }
 
+function detailTitel(e) {
+  const t = titelZeige(e);
+  $("d-titel").textContent = t;
+  $("d-original").hidden = t === titelVon(e);
+  $("d-original-text").textContent = titelVon(e);
+}
 /* Nur lesen: Titel, Textzeilen und Stand. Bearbeiten geht erst über den Knopf „Bearbeiten“. */
 function waehle(id) {
   const e = S.eintraege[id];
@@ -1228,7 +1250,7 @@ function waehle(id) {
   S.entwurf = null; S.start = null; S.bearbeiten = null;
   $("d-rueckfrage").hidden = true;
   $("d-art").textContent = istPfeil(e) ? "Pfeil" : "Aufgabe";
-  $("d-titel").textContent = titelVon(e);
+  detailTitel(e);
   const nr = nummerVon(id);
   $("d-wer").textContent = untertitelVon(e) + (nr ? ` · Prio ${nr}` : "");
   const erlText = istOffen(e) ? "Als erledigt markieren" : "Wieder öffnen";
@@ -1264,8 +1286,8 @@ $("d-schliessen").addEventListener("click", abwaehlen);
 function zeilenAnsichtZeichnen(e) {
   const zeilen = e.zeilen ?? [];
   $("d-zeilen").innerHTML = zeilen.map((z) => {
-    const titel = z.titel ? `<p class="zeile-titel">${esc(z.titel)}</p>` : "";
-    if (z.art !== "anhang") return `<div class="zeile-block">${titel}<div class="zeile-text">${formatiert(z.text)}</div></div>`;
+    const titel = z.titel ? `<p class="zeile-titel">${esc(zeige(z.titel))}</p>` : "";
+    if (z.art !== "anhang") return `<div class="zeile-block">${titel}<div class="zeile-text">${formatiert(zeige(z.text))}</div></div>`;
     if (istBild(z.typ)) {
       return `<div class="zeile-block">${titel}<button class="anhang-bild" type="button" data-bild="${esc(z.anhang)}" data-titel="${esc(z.titel || z.name)}" aria-label="Bild groß ansehen"><span class="anhang-laedt">Bild wird geladen …</span></button></div>`;
     }
@@ -2020,7 +2042,7 @@ function zeileHtml(e, nr, mitGriff) {
     ? `<button class="griff" type="button" data-griff="${esc(e.id)}" aria-label="Priorität ändern: nach oben oder unten ziehen" title="Zum Ändern der Priorität ziehen">${GRIFF_SVG}</button>`
     : `<span class="griff-platz" aria-hidden="true"></span>`;
   const inArbeit = istOffen(e) && e.status === "bearbeitung";
-  return `<li class="${istOffen(e) ? "offen" : "erledigt"}${inArbeit ? " inarbeit" : ""}" data-id="${esc(e.id)}">${griff}<span class="abzeichen" style="background:${farbe}; color:${kontrast(farbe)}">${nr ?? ""}</span><span class="zeile"><button class="textknopf" type="button" data-zeigen="${esc(e.id)}" style="text-align:left; color:var(--ink); min-height:auto">${esc(titelVon(e))}</button><span class="wann">${inArbeit ? `<span class="inarbeit-marke" title="In Bearbeitung">${BEARB_SVG}</span>` : ""}${esc(untertitelVon(e))}${(e.zeilen ?? []).some((z) => z.art === "anhang") ? `<span class="anhang-marke" title="Mit Anhang" aria-label="Mit Anhang"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" /></svg></span>` : ""}</span></span></li>`;
+  return `<li class="${istOffen(e) ? "offen" : "erledigt"}${inArbeit ? " inarbeit" : ""}" data-id="${esc(e.id)}">${griff}<span class="abzeichen" style="background:${farbe}; color:${kontrast(farbe)}">${nr ?? ""}</span><span class="zeile"><button class="textknopf" type="button" data-zeigen="${esc(e.id)}" style="text-align:left; color:var(--ink); min-height:auto">${esc(titelZeige(e))}</button><span class="wann">${inArbeit ? `<span class="inarbeit-marke" title="In Bearbeitung">${BEARB_SVG}</span>` : ""}${esc(untertitelVon(e))}${(e.zeilen ?? []).some((z) => z.art === "anhang") ? `<span class="anhang-marke" title="Mit Anhang" aria-label="Mit Anhang"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" /></svg></span>` : ""}</span></span></li>`;
 }
 /* Offene Aufgaben nach Prio. Erledigte stehen im eigenen Kasten, neueste zuerst. */
 function alleZeichnen() {
@@ -2067,7 +2089,7 @@ function geloeschtZeichnen() {
   $("geloescht-liste").innerHTML = kopien.map((e) => {
     const geloeschtAm = S.geloeschtRoh[e.id]?.geloescht;
     const frist = typeof geloeschtAm === "number" ? ` · endgültig am ${datumText(endetAm(geloeschtAm))}` : "";
-    return `<li><span class="farbe" style="background:${farbeVon(e.person)}"></span><span class="zeile"><span>${esc(titelVon(e))}</span><span class="wann">gelöscht ${esc(zeitText(geloeschtAm))}${esc(frist)}</span></span></li>`;
+    return `<li><span class="farbe" style="background:${farbeVon(e.person)}"></span><span class="zeile"><span>${esc(titelZeige(e))}</span><span class="wann">gelöscht ${esc(zeitText(geloeschtAm))}${esc(frist)}</span></span></li>`;
   }).join("");
   $("geloescht-leer").hidden = kopien.length > 0;
   $("geloescht-zahl").textContent = kopien.length ? `(${kopien.length})` : "";
@@ -2126,7 +2148,7 @@ function archivZeichnen() {
     .sort((a, b) => (b.erledigtAm ?? b.ts) - (a.erledigtAm ?? a.ts));
   $("archiv-liste").innerHTML = liste.map((e) => {
     const wer = e.personen?.length ? e.personen.join(", ") : (ELMER ? "" : "für alle");
-    return `<li><span class="farbe" style="background:${farbeVon(e.person)}"></span><span class="zeile"><span>${esc(titelVon(e))}</span><span class="wann">${wer ? esc(wer) + " · " : ""}erledigt am ${esc(datumText(e.erledigtAm))}</span></span></li>`;
+    return `<li><span class="farbe" style="background:${farbeVon(e.person)}"></span><span class="zeile"><span>${esc(titelZeige(e))}</span><span class="wann">${wer ? esc(wer) + " · " : ""}erledigt am ${esc(datumText(e.erledigtAm))}</span></span></li>`;
   }).join("");
   /* Leer ist das Archiv, wenn keine Jahre übrig sind oder der gewählte Monat unter der Auswahl leer ist. */
   const leer = jahre.length === 0 || (monatOffen && liste.length === 0);

@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796811381">
-<link rel="modulepreload" href="./js/leiste.js?v=1796811381">
-<link rel="modulepreload" href="./js/feier.js?v=1796811381">
-<link rel="modulepreload" href="./js/archiv.js?v=1796811381">
+<link rel="modulepreload" href="./js/zugang.js?v=1796813144">
+<link rel="modulepreload" href="./js/leiste.js?v=1796813144">
+<link rel="modulepreload" href="./js/feier.js?v=1796813144">
+<link rel="modulepreload" href="./js/archiv.js?v=1796813144">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -292,7 +292,7 @@ html.tablett #alle-zeigen{display:none !important}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796811381" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796813144" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -504,10 +504,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796811381";
-import { leisteStarten } from "./js/leiste.js?v=1796811381";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796811381";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796811381";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796813144";
+import { leisteStarten } from "./js/leiste.js?v=1796813144";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796813144";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796813144";
 
 const $ = (id) => document.getElementById(id);
 const darfAufgabe = (s, was, eigen, gemeinsam = false) => darfAufgabeBereich(s, was, eigen, gemeinsam, "veranstaltung");
@@ -519,6 +519,9 @@ let PERSONEN = [], NAMEN_ROH = {};
 /* Der Plan: Ebene -4 aus dem Fluchtwegeplan, ohne Fluchtzeichen, rote Linien und Feuermelder.
    Der Rand um das Gebäude gehört dazu, damit man auch draußen etwas eintragen kann. */
 const PLAN = { x: 30.6, y: 23, w: 793, h: 525.1 };
+/* Am Tablet (großer Bildschirm) füllt der Plan die Fläche: eingepasst wird nur der Teil mit Gebäude und Gelände, ohne leeren Rand. */
+const AM_TABLET = /^\/Tablett?(\/|$)/.test(location.pathname);
+const PASSEN = AM_TABLET ? { x: 82, y: 60, w: 712, h: 462 } : PLAN;
 /* Symbol zum Verschieben: sechs Punkte. */
 const GRIFF_SVG = '<svg viewBox="0 0 12 18" aria-hidden="true" focusable="false"><circle cx="3" cy="3" r="1.7"/><circle cx="9" cy="3" r="1.7"/><circle cx="3" cy="9" r="1.7"/><circle cx="9" cy="9" r="1.7"/><circle cx="3" cy="15" r="1.7"/><circle cx="9" cy="15" r="1.7"/></svg>';
 
@@ -721,7 +724,7 @@ const neu = (name, werte) => { const el = document.createElementNS(NS, name); fo
 const leeren = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 
 /* ---- Ansicht: Zoom und Verschieben ---- */
-const V = { z: 1, cx: PLAN.x + PLAN.w / 2, cy: PLAN.y + PLAN.h / 2 };
+const V = { z: 1, cx: PASSEN.x + PASSEN.w / 2, cy: PASSEN.y + PASSEN.h / 2 };
 const klemm = (w, min, max) => Math.min(max, Math.max(min, w));
 /* Wie beim Reinigungsplan: Herauszoomen geht nur, bis der ganze Plan zu sehen ist, und verschieben
    lässt sich die Karte nur bis zum Rand des Plans. Liegt ein Eintrag außerhalb des Plans, zählt der
@@ -743,14 +746,18 @@ function kartenGrenzen() {
 function ansichtSetzen() {
   const r = svg.getBoundingClientRect();
   if (r.width < 2 || r.height < 2) return;
-  const ca = r.width / r.height, wa = PLAN.w / PLAN.h;
+  const ca = r.width / r.height, wa = PASSEN.w / PASSEN.h;
   let bw, bh;
-  if (ca > wa) { bh = PLAN.h * 1.03; bw = bh * ca; } else { bw = PLAN.w * 1.03; bh = bw / ca; }
+  if (ca > wa) { bh = PASSEN.h * 1.03; bw = bh * ca; } else { bw = PASSEN.w * 1.03; bh = bw / ca; }
   V.z = klemm(V.z, ZOOM_MIN, ZOOM_MAX);
   const w = bw / V.z, h = bh / V.z;
   const g = kartenGrenzen();
-  V.cx = w >= g.x1 - g.x0 ? (g.x0 + g.x1) / 2 : klemm(V.cx, g.x0 + w / 2 - RAND, g.x1 - w / 2 + RAND);
-  V.cy = h >= g.y1 - g.y0 ? (g.y0 + g.y1) / 2 : klemm(V.cy, g.y0 + h / 2 - RAND, g.y1 - h / 2 + RAND);
+  /* Ganzer Plan (Zoom 1): mittig. Sonst innerhalb der Grenzen verschieben. */
+  if (AM_TABLET && V.z <= 1) { V.cx = PASSEN.x + PASSEN.w / 2; V.cy = PASSEN.y + PASSEN.h / 2; }
+  else {
+    V.cx = w >= g.x1 - g.x0 ? (g.x0 + g.x1) / 2 : klemm(V.cx, g.x0 + w / 2 - RAND, g.x1 - w / 2 + RAND);
+    V.cy = h >= g.y1 - g.y0 ? (g.y0 + g.y1) / 2 : klemm(V.cy, g.y0 + h / 2 - RAND, g.y1 - h / 2 + RAND);
+  }
   sicht = { x: V.cx - w / 2, y: V.cy - h / 2, w: w, h: h };
   svg.setAttribute("viewBox", `${sicht.x.toFixed(2)} ${sicht.y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
 }
@@ -794,7 +801,7 @@ $("z-erledigt").addEventListener("click", () => {
   $("z-erledigt").setAttribute("aria-pressed", String(S.zeigeErledigt));
   zeichnePlan();
 });
-$("z-ganz").addEventListener("click", () => { V.z = 1; V.cx = PLAN.x + PLAN.w / 2; V.cy = PLAN.y + PLAN.h / 2; ansichtSetzen(); zeichnePlan(); });
+$("z-ganz").addEventListener("click", () => { V.z = 1; V.cx = PASSEN.x + PASSEN.w / 2; V.cy = PASSEN.y + PASSEN.h / 2; ansichtSetzen(); zeichnePlan(); });
 
 /* ---- Etage ---- */
 /* Halle und Außenbereich liegen deckungsgleich übereinander. Beim Umschalten

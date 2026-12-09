@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796811381">
-<link rel="modulepreload" href="./js/leiste.js?v=1796811381">
-<link rel="modulepreload" href="./js/dienst.js?v=1796811381">
+<link rel="modulepreload" href="./js/zugang.js?v=1796813144">
+<link rel="modulepreload" href="./js/leiste.js?v=1796813144">
+<link rel="modulepreload" href="./js/dienst.js?v=1796813144">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -225,7 +225,7 @@ table.az{border-collapse:separate; border-spacing:0; width:100%; font-size:14px;
 <div class="wrap">
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796811381" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796813144" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -319,9 +319,9 @@ table.az{border-collapse:separate; border-spacing:0; width:100%; font-size:14px;
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796811381";
-import { leisteStarten } from "./js/leiste.js?v=1796811381";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796811381";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796813144";
+import { leisteStarten } from "./js/leiste.js?v=1796813144";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796813144";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -350,8 +350,9 @@ function zeigeBereich(angemeldet) {
 }
 
 let ICH = null, DARF_AENDERN = false, DARF_AUSTRAGEN = false, KAL_ALLE = false;
-/* Tabelle aller Mitarbeiter: nur wer alle Kalender sehen darf (auch am Tablet, wenn so jemand angemeldet ist) */
-let TAB_ALLE = false, ansicht = "kalender";
+/* Tabelle: alle Mitarbeiter nur in der Personal-Version und nur mit dem Recht, alle Kalender zu sehen.
+   Am Tablet immer nur die angemeldete Person selbst, egal mit welchen Rechten, und dort ohne Drucken. */
+let TAB_AN = false, TAB_ALLE = false, ansicht = "kalender";
 try { if (localStorage.getItem("hkh-az-ansicht") === "tabelle") ansicht = "tabelle"; } catch (e) {}
 let markiert = "";   // ohne „Kalender aller sehen“: die zum Austragen angetippte Person
 let NAMEN = {}, AKTIV = {}, STATUS = {};
@@ -377,7 +378,9 @@ async function starten() {
   DARF_AENDERN = s.istAdmin || darfZusatz(s, "arbeitszeit", "bearbeiten");
   DARF_AUSTRAGEN = DARF_AENDERN || darfZusatz(s, "arbeitszeit", "austragen");
   KAL_ALLE = DARF_AENDERN || darfZusatz(s, "arbeitszeit", "alleSehen");
-  TAB_ALLE = !s.tablett && KAL_ALLE;
+  const amTablett = TABLETT || s.tablett;
+  TAB_ALLE = !amTablett && KAL_ALLE;
+  TAB_AN = TAB_ALLE || (!s.tablett && !!s.bid);
   /* Am Tablet nur ansehen: wer im Dienst ist, mit Anmeldung dazu der eigene Kalender. Nichts ändern, niemanden austragen. */
   if (TABLETT || s.tablett) { DARF_AENDERN = DARF_AUSTRAGEN = KAL_ALLE = false; document.documentElement.classList.add("nur-ansehen"); }
   zeigeBereich(true);
@@ -387,8 +390,8 @@ async function starten() {
     + (DARF_AUSTRAGEN ? " Wer im Dienst ist, lässt sich nach dem Antippen austragen." : "")).trim();
   $("leute-hinweis").hidden = !$("leute-hinweis").textContent;
   if (!KAL_ALLE) { gewaehlt = s.tablett ? "" : (s.bid || ""); eintraegeHoeren(); }
-  $("ansicht").hidden = !TAB_ALLE;
-  if (!TAB_ALLE) ansicht = "kalender";
+  $("ansicht").hidden = !TAB_AN;
+  if (!TAB_AN) ansicht = "kalender";
   ansichtSetzen();
   NAMEN = await namen();
   onValue(ref(db, "namen"), (sn) => { NAMEN = sn.val() ?? {}; leuteZeichnen(); kalenderZeichnen(); }, () => {});
@@ -551,7 +554,7 @@ function eintraegeHoeren() {
 }
 const dauerVon = (e) => Math.max(0, (e.ende ?? Date.now()) - e.beginn);
 function kalenderZeichnen() {
-  if (!gewaehlt || (ansicht === "tabelle" && TAB_ALLE)) return;
+  if (!gewaehlt || (ansicht === "tabelle" && TAB_AN)) return;
   const name = NAMEN[gewaehlt]?.name || "Unbekannt";
   $("kal-titel").textContent = `Kalender von ${name}`;
   $("monat-name").textContent = `${MONATE[monat.getMonth()]} ${monat.getFullYear()}`;
@@ -598,26 +601,32 @@ $("vor").addEventListener("click", () => { monat = new Date(monat.getFullYear(),
 /* ---- Tabellenansicht: Tage untereinander, Mitarbeiter nebeneinander (HKH und ESZ getrennt) ---- */
 let tabDaten = {}, tabAbos = {};
 function ansichtSetzen() {
-  const tab = ansicht === "tabelle" && TAB_ALLE;
+  const tab = ansicht === "tabelle" && TAB_AN;
   document.querySelectorAll("#ansicht [data-ansicht]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ansicht === (tab ? "tabelle" : "kalender"))));
   $("kalender-karte").classList.toggle("als-tabelle", tab);
   $("tabelle-bereich").hidden = !tab;
-  $("drucken").hidden = !tab;
+  $("drucken").hidden = !tab || TABLETT || !!ICH?.tablett;
   if (tab) { $("kalender-karte").hidden = false; tabelleNeu(); }
   else { tabelleWeg(); $("kalender-karte").hidden = !gewaehlt; kalenderZeichnen(); }
 }
+/* Wer in der Tabelle steht: mit Recht (nur Personal-Version) alle, sonst nur man selbst */
+function tabLeute() {
+  if (TAB_ALLE) return personen();
+  if (!ICH?.bid) return [];
+  return [{ bid: ICH.bid, name: NAMEN[ICH.bid]?.name || ICH.name || "Ich", farbe: NAMEN[ICH.bid]?.farbe || ICH.farbe || "#55635C" }];
+}
 function tabelleWeg() { Object.values(tabAbos).forEach((ab) => ab()); tabAbos = {}; tabDaten = {}; }
 function tabelleNeu() {
-  if (ansicht !== "tabelle" || !TAB_ALLE) return;
+  if (ansicht !== "tabelle" || !TAB_AN) return;
   tabelleWeg();
   tabelleAbgleichen();
   tabelleZeichnen();
 }
 /* Für jede Person mit Zeiterfassung einmal die Einträge dieses Monats hören */
 function tabelleAbgleichen() {
-  if (ansicht !== "tabelle" || !TAB_ALLE) return;
+  if (ansicht !== "tabelle" || !TAB_AN) return;
   const [a, e] = monatsGrenzen();
-  for (const p of personen()) {
+  for (const p of tabLeute()) {
     if (tabAbos[p.bid]) continue;
     const bid = p.bid;
     const q = query(ref(db, `arbeitszeit/eintraege/${bid}`), orderByChild("beginn"), startAt(a - 24 * 3600 * 1000), endAt(e - 1));
@@ -625,15 +634,15 @@ function tabelleAbgleichen() {
   }
 }
 function tabelleZeichnen() {
-  if (ansicht !== "tabelle" || !TAB_ALLE) return;
+  if (ansicht !== "tabelle" || !TAB_AN) return;
   const [a, e] = monatsGrenzen();
   const monatText = `${MONATE[monat.getMonth()]} ${monat.getFullYear()}`;
-  $("kal-titel").textContent = "Arbeitszeiten aller Mitarbeiter";
+  $("kal-titel").textContent = TAB_ALLE ? "Arbeitszeiten aller Mitarbeiter" : `Arbeitszeiten von ${ICH?.name || ""}`;
   $("monat-name").textContent = monatText;
   $("druck-titel").textContent = `Arbeitszeiten ${monatText}`;
   const tage = new Date(monat.getFullYear(), monat.getMonth() + 1, 0).getDate();
   const heute = tagSchluessel(Date.now());
-  const leute = personen();
+  const leute = tabLeute();
   /* pro Person und Tag die Dienste dieses Monats */
   const proTag = {}, summe = {};
   for (const p of leute) {
@@ -671,7 +680,7 @@ $("ansicht").addEventListener("click", (e) => {
   try { localStorage.setItem("hkh-az-ansicht", ansicht); } catch (x) {}
   ansichtSetzen();
 });
-$("drucken").addEventListener("click", () => window.print());
+$("drucken").addEventListener("click", () => { if (!TABLETT && !ICH?.tablett) window.print(); });
 
 /* ---- Ändern, nachtragen, löschen ---- */
 let bearb = null;   // { id, neu }

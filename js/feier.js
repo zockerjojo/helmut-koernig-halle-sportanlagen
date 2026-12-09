@@ -223,7 +223,10 @@ export function feierSpielen(roh) {
   stilEinmal();
   if (lauf) lauf();
 
-  const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Am Tablet (Raspberry Pi) immer die ruhige Fassung: nur der Schriftzug blendet ein, ohne Konfetti und Feuerwerk.
+     Die vollen Effekte ruckeln dort zu stark. */
+  const amTablett = /^\/Tablett?(\/|$)/.test(location.pathname) || globalThis.HKH_TABLETT === true;
+  const ruhig = amTablett || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dauer = ruhig ? DAUER_RUHIG : DAUER;
   const satz = zufallsText(konfig.texte);
   const effekte = konfig.effekte;
