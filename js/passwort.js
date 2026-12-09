@@ -5,7 +5,7 @@
 
    Damit zwei Leute nie dasselbe Passwort haben (die Anmeldung sucht nur nach dem Passwort),
    gibt es unter passwoerter/<Prüfsumme> einen Eintrag pro vergebenem Passwort. */
-import { db, ref, get, update, anmelden, abmelden } from "./zugang.js?v=1796819329";
+import { db, ref, get, update, anmelden, abmelden } from "./zugang.js?v=1796821913";
 
 export async function pruefsumme(code) {
   const daten = new TextEncoder().encode(String(code).trim().toLowerCase());
@@ -15,7 +15,7 @@ export async function pruefsumme(code) {
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const CSS = `
-.hkh-pw-schleier{position:fixed; inset:0; z-index:2147483000; display:flex; align-items:flex-start; justify-content:center; padding:max(48px, 8vh) 16px 16px; overflow:auto;
+.hkh-pw-schleier{position:fixed; inset:0; z-index:2147482000; display:flex; align-items:flex-start; justify-content:center; padding:max(48px, 8vh) 16px calc(16px + var(--hkh-tastatur, 0px)); overflow:auto;
   background:rgba(10,16,14,.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); font-family:var(--body, "Barlow", system-ui, sans-serif)}
 .hkh-pw-fenster{width:100%; max-width:420px; display:flex; flex-direction:column; gap:14px; padding:22px 20px; border-radius:18px;
   background:var(--panel, #FFFFFF); color:var(--ink, #12201A); border:1px solid var(--line, #C9D3CE); box-shadow:0 18px 48px rgba(0,0,0,.35)}
