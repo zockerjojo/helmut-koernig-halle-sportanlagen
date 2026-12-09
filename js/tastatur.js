@@ -31,26 +31,26 @@ const ZEICHEN = [
 ];
 
 const STIL = `
-.hkh-tastatur{position:fixed; left:0; right:0; bottom:0; z-index:2147483000;
+.hkh-tastatur{--k:min(58px, calc((100vw - 96px) / 11.8)); position:fixed; left:0; right:0; bottom:0; z-index:2147483000;
   background:var(--panel,#f7f9f7); border-top:1px solid var(--line,#c3ccc6);
-  box-shadow:0 -10px 30px rgba(0,0,0,.22); padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 30px rgba(0,0,0,.22); padding:6px 8px calc(6px + env(safe-area-inset-bottom));
   display:none; user-select:none; -webkit-user-select:none; touch-action:manipulation;
   font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
 .hkh-tastatur.an{display:block}
 .hkh-tastatur .reihe{display:flex; gap:6px; justify-content:center; margin:6px 0}
-.hkh-tastatur button{flex:1 1 0; min-width:0; height:52px; border-radius:10px;
+.hkh-tastatur button{flex:0 0 var(--k); width:var(--k); min-width:0; height:var(--k); border-radius:10px;
   border:1px solid var(--line,#c3ccc6); background:var(--bg,#e9edea); color:var(--ink,#14201b);
-  font:600 20px inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+  font:600 calc(var(--k) * .38) inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
   padding:0 4px; -webkit-tap-highlight-color:transparent}
 .hkh-tastatur button:active{background:var(--accent,#17694b); border-color:var(--accent,#17694b); color:var(--on-accent,#fff)}
-.hkh-tastatur button.breit{flex-grow:1.6}
-.hkh-tastatur button.space{flex-grow:5}
+.hkh-tastatur button.breit{flex-basis:calc(var(--k) * 1.5); width:calc(var(--k) * 1.5)}
+.hkh-tastatur button.space{flex-basis:calc(var(--k) * 5); width:calc(var(--k) * 5)}
 .hkh-tastatur button.tat{background:var(--panel,#f7f9f7)}
 .hkh-tastatur button.aktiv{background:var(--accent,#17694b); border-color:var(--accent,#17694b); color:var(--on-accent,#fff)}
-.hkh-tastatur button.enter{background:var(--accent,#17694b); border-color:var(--accent,#17694b); color:var(--on-accent,#fff); flex-grow:1.8}
-.hkh-tastatur button svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.hkh-tastatur button.enter{background:var(--accent,#17694b); border-color:var(--accent,#17694b); color:var(--on-accent,#fff); flex-basis:calc(var(--k) * 1.8); width:calc(var(--k) * 1.8)}
+.hkh-tastatur button svg{width:calc(var(--k) * .42); height:calc(var(--k) * .42); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 .hkh-tastatur .kopf{display:flex; justify-content:flex-end; margin:-2px 2px 2px}
-.hkh-tastatur .zu{flex:0 0 auto; width:auto; height:36px; padding:0 14px; gap:7px; font-size:15px; font-weight:600; border-radius:999px}
+.hkh-tastatur .zu{flex:0 0 auto; width:auto; height:32px; padding:0 14px; gap:7px; font-size:15px; font-weight:600; border-radius:999px}
 @media (prefers-reduced-motion:reduce){.hkh-tastatur *{transition:none!important}}
 `;
 
