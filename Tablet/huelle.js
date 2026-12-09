@@ -49,7 +49,6 @@
   /* Bildschirmtastatur der Hülle an diese (neu aufgebaute) Seite anhängen */
   try { if (huelle.hkhTastaturAnhaengen) huelle.hkhTastaturAnhaengen(document); } catch (x) {}
   document.addEventListener("pointerdown", function () {
-    sag("hkhVollbild");
     sag("hkhWach");
     sag("hkhAktiv");
   }, true);
@@ -67,6 +66,6 @@
     try { u = new URL(a.href, location.href); } catch (x) { return; }
     if (u.origin !== location.origin) return;
     var name = u.pathname.replace(/\.html$/, "").split("/").filter(Boolean).pop() || "";
-    if (ERLAUBT[name]) { try { huelle.hkhSeite(name); } catch (x) {} }
+    if (ERLAUBT[name]) { sag("hkhVollbild"); try { huelle.hkhSeite(name); } catch (x) {} }
   }, true);
 })();
