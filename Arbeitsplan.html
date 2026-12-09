@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796813270">
-<link rel="modulepreload" href="./js/leiste.js?v=1796813270">
-<link rel="modulepreload" href="./js/feier.js?v=1796813270">
-<link rel="modulepreload" href="./js/archiv.js?v=1796813270">
+<link rel="modulepreload" href="./js/zugang.js?v=1796815002">
+<link rel="modulepreload" href="./js/leiste.js?v=1796815002">
+<link rel="modulepreload" href="./js/feier.js?v=1796815002">
+<link rel="modulepreload" href="./js/archiv.js?v=1796815002">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -277,7 +277,7 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796813270" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796815002" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -474,11 +474,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796813270";
-import { leisteStarten } from "./js/leiste.js?v=1796813270";
-import { spracheEinrichten, eingabeText } from "./js/uebersetzen.js?v=1796813270";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796813270";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796813270";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796815002";
+import { leisteStarten } from "./js/leiste.js?v=1796815002";
+import { spracheEinrichten, eingabeText } from "./js/uebersetzen.js?v=1796815002";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796815002";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796815002";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

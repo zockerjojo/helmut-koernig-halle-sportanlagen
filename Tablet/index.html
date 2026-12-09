@@ -71,6 +71,13 @@ body{overflow:hidden}
 #rahmen-box{position:relative; flex:1 1 auto; min-height:0}
 .rahmen{position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--bg)}
 .rahmen.weg{visibility:hidden; pointer-events:none}
+/* Ladeanzeige in der Mitte, solange eine Seite lädt. Nur transform-Animation: schont den Raspberry Pi. */
+.laden{position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:var(--bg)}
+.laden[hidden]{display:none}
+.laden-text{font-family:var(--display); font-weight:600; font-size:calc(34px + var(--schrift-plus,0px)); text-transform:uppercase; letter-spacing:.04em}
+.laden-balken{position:relative; width:min(520px, 70vw); height:14px; border-radius:999px; background:color-mix(in srgb, var(--accent) 18%, var(--panel)); overflow:hidden; border:1px solid var(--line)}
+.laden-balken::before{content:""; position:absolute; top:0; bottom:0; left:0; width:35%; border-radius:999px; background:var(--accent); animation:ladenLauf 1.1s ease-in-out infinite; will-change:transform}
+@keyframes ladenLauf{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
 .mitte{display:flex; align-items:center; justify-content:center; height:100%}
 #freischalten{height:100%; overflow:auto}
 .fehler{color:var(--fehler); font-weight:600; min-height:1.4em; margin:10px 0 0}
@@ -98,11 +105,11 @@ body{overflow:hidden}
 </style>
 </head>
 <body>
-<div id="pruefung" class="mitte"><p class="muted">Einen Moment …</p></div>
+<div id="pruefung" class="mitte"><div class="laden" style="position:static; background:none"><span class="laden-text">Wird geladen …</span><span class="laden-balken" aria-hidden="true"></span></div></div>
 
 <div id="huelle" hidden>
   <header class="oben">
-    <div class="links"><img class="logo-oben" src="./bilder/logo.png?v=1796813270" alt="Dortmunder Sportstätten" width="474" height="238"><span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></div>
+    <div class="links"><img class="logo-oben" src="./bilder/logo.png?v=1796815002" alt="Dortmunder Sportstätten" width="474" height="238"><span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span></div>
     <nav class="knoepfe" aria-label="Seiten">
       <button type="button" class="sym sym-e" data-seite="Elmerhaus" title="Aufgaben Elmerhaus" aria-label="Aufgaben Elmerhaus"><span aria-hidden="true">E</span></button>
       <button type="button" class="sym" data-seite="Reinigungsplan" title="Hallenreinigung" aria-label="Hallenreinigung"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5v-3.5a2 2 0 0 1 2 -2h10.5l3.8 2.6a2 2 0 0 1 .7 1.5v1.4z" /> <path d="M5 18.5a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0" /> <path d="M16 18.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0" /> <path d="M10.5 20h4" /> <path d="M7.5 3.3a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0" /> <path d="M8.8 5.5v3.5h3" /> <path d="M8.8 6.5l3.7 1.2" /> <path d="M13 11l1.6 -4.5" /> <path d="M13.4 6.2h2.6" /> <path d="M6 11v-3.5" /></svg></button>
@@ -123,12 +130,12 @@ body{overflow:hidden}
       </button>
     </div>
   </header>
-  <div id="rahmen-box"></div>
+  <div id="rahmen-box"><div class="laden" id="laden" role="status" aria-live="polite" hidden><span class="laden-text">Wird geladen …</span><span class="laden-balken" aria-hidden="true"></span></div></div>
 </div>
 
 <section id="freischalten" class="wrap" hidden>
   <header class="kopf">
-    <img src="./bilder/logo.png?v=1796813270" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796815002" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </header>
   <h1>Tablet freischalten</h1>
@@ -176,12 +183,12 @@ body{overflow:hidden}
     </form>
   </div>
 </div>
-<script src="./js/qrcode.js?v=1796813270"></script>
+<script src="./js/qrcode.js?v=1796815002"></script>
 <script type="module">
-import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796813270";
-import { dienstKnopf } from "./js/dienst.js?v=1796813270";
-import { passwortPflicht } from "./js/passwort.js?v=1796813270";
-import { tastaturEinrichten } from "./js/tastatur.js?v=1796813270";
+import { sitzung, tablettFreischalten, istRechteFehler, anmelden, abmelden, anmeldeFehler, anfrageSenden, anfrageLoeschen, aufAnmeldungWarten, db, ref, get, update } from "./js/zugang.js?v=1796815002";
+import { dienstKnopf } from "./js/dienst.js?v=1796815002";
+import { passwortPflicht } from "./js/passwort.js?v=1796815002";
+import { tastaturEinrichten } from "./js/tastatur.js?v=1796815002";
 const tastatur = tastaturEinrichten();
 tastatur.anhaengen(document);
 /* Die eingebetteten Seiten bauen sich per lader.js/huelle.js neu auf (document.write),
@@ -220,7 +227,7 @@ function rahmen(name) {
   f.className = "rahmen weg";
   f.title = name;
   f.setAttribute("allow", "fullscreen; screen-wake-lock");
-  f.src = `./Tablet/${name}.html?v=1796813270`;
+  f.src = `./Tablet/${name}.html?v=1796815002`;
   f.addEventListener("load", () => { themaSetzen(dunkel(), false); try { tastatur.anhaengen(f.contentDocument); } catch (e) {} });
   $("rahmen-box").appendChild(f);
   wache(f, 0);
@@ -241,6 +248,7 @@ function wache(f, versuch) {
     } catch (e) {}
     if (!haengt || versuch >= 4) return;
     try { f.contentWindow.location.reload(); } catch (e) { f.src = f.src; }
+    ladenBeobachten();
     wache(f, versuch + 1);
   }, versuch === 0 ? 12000 : 8000);
 }
@@ -255,12 +263,36 @@ function aufraeumen(aktuell) {
   }
   zuletztBenutzt = zuletztBenutzt.slice(0, MAX_OFFEN);
 }
+/* Ist die Seite im Rahmen fertig? Erst wenn sie sich aufgebaut hat (huelle.js ist drin) und „Einen Moment …“ weg ist. */
+function fertig(f) {
+  try {
+    const d = f.contentDocument;
+    if (!d || d.readyState !== "complete" || !d.querySelector('script[src*="huelle.js"]')) return false;
+    const warte = d.getElementById("pruefung");
+    return !warte || warte.hidden;
+  } catch (e) { return true; }
+}
+let aktuell = "", ladeTakt = null, ladeSeit = 0;
+function ladenPruefen() {
+  const f = RAHMEN[aktuell];
+  const zeigen = !!f && !fertig(f) && Date.now() - ladeSeit < 30000;
+  $("laden").hidden = !zeigen;
+  if (!zeigen) { clearInterval(ladeTakt); ladeTakt = null; }
+}
+function ladenBeobachten() {
+  ladeSeit = Date.now();
+  ladenPruefen();
+  if (!ladeTakt && !$("laden").hidden) ladeTakt = setInterval(ladenPruefen, 200);
+}
+window.hkhLaden = ladenBeobachten;
 function seite(name) {
   if (!SEITEN.includes(name)) name = "Arbeitsplan";
   document.querySelectorAll("[data-seite]").forEach((b) => b.setAttribute("aria-current", b.dataset.seite === name ? "page" : "false"));
   rahmen(name);
   Object.entries(RAHMEN).forEach(([n, f]) => f.classList.toggle("weg", n !== name));
   aufraeumen(name);
+  aktuell = name;
+  ladenBeobachten();
   /* Die gezeigte Seite misst sich neu (Karte im Arbeitsplan) */
   try { const w = RAHMEN[name].contentWindow; requestAnimationFrame(() => w.dispatchEvent(new w.Event("resize"))); } catch (e) {}
   history.replaceState(null, "", location.pathname + location.search + "#" + name);

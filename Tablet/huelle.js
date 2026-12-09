@@ -24,7 +24,13 @@
     P + ":not([hidden]) { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(360px,27%); --r3:minmax(0,1.25fr); --r4:minmax(0,1fr); --rf:minmax(0,0fr);"
       + " grid-template-rows:auto auto auto auto auto var(--r3) var(--r4) auto var(--rf); column-gap:12px; row-gap:0; height:calc(100vh - 24px - var(--hkh-tastatur, 0px)); padding-top:0 !important; margin:0 !important }",
     P + " > * { margin:0 !important }",
-    P + " > h1 { grid-column:1 / -1; grid-row:1; margin-bottom:8px !important; padding-right:110px; font-family:Barlow, system-ui, -apple-system, 'Segoe UI', sans-serif !important; font-weight:500 !important; font-size:calc(28px + var(--schrift-plus,0px)) !important; line-height:1.15 !important; text-transform:none !important; letter-spacing:0 !important }",
+    /* Knöpfe oben rechts (Übersetzen, Verlauf, Filter): etwas kleiner und in der Höhe der Überschrift, damit sie nichts darunter überdecken */
+    "html.tg .wrap:has(#listen-tafel) > header.kopf { top:12px !important; right:12px !important }",
+    "html.tg .wrap:has(#listen-tafel) > header.kopf .rund-knopf { width:40px !important; height:40px !important }",
+    "html.tg .wrap:has(#listen-tafel) > header.kopf .rund-knopf svg { width:20px !important; height:20px !important }",
+    "html.tg .wrap:has(#listen-tafel) > header.kopf .kopf-knoepfe { gap:8px !important }",
+    P + " > h1:not(.va-kopf) { display:flex; align-items:center }",
+    P + " > h1 { grid-column:1 / -1; grid-row:1; min-height:40px; margin-bottom:10px !important; padding-right:110px; font-family:Barlow, system-ui, -apple-system, 'Segoe UI', sans-serif !important; font-weight:500 !important; font-size:calc(28px + var(--schrift-plus,0px)) !important; line-height:1.15 !important; text-transform:none !important; letter-spacing:0 !important }",
     P + " > .feld { grid-column:2; grid-row:2; margin-bottom:10px !important }",
     P + " > .leiste { grid-column:2; grid-row:3; margin-bottom:10px !important }",
     P + " > #karten-hinweis { grid-column:2; grid-row:4; margin-bottom:8px !important; min-height:0 }",
