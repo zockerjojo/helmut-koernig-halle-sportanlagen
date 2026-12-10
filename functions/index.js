@@ -3,6 +3,8 @@
 // und schicken dann eine Nachricht an alle Geräte, bei denen die Glocke an ist. Dazu Nachrichten ans Personal.
 // Hochladen: im Ordner der Seite "firebase deploy --only functions" (siehe README.md).
 const { onValueWritten, onValueCreated } = require("firebase-functions/v2/database");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { berlin, monatSchluessel, dienstAm, weiter } = require("./schicht.js");
 const { initializeApp } = require("firebase-admin/app");
 const { getDatabase } = require("firebase-admin/database");
 const { getMessaging } = require("firebase-admin/messaging");
@@ -72,4 +74,110 @@ exports.nachrichtPush = onValueCreated({ ref: "/nachrichten/{bid}/{nid}", ...ORT
     if (!r.success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test(code)) weg[tokens[j]] = null;
   });
   if (Object.keys(weg).length) await db.ref(`push/personen/${bid}`).update(weg);
+});
+
+/* An alle Geräte einer Person (push/personen/<bid>), wie bei den Nachrichten. */
+async function anPerson(bid, titel, text, tag, ziel) {
+  const db = getDatabase();
+  const abos = (await db.ref(`push/personen/${bid}`).get()).val() ?? {};
+  const tokens = Object.keys(abos);
+  if (!tokens.length) return false;
+  const antwort = await getMessaging().sendEachForMulticast({
+    tokens,
+    webpush: {
+      notification: { title: titel, body: text, icon: SEITE + "bilder/symbol-192.png", tag, renotify: true },
+      fcmOptions: { link: SEITE + ziel },
+    },
+  });
+  const weg = {};
+  antwort.responses.forEach((r, j) => {
+    const code = r.error?.code ?? "";
+    if (!r.success && /registration-token-not-registered|invalid-registration-token|invalid-argument/.test(code)) weg[tokens[j]] = null;
+  });
+  if (Object.keys(weg).length) await db.ref(`push/personen/${bid}`).update(weg);
+  return antwort.successCount > 0;
+}
+
+/* Erinnerung Zeiterfassung: Wer in den Einstellungen „Erinnerung per Push-Nachricht“ an hat (arbeitszeit/erinnerung/<bid>),
+   bekommt 5, 10 oder 15 Minuten nach Dienstbeginn laut Dienstplan eine Nachricht, wenn er noch nicht im Dienst ist,
+   und ebenso lange nach Dienstschluss, wenn er noch im Dienst ist. Jede Erinnerung kommt nur einmal. */
+const FENSTER = 30 * 60000;   // so lange nach dem Zeitpunkt wird noch erinnert (falls ein Lauf ausfällt)
+async function erinnern(jetzt) {
+  const db = getDatabase();
+  const einst = (await db.ref("arbeitszeit/erinnerung").get()).val() ?? {};
+  const wer = Object.entries(einst).filter(([, e]) => e && e.an === true && [5, 10, 15].includes(e.min));
+  if (!wer.length) return;
+  const heute = berlin(jetzt);
+  const gestern = berlin(jetzt - 24 * 3600000);
+  const monate = {};
+  const monat = async (j, m) => {
+    const k = monatSchluessel(j, m);
+    if (!(k in monate)) monate[k] = (await db.ref(`dienstplan/monate/${k}/daten`).get()).val();
+    return monate[k];
+  };
+  const status = (await db.ref("arbeitszeit/status").get()).val() ?? {};
+  const erinnert = (await db.ref("arbeitszeit/erinnert").get()).val() ?? {};
+  const neu = {};
+  for (const [bid, e] of wer) {
+    const name = (await db.ref(`benutzer/${bid}/name`).get()).val();
+    if (!name || (await db.ref(`benutzer/${bid}/gesperrt`).get()).val() === true) continue;
+    const imDienst = !!status[bid]?.seit;
+    const nach = e.min * 60000;
+    for (const t of [gestern, heute]) {
+      const d = dienstAm(await monat(t.j, t.m), name, t.j, t.m, t.d);
+      if (!d) continue;
+      const tag = `${t.j}-${String(t.m).padStart(2, "0")}-${String(t.d).padStart(2, "0")}`;
+      const an = d.beginn + nach, ab = d.ende + nach;
+      /* anmelden vergessen: zwischen Beginn+X und Dienstschluss, und nur im Fenster danach */
+      if (!imDienst && jetzt >= an && jetzt < Math.min(an + FENSTER, d.ende) && !erinnert[bid]?.[`${tag}-an`]) {
+        await anPerson(bid, "Zeiterfassung", "Hast du vergessen dich anzumelden?", `hkh-erinnerung-${tag}-an`, "Arbeitszeit");
+        neu[`${bid}/${tag}-an`] = jetzt;
+      }
+      if (imDienst && jetzt >= ab && jetzt < ab + FENSTER && !erinnert[bid]?.[`${tag}-ab`]) {
+        await anPerson(bid, "Zeiterfassung", "Hast du vergessen dich abzumelden?", `hkh-erinnerung-${tag}-ab`, "Arbeitszeit");
+        neu[`${bid}/${tag}-ab`] = jetzt;
+      }
+    }
+  }
+  /* Alte Merker (älter als 3 Tage) aufräumen */
+  for (const [bid, m] of Object.entries(erinnert)) {
+    for (const [k, ts] of Object.entries(m ?? {})) if (typeof ts !== "number" || ts < jetzt - 3 * 24 * 3600000) neu[`${bid}/${k}`] = null;
+  }
+  if (Object.keys(neu).length) await db.ref("arbeitszeit/erinnert").update(neu);
+}
+
+/* Wiederholen: Aufgaben mit wdh { alle, uhr, naechste }. Ist die Zeit da und die Aufgabe erledigt,
+   wird sie wieder geöffnet. Ist sie noch offen, bleibt sie, wie sie ist. Danach kommt der nächste Termin. */
+async function wiederholen(jetzt) {
+  const db = getDatabase();
+  for (const basis of ["arbeitsplan", "veranstaltung", "elmerhaus"]) {
+    const alle = (await db.ref(`${basis}/eintraege`).orderByChild("wdh/naechste").startAt(1).endAt(jetzt).get()).val() ?? {};
+    const werte = {};
+    for (const [id, e] of Object.entries(alle)) {
+      const w = e?.wdh;
+      if (!w || typeof w.naechste !== "number" || w.naechste > jetzt) continue;
+      let naechste = w.naechste;
+      for (let i = 0; i < 1000 && naechste <= jetzt; i++) {
+        const n = weiter(naechste, w.alle, w.uhr);
+        if (!n || n <= naechste) { naechste = null; break; }
+        naechste = n;
+      }
+      werte[`${id}/wdh/naechste`] = naechste;
+      if (naechste === null) werte[`${id}/wdh`] = null;
+      if (e.status === "erledigt") {
+        werte[`${id}/status`] = "offen";
+        werte[`${id}/erledigtAm`] = null;
+        werte[`${id}/bearbeitetAm`] = null;
+        const vid = db.ref(`${basis}/verlauf`).push().key;
+        await db.ref(`${basis}/verlauf/${vid}`).set({ wer: "Wiederholung", was: "geoeffnet", titel: String(e.text ?? "").slice(0, 200), person: e.person ?? null, ts: jetzt });
+      }
+    }
+    if (Object.keys(werte).length) await db.ref(`${basis}/eintraege`).update(werte);
+  }
+}
+
+exports.alleFuenfMinuten = onSchedule({ schedule: "every 5 minutes", timeZone: "Europe/Berlin", region: "europe-west1" }, async () => {
+  const jetzt = Date.now();
+  try { await wiederholen(jetzt); } catch (err) { console.error("wiederholen", err); }
+  try { await erinnern(jetzt); } catch (err) { console.error("erinnern", err); }
 });

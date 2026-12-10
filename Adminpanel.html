@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796928616">
-<link rel="modulepreload" href="./js/leiste.js?v=1796928616">
-<link rel="modulepreload" href="./js/feier.js?v=1796928616">
+<link rel="modulepreload" href="./js/zugang.js?v=1796939088">
+<link rel="modulepreload" href="./js/leiste.js?v=1796939088">
+<link rel="modulepreload" href="./js/feier.js?v=1796939088">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -248,7 +248,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796928616" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796939088" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -369,11 +369,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1796928616";
-import { leisteStarten } from "./js/leiste.js?v=1796928616";
-import { verlaufPaar } from "./js/dienst.js?v=1796928616";
-import { pruefsumme } from "./js/passwort.js?v=1796928616";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796928616";
+} from "./js/zugang.js?v=1796939088";
+import { leisteStarten } from "./js/leiste.js?v=1796939088";
+import { verlaufPaar } from "./js/dienst.js?v=1796939088";
+import { pruefsumme } from "./js/passwort.js?v=1796939088";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1796939088";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796928616">
-<link rel="modulepreload" href="./js/leiste.js?v=1796928616">
-<link rel="modulepreload" href="./js/feier.js?v=1796928616">
-<link rel="modulepreload" href="./js/archiv.js?v=1796928616">
+<link rel="modulepreload" href="./js/zugang.js?v=1796939088">
+<link rel="modulepreload" href="./js/leiste.js?v=1796939088">
+<link rel="modulepreload" href="./js/feier.js?v=1796939088">
+<link rel="modulepreload" href="./js/archiv.js?v=1796939088">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -292,7 +292,7 @@ html.tablett #alle-zeigen{display:none !important}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796928616" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796939088" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -399,6 +399,7 @@ html.tablett #alle-zeigen{display:none !important}
         <p class="obertitel" id="d-art">Aufgabe</p>
         <h2 id="d-titel">—</h2>
         <p class="muted" id="d-wer">—</p>
+        <p class="muted d-wdh" id="d-wdh" hidden></p>
       </div>
       <div class="zeilen-ansicht" id="d-zeilen" hidden></div>
       <div class="aktionen" style="margin-top:4px">
@@ -444,9 +445,11 @@ html.tablett #alle-zeigen{display:none !important}
           </div>
         </div>
         <p class="muted still" id="f-hinweis">Bleibt die Person frei, gilt die Aufgabe für das ganze Personal.</p>
+        <div class="frage-box" id="f-wdh-box" hidden></div>
         <p class="meldung fehler" id="f-fehler" role="alert"></p>
         <div class="reihe">
           <button class="knopf" id="f-abbrechen" type="button">Abbrechen</button>
+          <button class="knopf" id="f-wdh" type="button" aria-pressed="false" aria-controls="f-wdh-box"></button>
           <button class="knopf primaer" id="f-speichern" type="submit">Speichern</button>
         </div>
       </div>
@@ -504,10 +507,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796928616";
-import { leisteStarten } from "./js/leiste.js?v=1796928616";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796928616";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796928616";
+import { wdhFeld, wdhLesen, wdhMarke, wdhText } from "./js/wiederholen.js?v=1796939088";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1796939088";
+import { leisteStarten } from "./js/leiste.js?v=1796939088";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1796939088";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1796939088";
 
 const $ = (id) => document.getElementById(id);
 const darfAufgabe = (s, was, eigen, gemeinsam = false) => darfAufgabeBereich(s, was, eigen, gemeinsam, "veranstaltung");
@@ -1249,6 +1253,8 @@ function waehle(id) {
   $("d-titel").textContent = titelVon(e);
   const nr = nummerVon(id);
   $("d-wer").textContent = untertitelVon(e) + (nr ? ` · Prio ${nr}` : "");
+  $("d-wdh").textContent = wdhText(e.wdh);
+  $("d-wdh").hidden = !e.wdh;
   const erlText = istOffen(e) ? "Als erledigt markieren" : "Wieder öffnen";
   $("d-erledigt").innerHTML = istOffen(e) ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5l10 -10" /></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5" /></svg>';
   $("d-erledigt").title = erlText; $("d-erledigt").setAttribute("aria-label", erlText);
@@ -1462,6 +1468,8 @@ $("f-zeilen").addEventListener("click", (e) => {
 });
 
 /* ---- Formular: ein Titel, dazu Textzeilen mit Überschrift und Text ---- */
+/* Wiederholen: Knopf neben „Speichern“ (js/wiederholen.js) */
+const WDH = wdhFeld($("f-wdh"), $("f-wdh-box"));
 function formularOeffnen(id) {
   const e = id ? S.eintraege[id] : null;
   S.bearbeiten = id;
@@ -1474,6 +1482,7 @@ function formularOeffnen(id) {
     : { id: z.id, titel: z.titel ?? "", text: z.text ?? "" }) : [];
   S.neuId = e ? null : neueId();
   S.anhangWeg = [];
+  WDH.setzen(e ? e.wdh : null);
   $("f-titel").textContent = e
     ? (pfeil ? "Pfeil bearbeiten" : "Aufgabe bearbeiten")
     : (pfeil ? "Pfeil: dorthin bringen" : "Aufgabe an dieser Stelle");
@@ -1631,6 +1640,7 @@ $("t-formular").addEventListener("submit", async (e) => {
         [`${BASIS}/eintraege/${id}/personen`]: S.personen.length ? S.personen.join("|") : null,
         [`${BASIS}/eintraege/${id}/alleDuerfenErledigen`]: alleErledigen() ? true : null,
         [`${BASIS}/eintraege/${id}/zeilen`]: zeilen,
+        [`${BASIS}/eintraege/${id}/wdh`]: WDH.lesen(S.eintraege[id].wdh),
         ...verlaufPaar("bearbeitet", titel, S.personen[0] ?? null),
       });
       if (ok && Object.keys(wegAnhaenge).length) update(ref(db), wegAnhaenge).catch((err) => console.error(err));
@@ -1647,6 +1657,8 @@ $("t-formular").addEventListener("submit", async (e) => {
       if (S.personen.length) { basis.person = S.personen[0]; basis.personen = S.personen.join("|"); }
       if (alleErledigen()) basis.alleDuerfenErledigen = true;
       if (zeilen) basis.zeilen = zeilen;
+      const wdh = WDH.lesen(null);
+      if (wdh) basis.wdh = wdh;
       /* Die Etage steht beim Entwurf fest: ein Pfeil merkt sich die Etage seines
          Anfangs und die seines Endes, darum kann er von drinnen nach draußen gehen. */
       const eintrag = S.entwurf.art === "pfeil"
@@ -2039,7 +2051,7 @@ function zeileHtml(e, nr, mitGriff) {
     ? `<button class="griff" type="button" data-griff="${esc(e.id)}" aria-label="Priorität ändern: nach oben oder unten ziehen" title="Zum Ändern der Priorität ziehen">${GRIFF_SVG}</button>`
     : `<span class="griff-platz" aria-hidden="true"></span>`;
   const inArbeit = istOffen(e) && e.status === "bearbeitung";
-  return `<li class="${istOffen(e) ? "offen" : "erledigt"}${inArbeit ? " inarbeit" : ""}" data-id="${esc(e.id)}">${griff}<span class="abzeichen" style="background:${farbe}; color:${kontrast(farbe)}">${nr ?? ""}</span><span class="zeile"><button class="textknopf" type="button" data-zeigen="${esc(e.id)}" style="text-align:left; color:var(--ink); min-height:auto">${esc(titelVon(e))}</button><span class="wann">${inArbeit ? `<span class="inarbeit-marke" title="In Bearbeitung">${BEARB_SVG}</span>` : ""}${esc(untertitelVon(e))}${(e.zeilen ?? []).some((z) => z.art === "anhang") ? `<span class="anhang-marke" title="Mit Anhang" aria-label="Mit Anhang"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" /></svg></span>` : ""}</span></span></li>`;
+  return `<li class="${istOffen(e) ? "offen" : "erledigt"}${inArbeit ? " inarbeit" : ""}" data-id="${esc(e.id)}">${griff}<span class="abzeichen" style="background:${farbe}; color:${kontrast(farbe)}">${nr ?? ""}</span><span class="zeile"><button class="textknopf" type="button" data-zeigen="${esc(e.id)}" style="text-align:left; color:var(--ink); min-height:auto">${esc(titelVon(e))}</button><span class="wann">${inArbeit ? `<span class="inarbeit-marke" title="In Bearbeitung">${BEARB_SVG}</span>` : ""}${esc(untertitelVon(e))}${wdhMarke(e.wdh)}${(e.zeilen ?? []).some((z) => z.art === "anhang") ? `<span class="anhang-marke" title="Mit Anhang" aria-label="Mit Anhang"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" /></svg></span>` : ""}</span></span></li>`;
 }
 /* Offene Aufgaben nach Prio. Erledigte stehen im eigenen Kasten, neueste zuerst. */
 function alleZeichnen() {
@@ -2321,6 +2333,7 @@ function sauber(roh) {
       reihe: zahl(e.reihe),
       zeilen,
       alleDuerfenErledigen: e.alleDuerfenErledigen === true,
+      wdh: wdhLesen(e.wdh),
     };
     /* Einträge von früher haben keine Etage. Die gehören in die Halle. */
     const et = (v) => (v === "aussen" ? "aussen" : "halle");

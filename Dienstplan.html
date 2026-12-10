@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1796928616">
-<link rel="modulepreload" href="./js/leiste.js?v=1796928616">
+<link rel="modulepreload" href="./js/zugang.js?v=1796939088">
+<link rel="modulepreload" href="./js/leiste.js?v=1796939088">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -113,6 +113,14 @@ table.plan{border-collapse:separate; border-spacing:0; width:100%; font-size:cal
 .plan tr.we td.ich{background:color-mix(in srgb, var(--ich) 55%, var(--wochenende))}
 .plan th.ich{color:var(--accent)}
 .plan th.kopf-feld{min-width:170px}
+.legende{margin:14px 0 0; border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:0 14px}
+.legende summary{cursor:pointer; padding:10px 0; font-weight:600; font-size:calc(16px + var(--schrift-plus,0px))}
+.legende-teile{display:flex; flex-wrap:wrap; gap:8px 40px; padding:0 0 12px}
+.legende h3{margin:0 0 6px; font-size:calc(14px + var(--schrift-plus,0px)); color:var(--ink-2); font-weight:600}
+.legende dl{display:grid; grid-template-columns:auto 1fr; gap:4px 14px; margin:0; font-size:calc(15px + var(--schrift-plus,0px))}
+.legende dt{font-weight:700}
+.legende dd{margin:0}
+.legende-fuss{margin:8px 0 0; font-size:calc(13px + var(--schrift-plus,0px)); color:var(--ink-2); max-width:56ch}
 .stand{text-align:right; font-size:calc(13px + var(--schrift-plus,0px)); color:var(--ink-2); margin:6px 4px 0}
 
 /* Bearbeiten wie in Excel: jedes Feld ist direkt beschreibbar */
@@ -200,7 +208,7 @@ html.tablett table.plan{min-width:0}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796928616" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796939088" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -230,6 +238,32 @@ html.tablett table.plan{min-width:0}
   <div id="plan-bereich" hidden>
     <div class="rahmen" id="rahmen"><table class="plan" id="plan"></table></div>
     <p class="stand" id="stand"></p>
+    <!-- Legende: so liest auch die Erinnerung der Zeiterfassung den Plan (functions/schicht.js) -->
+    <details class="legende nicht-drucken" id="legende">
+      <summary>Legende</summary>
+      <div class="legende-teile">
+        <div>
+          <h3>Wer ist wer</h3>
+          <dl>
+            <dt>Walther</dt><dd>Arno</dd>
+            <dt>Hülsmann</dt><dd>Lukas</dd>
+            <dt>Augustin</dt><dd>Patrick</dd>
+            <dt>Pap</dt><dd>Joel</dd>
+          </dl>
+        </div>
+        <div>
+          <h3>Schichten</h3>
+          <dl>
+            <dt>F</dt><dd>Frühschicht: Mo–Do 7:00–15:00 Uhr, Fr 7:00–14:00 Uhr</dd>
+            <dt>M</dt><dd>Mittagsschicht: Mo–Do 14:00–22:00 Uhr, Fr 13:30–20:30 Uhr</dd>
+            <dt>F/M</dt><dd>Besondere Zeiten: es gilt die Uhrzeit daneben, z.&nbsp;B. 12:00 - 19:00</dd>
+            <dt>Pap</dt><dd>Immer die Zeiten in „von“ und „bis“</dd>
+            <dt>ÜF, AU, FTG, TU</dt><dd>Freie Tage, kein Dienst</dd>
+          </dl>
+          <p class="legende-fuss">Steht neben F oder M eine Uhrzeit, gilt die Uhrzeit. Am Wochenende zählt eine Schicht nur mit Uhrzeit.</p>
+        </div>
+      </div>
+    </details>
   </div>
 
   <!-- Ansehen/Bearbeiten, Tabellengröße und Drucken unter der Tabelle -->
@@ -251,8 +285,8 @@ html.tablett table.plan{min-width:0}
 </div>
 
 <script type="module">
-import { db, ref, get, set, onValue, sitzung, darf, darfZusatz, istRechteFehler } from "./js/zugang.js?v=1796928616";
-import { leisteStarten } from "./js/leiste.js?v=1796928616";
+import { db, ref, get, set, onValue, sitzung, darf, darfZusatz, istRechteFehler } from "./js/zugang.js?v=1796939088";
+import { leisteStarten } from "./js/leiste.js?v=1796939088";
 
 const $ = (id) => document.getElementById(id);
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
