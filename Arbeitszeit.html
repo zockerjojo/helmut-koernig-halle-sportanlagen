@@ -16,9 +16,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1796926023">
-<link rel="modulepreload" href="./js/leiste.js?v=1796926023">
-<link rel="modulepreload" href="./js/dienst.js?v=1796926023">
+<link rel="modulepreload" href="./js/zugang.js?v=1796927761">
+<link rel="modulepreload" href="./js/leiste.js?v=1796927761">
+<link rel="modulepreload" href="./js/dienst.js?v=1796927761">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -225,7 +225,7 @@ table.az{border-collapse:separate; border-spacing:0; width:100%; font-size:14px;
 <div class="wrap">
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1796926023" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1796927761" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -319,9 +319,9 @@ table.az{border-collapse:separate; border-spacing:0; width:100%; font-size:14px;
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796926023";
-import { leisteStarten } from "./js/leiste.js?v=1796926023";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796926023";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1796927761";
+import { leisteStarten } from "./js/leiste.js?v=1796927761";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1796927761";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
