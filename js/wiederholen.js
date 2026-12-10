@@ -60,7 +60,8 @@ export const WDH_CSS = `
 .wdh-box[hidden]{display:none}
 .wdh-box .wdh-titel{flex-basis:100%; margin:0; font-weight:600}
 .wdh-box select{min-height:44px; font:inherit; padding:0 10px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink)}
-.wdh-box .wdh-zeit{display:inline-flex; align-items:center; gap:6px}
+.wdh-box .wdh-zeit{display:inline-flex; align-items:center; gap:8px}
+.wdh-box input[type="time"]{font:inherit; font-size:16px; color:var(--ink); background:var(--panel); min-height:44px; padding:8px 12px; border:1px solid var(--line); border-radius:10px; width:auto}
 .wdh-box .wdh-zeit[hidden]{display:none}
 .wdh-marke{display:inline-flex; vertical-align:-3px; margin-left:6px; color:var(--accent)}
 .wdh-marke svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
@@ -80,23 +81,19 @@ export function wdhFeld(knopf, box) {
       <option value="">Nicht wiederholen</option>
       ${TAKTE.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}
     </select>
-    <span class="wdh-zeit">um
-      <select data-std aria-label="Stunde">${Array.from({ length: 24 }, (_, h) => `<option>${String(h).padStart(2, "0")}</option>`).join("")}</select>
-      :
-      <select data-min aria-label="Minute">${["00", "15", "30", "45"].map((m) => `<option>${m}</option>`).join("")}</select>
-      Uhr</span>`;
-  const alle = box.querySelector("[data-alle]"), std = box.querySelector("[data-std]"), min = box.querySelector("[data-min]");
+    <span class="wdh-zeit">um <input data-uhr type="time" value="06:00" required aria-label="Uhrzeit"> Uhr</span>`;
+  const alle = box.querySelector("[data-alle]"), uhrFeld = box.querySelector("[data-uhr]");
+  const uhrWert = () => (/^([01]\d|2[0-3]):[0-5]\d/.test(uhrFeld.value) ? uhrFeld.value.slice(0, 5) : "06:00");
   const zeit = box.querySelector(".wdh-zeit");
   const zeigen = () => {
     const an = !!alle.value;
     knopf.setAttribute("aria-pressed", String(an));
-    knopf.title = an ? "Wiederholen: " + alle.selectedOptions[0].textContent + " um " + std.value + ":" + min.value + " Uhr" : "Wiederholen";
+    knopf.title = an ? "Wiederholen: " + alle.selectedOptions[0].textContent + " um " + uhrWert() + " Uhr" : "Wiederholen";
     knopf.setAttribute("aria-label", knopf.title);
     zeit.hidden = !an;
   };
   alle.addEventListener("change", zeigen);
-  std.addEventListener("change", zeigen);
-  min.addEventListener("change", zeigen);
+  uhrFeld.addEventListener("change", zeigen);
   knopf.addEventListener("click", () => {
     box.hidden = !box.hidden;
     if (!box.hidden) alle.focus();
@@ -104,16 +101,14 @@ export function wdhFeld(knopf, box) {
   return {
     setzen(w) {
       alle.value = w?.alle ?? "";
-      const [h, m] = (w?.uhr ?? "06:00").split(":");
-      std.value = h;
-      min.value = ["00", "15", "30", "45"].includes(m) ? m : "00";
+      uhrFeld.value = w?.uhr ?? "06:00";
       box.hidden = true;
       zeigen();
     },
     /* Wert zum Speichern; der Termin bleibt, wenn Takt und Uhrzeit gleich sind */
     lesen(alt) {
       if (!alle.value) return null;
-      const uhr = `${std.value}:${min.value}`;
+      const uhr = uhrWert();
       if (alt && alt.alle === alle.value && alt.uhr === uhr && alt.naechste) return { alle: alt.alle, uhr, naechste: alt.naechste };
       return { alle: alle.value, uhr, naechste: ersterTermin(alle.value, uhr) };
     },
