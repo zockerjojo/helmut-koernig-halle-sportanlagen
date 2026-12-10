@@ -10,14 +10,14 @@
   /* Direkt aufgerufen: in die Tablet-Hülle, damit die Adresse gleich bleibt und das Vollbild hält */
   if (window.top === window) { location.replace("/Tablet/#" + name); return; }
   try {
-    var Z = await import("../js/zugang.js?v=1796822456");
+    var Z = await import("../js/zugang.js?v=1796926023");
     var s = await Z.sitzung();
     if (!s) { location.replace("/Tablet/"); return; }
     var html = await (await fetch("../" + (ELMER ? "Arbeitsplan" : name) + ".html", { cache: "no-cache" })).text();
     /* Die Hülle gilt für jede Seite. Nur ohne Anmeldung kommt der Nur-Ansehen-Schutz dazu. */
-    var kopf = '<base href="../"><script src="/Tablet/huelle.js?v=1796822456"><\/script>'
+    var kopf = '<base href="../"><script src="/Tablet/huelle.js?v=1796926023"><\/script>'
       + (ELMER ? '<script>window.HKH_ELMER=true<\/script>' : "")
-      + (s.tablett && !ELMER ? '<script src="/Tablet/schutz.js?v=1796822456"><\/script>' : "");
+      + (s.tablett && !ELMER ? '<script src="/Tablet/schutz.js?v=1796926023"><\/script>' : "");
     html = html.replace(/<head>/i, "<head>" + kopf);
     /* Raspberry Pi: der Hallenplan als fertiges Bild statt als SVG mit über 13.000 Linien. Das zeichnet sich viel schneller. */
     html = html.split("hallenplan-ebene-4.svg?v=3").join("hallenplan-ebene-4.webp?v=1");
