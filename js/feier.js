@@ -19,7 +19,7 @@ const NAVY = "#17416b";
 const NAVY_TIEF = "#0c2a45";
 const FAMILIE = "Pacifico, cursive";
 const DAUER = 5600;
-const DAUER_RUHIG = 2600;
+const DAUER_RUHIG = 3200;
 const ZEILENHOEHE = 1.12;
 const STERN_POS = [[0.08, 0.22], [0.92, 0.2], [0.14, 0.82], [0.86, 0.8], [0.5, 0.08], [0.5, 0.93]];
 const KONF_REIBUNG = 1.6;        // wie stark das Konfetti abgebremst wird
@@ -55,6 +55,13 @@ const STIL = `
 .feier-b{animation:feierPop .6s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i)*60ms + 240ms)}
 .feier-w{animation:feierWelle 2s ease-in-out infinite;animation-delay:calc(var(--i)*80ms + 1200ms)}
 .feier.ruhig .feier-text{animation:feierEin .6s ease both}
+/* Tablet: helle Strahlen drehen sich langsam hinter dem Schriftzug. Nur eine Fläche, die sich dreht
+   (transform), dazu hüpft der Schriftzug herein. Das schafft auch der Raspberry Pi. */
+.feier.ruhig .feier-leinwand{display:none}
+.feier-strahl{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(rgba(255,255,255,.12) 0 7.5deg,transparent 7.5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 14%,transparent 58%);mask-image:radial-gradient(circle,#000 14%,transparent 58%);will-change:transform,opacity;animation:feierDreh 7s linear both,feierAuf .5s ease both}
+.feier.strahlen .feier-text{animation:feierHupf .8s cubic-bezier(.3,1.6,.5,1) .15s both}
+@keyframes feierDreh{to{transform:rotate(70deg)}}
+@keyframes feierHupf{0%{opacity:0;transform:translateY(30%) scale(.6)}100%{opacity:1;transform:none}}
 .feier.ruhig .feier-b,.feier.ruhig .feier-w{animation:none}
 .feier.ruhig .feier-glanz{display:none}
 .feier.wackeln .feier-text{animation:feierWackel .45s ease-in-out .9s 5 both}
@@ -226,14 +233,16 @@ export function feierSpielen(roh) {
   /* Am Tablet (Raspberry Pi) immer die ruhige Fassung: nur der Schriftzug blendet ein, ohne Konfetti und Feuerwerk.
      Die vollen Effekte ruckeln dort zu stark. */
   const amTablett = /^\/Tablett?(\/|$)/.test(location.pathname) || globalThis.HKH_TABLETT === true;
-  const ruhig = amTablett || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wenigBewegung = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ruhig = amTablett || wenigBewegung;
+  const strahlen = amTablett && !wenigBewegung;
   const dauer = ruhig ? DAUER_RUHIG : DAUER;
   const satz = zufallsText(konfig.texte);
   const effekte = konfig.effekte;
 
   const el = document.createElement("div");
-  el.className = "feier" + (ruhig ? " ruhig" : "");
-  el.innerHTML = '<canvas class="feier-leinwand" aria-hidden="true"></canvas><div class="feier-text" aria-hidden="true"></div><p class="feier-sr"></p>';
+  el.className = "feier" + (ruhig ? " ruhig" : "") + (strahlen ? " strahlen" : "");
+  el.innerHTML = (strahlen ? '<div class="feier-strahl" aria-hidden="true"></div>' : "") + '<canvas class="feier-leinwand" aria-hidden="true"></canvas><div class="feier-text" aria-hidden="true"></div><p class="feier-sr"></p>';
   el.querySelector(".feier-sr").textContent = satz;
   document.body.appendChild(el);
 
@@ -529,7 +538,8 @@ export function feierSpielen(roh) {
       if (effekte.emojiregen) emojiVorrat = emojisAus(konfig.texte);
       if (effekte.wackeln) el.classList.add("wackeln");
     }
-    rAF = requestAnimationFrame(schleife);
+    /* In der ruhigen Fassung gibt es nichts zu zeichnen: keine Zeichenschleife, das spart am Tablet Leistung. */
+    if (!ruhig) rAF = requestAnimationFrame(schleife);
     zeitgeber.push(setTimeout(() => el.classList.add("raus"), dauer - 900));
     zeitgeber.push(setTimeout(stoppe, dauer));
   });
