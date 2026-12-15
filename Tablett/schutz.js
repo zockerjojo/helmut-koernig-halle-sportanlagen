@@ -1,5 +1,5 @@
 /* Personal-Tablet: wird in jede Seite eingebunden, die in der Tablet-Hülle (/Tablet/) läuft.
-   Blendet alles zum Bearbeiten aus, gibt Antippen an die Hülle weiter (Vollbild, Bildschirm wach)
+   Blendet alles zum Bearbeiten aus, gibt Antippen an die Hülle weiter (Bildschirm wach)
    und hält Links innerhalb der Hülle. Die Datenbank erlaubt dem Tablet ohnehin nur das Lesen. */
 (function () {
   window.HKH_TABLETT = true;
@@ -45,10 +45,10 @@
   ].join("\n");
   document.head.appendChild(stil);
 
-  /* Antippen: Vollbild und Wachhalten gehören zur Hülle */
+  /* Antippen: Wachhalten gehört zur Hülle */
   document.addEventListener("pointerdown", function () {
     if (!huelle) return;
-    try { huelle.hkhVollbild && huelle.hkhVollbild(); huelle.hkhWach && huelle.hkhWach(); } catch (x) {}
+    try { huelle.hkhWach && huelle.hkhWach(); } catch (x) {}
   }, true);
 
   /* Keine neuen Fenster und kein Drucken */

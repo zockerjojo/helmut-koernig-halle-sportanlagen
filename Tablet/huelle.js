@@ -1,5 +1,5 @@
 /* Tablet-Hülle: wird in jede Seite eingebunden, die in der Hülle (/Tablet/) läuft, mit oder ohne Anmeldung.
-   Gibt Antippen und Tastendrücke an die Hülle weiter (Vollbild, Bildschirm wach, Zeit bis zur Abmeldung)
+   Gibt Antippen und Tastendrücke an die Hülle weiter (Bildschirm wach, Zeit bis zur Abmeldung)
    und hält Links innerhalb der Seiten. Am Tablet wird nichts heruntergeladen und nichts gedruckt. */
 (function () {
   var huelle = null;
@@ -105,6 +105,6 @@
     try { u = new URL(a.href, location.href); } catch (x) { return; }
     if (u.origin !== location.origin) return;
     var name = u.pathname.replace(/\.html$/, "").split("/").filter(Boolean).pop() || "";
-    if (ERLAUBT[name]) { sag("hkhVollbild"); try { huelle.hkhSeite(name); } catch (x) {} }
+    if (ERLAUBT[name]) { try { huelle.hkhSeite(name); } catch (x) {} }
   }, true);
 })();

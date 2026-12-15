@@ -18,7 +18,7 @@ import { firebaseConfig } from "./config.js";
 export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getDatabase(app);
-export { ref, get, set, update, onValue, remove };
+export { ref, get, set, update, onValue, remove, serverTimestamp };
 
 export const istRechteFehler = (err) => /permission[_ ]denied/i.test(`${err?.code ?? ""} ${err?.message ?? ""}`);
 

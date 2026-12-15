@@ -100,18 +100,13 @@ function dienstAm(daten, name, j, m, d) {
   return { beginn, ende };
 }
 
-/* Wiederholen: nächster Zeitpunkt nach „ab“ im Takt (tag, woche, monat, halbjahr, jahr), immer zur Uhrzeit uhr */
-const TAKT = { tag: [0, 1], woche: [0, 7], monat: [1, 0], halbjahr: [6, 0], jahr: [12, 0] };
-function weiter(ab, alle, uhrText) {
-  const t = TAKT[alle];
-  const u = uhr(uhrText);
-  if (!t || !u) return null;
-  const b = berlin(ab);
-  const tagImMonat = (j, m) => new Date(Date.UTC(j, m, 0)).getUTCDate();
-  let j = b.j, m = b.m + t[0], d = b.d + t[1];
-  while (m > 12) { m -= 12; j++; }
-  if (t[0]) d = Math.min(d, tagImMonat(j, m));   // 31. → letzter Tag im kürzeren Monat
-  return zeitpunkt(j, m, d, u[0], u[1]);
+/* Wiederholen: nächster Zeitpunkt nach „ab“ im Takt von wdh, immer zur Uhrzeit wdh.uhr.
+   takt ist das Modul takt.mjs (dieselbe Datei wie js/takt.js auf der Website). */
+function weiter(ab, w, takt) {
+  const u = uhr(w?.uhr);
+  if (!u) return null;
+  const t = takt.naechsterTag(berlin(ab), w);
+  return t ? zeitpunkt(t.j, t.m, t.d, u[0], u[1]) : null;
 }
 
 module.exports = { LEGENDE, berlin, zeitpunkt, monatSchluessel, dienstAm, weiter, uhr };

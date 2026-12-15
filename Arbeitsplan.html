@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1797029760">
-<link rel="modulepreload" href="./js/leiste.js?v=1797029760">
-<link rel="modulepreload" href="./js/feier.js?v=1797029760">
-<link rel="modulepreload" href="./js/archiv.js?v=1797029760">
+<link rel="modulepreload" href="./js/zugang.js?v=1797353313">
+<link rel="modulepreload" href="./js/leiste.js?v=1797353313">
+<link rel="modulepreload" href="./js/feier.js?v=1797353313">
+<link rel="modulepreload" href="./js/archiv.js?v=1797353313">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -277,7 +277,7 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797029760" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797353313" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -367,6 +367,7 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
         <h2 id="d-titel">—</h2>
         <p class="muted" id="d-original" hidden><span>Original:</span> <span id="d-original-text" data-nicht-uebersetzen></span></p>
         <p class="muted" id="d-wer">—</p>
+        <p class="muted d-wdh" id="d-ab" hidden></p>
         <p class="muted d-wdh" id="d-wdh" hidden></p>
       </div>
       <div class="zeilen-ansicht" id="d-zeilen" hidden></div>
@@ -413,10 +414,12 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
           </div>
         </div>
         <p class="muted" id="f-hinweis">Bleibt die Person frei, gilt die Aufgabe für das ganze Personal.</p>
+        <div class="frage-box" id="f-ab-box" hidden></div>
         <div class="frage-box" id="f-wdh-box" hidden></div>
         <p class="meldung fehler" id="f-fehler" role="alert"></p>
         <div class="reihe">
           <button class="knopf" id="f-abbrechen" type="button">Abbrechen</button>
+          <button class="knopf" id="f-ab" type="button" aria-pressed="false" aria-controls="f-ab-box"></button>
           <button class="knopf" id="f-wdh" type="button" aria-pressed="false" aria-controls="f-wdh-box"></button>
           <button class="knopf primaer" id="f-speichern" type="submit">Speichern</button>
         </div>
@@ -459,6 +462,15 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
       <p class="muted" id="archiv-leer" hidden>Noch nichts archiviert. Erledigte Aufgaben kommen nach 30 Tagen hierher.</p>
     </div>
   </section>
+  <section class="tafel zu" id="zukunft-tafel">
+    <div class="listen-kopf">
+      <h2 id="zukunft-titel">Zukünftige Aufgaben <span class="klapp-zahl" id="zukunft-zahl"></span></h2>
+      <button class="knopf klein klapp-knopf" type="button" data-klapp="zukunft-tafel" aria-expanded="false">Anzeigen</button>
+    </div>
+    <p class="muted">Diese Aufgaben sind für später geplant. Zum eingestellten Zeitpunkt kommen sie zu den offenen Aufgaben und auf die Karte.</p>
+    <ul class="verlauf" id="zukunft-liste" style="max-height:none"></ul>
+    <p class="muted" id="zukunft-leer" hidden>Keine Aufgaben für später geplant.</p>
+  </section>
   <section class="tafel zu" id="geloescht-tafel">
     <div class="listen-kopf">
       <h2 id="geloescht-titel">Gelöschte Aufgaben <span class="klapp-zahl" id="geloescht-zahl"></span></h2>
@@ -477,12 +489,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { wdhFeld, wdhLesen, wdhMarke, wdhText } from "./js/wiederholen.js?v=1797029760";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797029760";
-import { leisteStarten } from "./js/leiste.js?v=1797029760";
-import { spracheEinrichten, eingabeText } from "./js/uebersetzen.js?v=1797029760";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797029760";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797029760";
+import { wdhFeld, wdhLesen, wdhMarke, wdhText, abFeld, abLesen, abText, istZukunft } from "./js/wiederholen.js?v=1797353313";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797353313";
+import { leisteStarten } from "./js/leiste.js?v=1797353313";
+import { spracheEinrichten, eingabeText } from "./js/uebersetzen.js?v=1797353313";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797353313";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797353313";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -710,7 +722,7 @@ const aufEtage = (e) => etageVon(e) === S.etage || etageBis(e) === S.etage;
 const passtZurPerson = (e) => S.nurPersonen.length === 0 ||
   (e.personen?.length ? e.personen.some((n) => S.nurPersonen.includes(n)) : S.nurPersonen.includes(OHNE));
 /* Erledigte Aufgaben stehen erst nach Druck auf den Knopf auf der Karte. Die gerade gewählte bleibt immer zu sehen. */
-const sichtbar = (e) => aufEtage(e) && passtZurPerson(e) && (S.zeigeErledigt || istOffen(e) || e.id === S.gewaehlt);
+const sichtbar = (e) => (!istZukunft(e) || e.id === S.gewaehlt) && aufEtage(e) && passtZurPerson(e) && (S.zeigeErledigt || istOffen(e) || e.id === S.gewaehlt);
 /* Während eine Zeile in der Liste gezogen wird, wird die Liste nicht neu aufgebaut. */
 let ziehtGerade = false;
 
@@ -989,7 +1001,7 @@ const zeitenVon = (e) => [
 const untertitelVon = (e) => {
   const wer = e.personen.join(", ");
   if (!istOffen(e)) return `✓ ${wer ? wer + " · " : ""}${zeitenVon(e) || "erledigt"}`;
-  const stand = e.status === "bearbeitung" ? (zeitenVon(e) || "in Bearbeitung") : "offen";
+  const stand = istZukunft(e) ? abText(e.ab) : e.status === "bearbeitung" ? (zeitenVon(e) || "in Bearbeitung") : "offen";
   return wer ? `${wer} · ${stand}` : (ELMER ? stand : `Für alle · ${stand}`);
 };
 const punktFarbe = (e) => (istOffen(e) ? farbeVon(e.person) : stilWert("--erledigt", "#6B7770"));
@@ -1009,7 +1021,7 @@ const kontrast = (hex) => {
    werden nach dem Zeitpunkt ihres Eintrags eingeordnet. */
 const schluessel = (e) => (typeof e.reihe === "number" ? e.reihe : e.ts || 0);
 const sortiert = () => Object.entries(S.eintraege).map(([id, e]) => ({ id, ...e })).sort((a, b) => schluessel(a) - schluessel(b));
-const offene = () => sortiert().filter(istOffen);
+const offene = () => sortiert().filter((e) => istOffen(e) && !istZukunft(e));
 const neueReihe = () => Math.max(Date.now(), ...Object.values(S.eintraege).map(schluessel)) + 1000;
 /* Prio 1 steht ganz oben unter den offenen Einträgen. Erledigte bekommen keine Prio. */
 const nummerVon = (id) => {
@@ -1263,6 +1275,8 @@ function waehle(id) {
   $("d-wer").textContent = ELMER ? (nr ? `Priorität ${nr}` : "") : untertitelVon(e) + (nr ? ` · Prio ${nr}` : "");
   $("d-wdh").textContent = wdhText(e.wdh);
   $("d-wdh").hidden = !e.wdh;
+  $("d-ab").textContent = istZukunft(e) ? `Für später geplant: ${abText(e.ab)}` : "";
+  $("d-ab").hidden = !istZukunft(e);
   const erlText = istOffen(e) ? "Als erledigt markieren" : "Wieder öffnen";
   $("d-erledigt").innerHTML = istOffen(e) ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l5 5l10 -10" /></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5" /></svg>';
   $("d-erledigt").title = erlText; $("d-erledigt").setAttribute("aria-label", erlText);
@@ -1478,6 +1492,7 @@ $("f-zeilen").addEventListener("click", (e) => {
 /* ---- Formular: ein Titel, dazu Textzeilen mit Überschrift und Text ---- */
 /* Wiederholen: Knopf neben „Speichern“ (js/wiederholen.js) */
 const WDH = wdhFeld($("f-wdh"), $("f-wdh-box"));
+const AB = abFeld($("f-ab"), $("f-ab-box"));
 function formularOeffnen(id) {
   const e = id ? S.eintraege[id] : null;
   S.bearbeiten = id;
@@ -1491,6 +1506,7 @@ function formularOeffnen(id) {
   S.neuId = e ? null : neueId();
   S.anhangWeg = [];
   WDH.setzen(e ? e.wdh : null);
+  AB.setzen(e ? e.ab : null);
   $("f-titel").textContent = e
     ? (pfeil ? "Pfeil bearbeiten" : "Aufgabe bearbeiten")
     : (pfeil ? "Pfeil: dorthin bringen" : "Aufgabe an dieser Stelle");
@@ -1622,6 +1638,8 @@ $("t-formular").addEventListener("submit", async (e) => {
   e.preventDefault();
   const titel = $("f-text").value.trim();
   if (!titel) { $("f-fehler").textContent = "Bitte den Titel eintragen."; $("f-text").focus(); return; }
+  const wdhFehler = WDH.fehler();
+  if (wdhFehler) { $("f-fehler").textContent = wdhFehler; return; }
   const knopf = $("f-speichern");
   knopf.disabled = true;
   try {
@@ -1649,6 +1667,7 @@ $("t-formular").addEventListener("submit", async (e) => {
         [`${BASIS}/eintraege/${id}/alleDuerfenErledigen`]: alleErledigen() ? true : null,
         [`${BASIS}/eintraege/${id}/zeilen`]: zeilen,
         [`${BASIS}/eintraege/${id}/wdh`]: WDH.lesen(S.eintraege[id].wdh),
+        [`${BASIS}/eintraege/${id}/ab`]: AB.lesen(),
         ...verlaufPaar("bearbeitet", titel, S.personen[0] ?? null),
       });
       if (ok && Object.keys(wegAnhaenge).length) update(ref(db), wegAnhaenge).catch((err) => console.error(err));
@@ -1665,6 +1684,8 @@ $("t-formular").addEventListener("submit", async (e) => {
       if (S.personen.length) { basis.person = S.personen[0]; basis.personen = S.personen.join("|"); }
       if (alleErledigen()) basis.alleDuerfenErledigen = true;
       if (zeilen) basis.zeilen = zeilen;
+      const ab = AB.lesen();
+      if (ab) basis.ab = ab;
       const wdh = WDH.lesen(null);
       if (wdh) basis.wdh = wdh;
       /* Die Etage steht beim Entwurf fest: ein Pfeil merkt sich die Etage seines
@@ -2022,7 +2043,7 @@ function klappen(id, auf) {
 document.querySelectorAll("[data-klapp]").forEach((k) => k.addEventListener("click", () => klappen(k.dataset.klapp, k.getAttribute("aria-expanded") !== "true")));
 /* Beim Drucken ist alles aufgeklappt. */
 let klappStand = null;
-window.addEventListener("beforeprint", () => { klappStand = ["listen-tafel", "erledigt-tafel", "geloescht-tafel"].map((id) => [id, !$(id).classList.contains("zu")]); klappStand.forEach(([id]) => klappen(id, true)); });
+window.addEventListener("beforeprint", () => { klappStand = ["listen-tafel", "erledigt-tafel", "zukunft-tafel", "geloescht-tafel"].map((id) => [id, !$(id).classList.contains("zu")]); klappStand.forEach(([id]) => klappen(id, true)); });
 window.addEventListener("afterprint", () => { (klappStand || []).forEach(([id, auf]) => klappen(id, auf)); klappStand = null; });
 $("filter-alle").addEventListener("click", () => { S.nurPersonen = []; filterAnwenden(); });
 $("filter-zu").addEventListener("click", () => { $("filter-tafel").hidden = true; });
@@ -2065,7 +2086,8 @@ function alleZeichnen() {
   if (ziehtGerade) return;
   /* Gelöschte Aufgaben erscheinen nur im Kasten dafür. */
   const alle = sortiert().filter((e) => !S.geloescht[e.id]);
-  const offen = alle.filter(istOffen);
+  const offen = alle.filter((e) => istOffen(e) && !istZukunft(e));
+  const zukunft = alle.filter((e) => istOffen(e) && istZukunft(e)).sort((a, b) => a.ab - b.ab);
   const erledigt = alle.filter((e) => !istOffen(e)).sort((a, b) => (b.erledigtAm ?? b.ts) - (a.erledigtAm ?? a.ts));
   const nummern = new Map(offen.map((e, i) => [e.id, i + 1]));
   /* Gefiltert wird nur die Anzeige. Solange gefiltert ist, bleibt der Griff weg:
@@ -2084,17 +2106,36 @@ function alleZeichnen() {
   $("erledigt-leer").hidden = erledigtSichtbar.length > 0;
   $("erledigt-zahl").textContent = erledigtSichtbar.length ? `(${erledigtSichtbar.length})` : "";
   $("erledigt-leer").textContent = erledigt.length ? "Für diese Auswahl ist nichts erledigt." : "Noch nichts erledigt.";
+  /* Für später geplante Aufgaben: die nächste zuerst */
+  const zukunftSichtbar = zukunft.filter(passtZurPerson);
+  $("zukunft-liste").innerHTML = zukunftSichtbar.map((e) => zeileHtml(e, null, false)).join("");
+  $("zukunft-zahl").textContent = zukunftSichtbar.length ? `(${zukunftSichtbar.length})` : "";
+  $("zukunft-leer").hidden = zukunftSichtbar.length > 0;
+  $("zukunft-leer").textContent = zukunft.length ? "Für diese Auswahl ist nichts geplant." : "Keine Aufgaben für später geplant.";
+  zukunftStand = zukunft.map((e) => e.id).join(",");
   geloeschtZeichnen();
   /* Ist das Archiv offen, folgt es der Auswahl der Personen. */
   if (!$("archiv-inhalt").hidden) archivZeichnen();
 }
-for (const liste of ["alle-liste", "erledigt-liste"]) {
+for (const liste of ["alle-liste", "erledigt-liste", "zukunft-liste"]) {
   $(liste).addEventListener("click", (e) => {
     const knopf = e.target.closest("[data-zeigen], [data-hin]");
     if (!knopf) return;
     zuEintragSpringen(knopf.dataset.zeigen || knopf.dataset.hin);
   });
 }
+
+/* Wird eine geplante Aufgabe fällig, kommt sie ohne Neuladen zu den offenen Aufgaben und auf die Karte. */
+let zukunftStand = "";
+setInterval(() => {
+  if (!zukunftStand) return;
+  const jetzt = Date.now();
+  const ids = zukunftStand.split(",");
+  if (Object.entries(S.eintraege).some(([id, e]) => ids.includes(id) && typeof e.ab === "number" && e.ab <= jetzt)) {
+    zeichnePlan();
+    alleZeichnen();
+  }
+}, 30000);
 
 /* Gelöschte Aufgaben: neueste zuerst. Sie sind nur zum Lesen, auf der Karte stehen sie nicht mehr. */
 function geloeschtZeichnen() {
@@ -2341,6 +2382,7 @@ function sauber(roh) {
       zeilen,
       alleDuerfenErledigen: e.alleDuerfenErledigen === true,
       wdh: wdhLesen(e.wdh),
+      ab: abLesen(e.ab),
     };
     /* Einträge von früher haben keine Etage. Die gehören in die Halle. */
     const et = (v) => (v === "aussen" ? "aussen" : "halle");

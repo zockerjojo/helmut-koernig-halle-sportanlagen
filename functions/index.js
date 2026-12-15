@@ -146,10 +146,11 @@ async function erinnern(jetzt) {
   if (Object.keys(neu).length) await db.ref("arbeitszeit/erinnert").update(neu);
 }
 
-/* Wiederholen: Aufgaben mit wdh { alle, uhr, naechste }. Ist die Zeit da und die Aufgabe erledigt,
+/* Wiederholen: Aufgaben mit wdh { alle, uhr, naechste, … } (siehe js/takt.js). Ist die Zeit da und die Aufgabe erledigt,
    wird sie wieder geöffnet. Ist sie noch offen, bleibt sie, wie sie ist. Danach kommt der nächste Termin. */
 async function wiederholen(jetzt) {
   const db = getDatabase();
+  const takt = await import("./takt.mjs");
   for (const basis of ["arbeitsplan", "veranstaltung", "elmerhaus"]) {
     const alle = (await db.ref(`${basis}/eintraege`).orderByChild("wdh/naechste").startAt(1).endAt(jetzt).get()).val() ?? {};
     const werte = {};
@@ -158,12 +159,12 @@ async function wiederholen(jetzt) {
       if (!w || typeof w.naechste !== "number" || w.naechste > jetzt) continue;
       let naechste = w.naechste;
       for (let i = 0; i < 1000 && naechste <= jetzt; i++) {
-        const n = weiter(naechste, w.alle, w.uhr);
+        const n = weiter(naechste, w, takt);
         if (!n || n <= naechste) { naechste = null; break; }
         naechste = n;
       }
-      werte[`${id}/wdh/naechste`] = naechste;
       if (naechste === null) werte[`${id}/wdh`] = null;
+      else werte[`${id}/wdh/naechste`] = naechste;
       if (e.status === "erledigt") {
         werte[`${id}/status`] = "offen";
         werte[`${id}/erledigtAm`] = null;

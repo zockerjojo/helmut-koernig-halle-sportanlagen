@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797029760">
-<link rel="modulepreload" href="./js/leiste.js?v=1797029760">
+<link rel="modulepreload" href="./js/zugang.js?v=1797353313">
+<link rel="modulepreload" href="./js/leiste.js?v=1797353313">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -199,7 +199,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797029760" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797353313" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -295,10 +295,10 @@ details.klapp > summary::-webkit-details-marker{display:none}
 
 <script type="module">
 import {
-  db, ref, get, set, update, onValue, remove,
+  db, ref, get, set, update, onValue, remove, serverTimestamp,
   sitzung, anmelden, anmeldeFehler, istRechteFehler, darf,
-} from "./js/zugang.js?v=1797029760";
-import { leisteStarten } from "./js/leiste.js?v=1797029760";
+} from "./js/zugang.js?v=1797353313";
+import { leisteStarten } from "./js/leiste.js?v=1797353313";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -452,6 +452,8 @@ function tabletsZeichnen() {
       <span class="wann">…${esc(u.slice(-4))}</span>
       <button class="knopf klein" type="button" data-tablet-name="${esc(u)}">Umbenennen</button>
       <button class="knopf klein" type="button" data-tablet-link="${esc(link)}">Link kopieren</button>
+      <button class="knopf klein" type="button" data-tablet-befehl="neuladen" data-tablet="${esc(u)}">Seite neu laden</button>
+      <button class="knopf klein" type="button" data-tablet-befehl="kiosk" data-tablet="${esc(u)}">Kiosk-Modus verlassen</button>
       <button class="knopf klein" type="button" data-tablet-ab="${esc(u)}">Abmelden</button>
       <input type="text" readonly value="${esc(link)}" aria-label="Anmelde-Link" style="flex:1 1 100%; font-size:12px" onclick="this.select()">
     </div>`;
@@ -499,6 +501,21 @@ $("tablets-liste").addEventListener("click", async (e) => {
     catch (err) {
       const feld = l.closest(".sz").querySelector("input"); feld.select();
       $("tablets-meldung").textContent = "Der Link ist markiert. Bitte kopieren (Strg+C).";
+    }
+    return;
+  }
+  const bf = e.target.closest("[data-tablet-befehl]");
+  if (bf) {
+    const was = bf.dataset.tabletBefehl;
+    if (was === "kiosk" && !sicherFragen(bf, "Wirklich verlassen?", "Kiosk-Modus verlassen")) return;
+    try {
+      await set(ref(db, `tabletts/${bf.dataset.tablet}/befehl`), { was, zeit: serverTimestamp() });
+      $("tablets-meldung").textContent = was === "neuladen"
+        ? "Das Tablet lädt die Seite in den nächsten Sekunden neu."
+        : "Das Tablet verlässt den Kiosk-Modus, sobald es den Befehl erhält. Dafür muss auf dem Raspberry Pi der Kiosk-Helfer eingerichtet sein.";
+    } catch (err) {
+      console.error(err);
+      $("tablets-meldung").textContent = istRechteFehler(err) ? "Das darfst du nicht (sind die neuen Regeln veröffentlicht?)." : "Das hat nicht geklappt.";
     }
     return;
   }
