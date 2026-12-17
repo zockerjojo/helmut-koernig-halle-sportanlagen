@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1797538360">
-<link rel="modulepreload" href="./js/leiste.js?v=1797538360">
-<link rel="modulepreload" href="./js/feier.js?v=1797538360">
-<link rel="modulepreload" href="./js/archiv.js?v=1797538360">
+<link rel="modulepreload" href="./js/zugang.js?v=1797539841">
+<link rel="modulepreload" href="./js/leiste.js?v=1797539841">
+<link rel="modulepreload" href="./js/feier.js?v=1797539841">
+<link rel="modulepreload" href="./js/archiv.js?v=1797539841">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -277,6 +277,12 @@ html.tablett #alle-zeigen{display:none !important}
 .vl-name{font-weight:600; flex:1 1 140px; min-width:0; overflow-wrap:anywhere}
 .vl-info{display:block; font-weight:400; font-size:13px; color:var(--ink-2)}
 .vl-knoepfe{display:flex; flex-wrap:wrap; gap:6px}
+/* Die Knöpfe je Veranstaltung zeigen nur ein Symbol. Der Text steht in title und aria-label,
+   damit beim Zeigen mit der Maus und beim Vorlesen klar bleibt, was der Knopf macht. */
+.vl-sym{display:inline-flex; align-items:center; justify-content:center; flex:none; width:40px; height:40px; min-height:40px; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer}
+.vl-sym:hover{border-color:var(--ink)}
+.vl-sym.primaer{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.vl-sym svg{width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
 .vl-neu{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .vl-unter{margin:10px 0 0; font-size:calc(16px + var(--schrift-plus,0px))}
 .vl-neu{margin-top:6px}
@@ -294,7 +300,7 @@ html.tablett #alle-zeigen{display:none !important}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797538360" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797539841" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -521,11 +527,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { wdhFeld, wdhLesen, wdhMarke, wdhText, abFeld, abLesen, abText, istZukunft } from "./js/wiederholen.js?v=1797538360";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797538360";
-import { leisteStarten } from "./js/leiste.js?v=1797538360";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797538360";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797538360";
+import { wdhFeld, wdhLesen, wdhMarke, wdhText, abFeld, abLesen, abText, istZukunft } from "./js/wiederholen.js?v=1797539841";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797539841";
+import { leisteStarten } from "./js/leiste.js?v=1797539841";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797539841";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797539841";
 
 const $ = (id) => document.getElementById(id);
 const darfAufgabe = (s, was, eigen, gemeinsam = false) => darfAufgabeBereich(s, was, eigen, gemeinsam, "veranstaltung");
@@ -2484,6 +2490,16 @@ function vaNameZeigen() {
   $("vl-keine").textContent = keine ? "Zur Zeit keine Veranstaltung (ist eingestellt)" : "Zur Zeit keine Veranstaltung";
   $("vl-keine").disabled = keine;
 }
+/* Symbole der Knöpfe je Veranstaltung */
+const VL_SYM = {
+  umbenennen: '<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" />',
+  speichern: '<path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" /><path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M14 4l0 4l-6 0l0 -4" />',
+  laden: '<path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" />',
+  kopieren: '<path d="M9 9m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" /><path d="M3 13v-8a2 2 0 0 1 2 -2h8" /><path d="M15 13v4" /><path d="M13 15h4" />',
+  loeschen: '<path d="M4 7h16" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />',
+};
+const vlSymKnopf = (was, id, titel, primaer) =>
+  `<button class="vl-sym${primaer ? " primaer" : ""}" type="button" data-vl="${was}" data-id="${esc(id)}" title="${esc(titel)}" aria-label="${esc(titel)}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${VL_SYM[was]}</svg></button>`;
 const vlAktivSatz = (id, name) => ({ [`${BASIS}/aktiv`]: { id, name, ts: Date.now() }, [`${BASIS}/keine`]: null });
 const vlNameLesen = () => $("vl-name").value.trim().slice(0, 60);
 const vlDoppelt = (name) => Object.values(VL.liste).some((v) => (v.name || "").toLowerCase() === name.toLowerCase());
@@ -2499,10 +2515,11 @@ function vlZeichnen() {
     const v = VL.liste[id];
     const offen = akt && akt.id === id;
     const k = [];
-    if (offen && darfV("vorlageBearbeiten")) k.push(`<button class="knopf klein primaer" type="button" data-vl="speichern" data-id="${esc(id)}">Speichern</button>`);
-    if (darfV("vorlageLaden")) k.push(`<button class="knopf klein" type="button" data-vl="laden" data-id="${esc(id)}">Laden</button>`);
-    if (offen && darfV("vorlageSpeichern")) k.push(`<button class="knopf klein" type="button" data-vl="kopieren" data-id="${esc(id)}">Vorlage in nächste Veranstaltung kopieren</button>`);
-    if (darfV("vorlageLoeschen")) k.push(`<button class="knopf klein" type="button" data-vl="loeschen" data-id="${esc(id)}">Löschen</button>`);
+    if (offen && darfV("vorlageBearbeiten")) k.push(vlSymKnopf("speichern", id, "Speichern", true));
+    if (darfV("vorlageBearbeiten")) k.push(vlSymKnopf("umbenennen", id, "Umbenennen", false));
+    if (darfV("vorlageLaden")) k.push(vlSymKnopf("laden", id, "Laden", false));
+    if (offen && darfV("vorlageSpeichern")) k.push(vlSymKnopf("kopieren", id, "Vorlage in nächste Veranstaltung kopieren", false));
+    if (darfV("vorlageLoeschen")) k.push(vlSymKnopf("loeschen", id, "Löschen", false));
     /* Umbenennen: die Zeile wird zum Eingabefeld, der Rest bleibt stehen. */
     if (VL.umbenennen === id && darfV("vorlageBearbeiten")) {
       return `<div class="vl-zeile${offen ? " vl-offen" : ""}"><span class="vl-umb">
@@ -2511,7 +2528,6 @@ function vlZeichnen() {
         <button class="knopf klein" type="button" data-vl="umb-weg" data-id="${esc(id)}">Abbrechen</button>
       </span></div>`;
     }
-    if (darfV("vorlageBearbeiten")) k.unshift(`<button class="knopf klein" type="button" data-vl="umbenennen" data-id="${esc(id)}">Umbenennen</button>`);
     return `<div class="vl-zeile${offen ? " vl-offen" : ""}"><span class="vl-name">${esc(v.name)}${offen ? '<span class="vl-info">geöffnet</span>' : ""}</span><span class="vl-knoepfe">${k.join("")}</span></div>`;
   }).join("");
   const feld = $("vl-liste").querySelector("[data-umb-feld]");
