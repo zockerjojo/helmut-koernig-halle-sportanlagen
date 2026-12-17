@@ -13,6 +13,9 @@ export const ESZ = HALLE === "esz";
 export const HALLE_INFO = HALLEN[HALLE];
 
 /* Diese Bereiche gibt es im Eissportzentrum. Alles andere bleibt in der Helmut-Körnig-Halle. */
+/* Spalten und Listen zeigen immer die Halle zuerst, in der man gerade ist. */
+export const HALLEN_KURZ = ESZ ? [["esz", "ESZ"], ["hkh", "HKH"]] : [["hkh", "HKH"], ["esz", "ESZ"]];
+
 export const ESZ_BEREICHE = ["arbeitsplan", "arbeitszeit", "nachrichten", "dienstplan", "admin", "website"];
 
 /* Wo die Daten dieser Halle liegen. Arbeitszeit und Nachrichten teilen sich beide Hallen,
