@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797539841">
-<link rel="modulepreload" href="./js/leiste.js?v=1797539841">
+<link rel="modulepreload" href="./js/zugang.js?v=1797546969">
+<link rel="modulepreload" href="./js/leiste.js?v=1797546969">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -121,6 +121,7 @@ table.plan{border-collapse:separate; border-spacing:0; width:100%; font-size:cal
 .legende dt{font-weight:700}
 .legende dd{margin:0}
 .legende-fuss{margin:8px 0 0; font-size:calc(13px + var(--schrift-plus,0px)); color:var(--ink-2); max-width:56ch}
+.bau{margin:0 0 16px; padding:12px 14px; border:1px dashed var(--line); border-radius:12px; color:var(--ink-2); font-size:15px}
 .stand{text-align:right; font-size:calc(13px + var(--schrift-plus,0px)); color:var(--ink-2); margin:6px 4px 0}
 
 /* Bearbeiten wie in Excel: jedes Feld ist direkt beschreibbar */
@@ -208,7 +209,7 @@ html.tablett table.plan{min-width:0}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797539841" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797546969" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -230,6 +231,7 @@ html.tablett table.plan{min-width:0}
   <p class="hinweis" id="hinweis" hidden></p>
 
   <div class="druckkopf"><b id="druck-titel">Dienstplan HKH</b><b id="druck-monat"></b></div>
+  <p class="bau nicht-drucken" id="bau" hidden>Im Aufbau: Die Vorlage für den Dienstplan des Eissportzentrums fehlt noch. Sobald sie da ist, baue ich sie ein.</p>
   <div class="leer" id="leer" hidden>
     <p class="muted" id="leer-text">Für diesen Monat gibt es noch keinen Dienstplan.</p>
     <button class="knopf primaer" type="button" id="anlegen" hidden>Dienstplan für diesen Monat anlegen</button>
@@ -285,9 +287,18 @@ html.tablett table.plan{min-width:0}
 </div>
 
 <script type="module">
-import { db, ref, get, set, onValue, sitzung, darf, darfZusatz, istRechteFehler } from "./js/zugang.js?v=1797539841";
-import { leisteStarten } from "./js/leiste.js?v=1797539841";
+import { db, ref, get, set, onValue, sitzung, darf, darfZusatz, istRechteFehler } from "./js/zugang.js?v=1797546969";
+import { leisteStarten } from "./js/leiste.js?v=1797546969";
 
+/* Im Eissportzentrum derselbe Dienstplan, aber eigene Daten. */
+const ESZ = globalThis.HKH_HALLE === "esz";
+const BASIS = ESZ ? "esz_dienstplan" : "dienstplan";
+if (ESZ) {
+  document.getElementById("bau")?.removeAttribute("hidden");
+  document.getElementById("legende")?.remove();        /* Die Legende gilt nur für die Helmut-Körnig-Halle */
+  document.getElementById("druck-titel").textContent = "Dienstplan ESZ";
+  document.title = "Eissportzentrum/Dienstplan";
+}
 const $ = (id) => document.getElementById(id);
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -483,7 +494,7 @@ async function speichern(standLassen = false) {
   $("speicher-knopf").disabled = true;
   $("speicher-text").textContent = "Speichere …";
   try {
-    await set(ref(db, `dienstplan/monate/${MONAT}`), { daten, ts: Date.now(), von: String(ICH?.name ?? "").slice(0, 60) });
+    await set(ref(db, `${BASIS}/monate/${MONAT}`), { daten, ts: Date.now(), von: String(ICH?.name ?? "").slice(0, 60) });
     GESPEICHERT = daten;
     zeichne();
     $("speicher-text").textContent = "Gespeichert.";
@@ -510,7 +521,7 @@ function monatLaden() {
   if (stopp) { stopp(); stopp = null; }
   PLAN = null; GESPEICHERT = null; leisteZu();
   zeichne();
-  stopp = onValue(ref(db, `dienstplan/monate/${MONAT}`), (snap) => {
+  stopp = onValue(ref(db, `${BASIS}/monate/${MONAT}`), (snap) => {
     const v = snap.val();
     const roh = typeof v?.daten === "string" ? v.daten : null;
     if (GEAENDERT) { GESPEICHERT = roh; return; }   // eigene Eingaben nicht überschreiben
@@ -537,7 +548,7 @@ $("anlegen").addEventListener("click", async () => {
   try {
     let vorlage = null;
     try {
-      const v = (await get(ref(db, `dienstplan/monate/${monatPlus(MONAT, -1)}`))).val();
+      const v = (await get(ref(db, `${BASIS}/monate/${monatPlus(MONAT, -1)}`))).val();
       if (typeof v?.daten === "string") vorlage = lesen(v.daten);
     } catch (err) { console.error(err); }
     const spalten = vorlage ? vorlage.spalten.map((s) => ({ ...s })) : STANDARD_SPALTEN();

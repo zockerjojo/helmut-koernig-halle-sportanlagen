@@ -256,6 +256,170 @@
         ".validate": false
       }
     },
+    "esz_arbeitsplan": {
+      ".read": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true)))",
+      "eintraege": {
+        "$id": {
+          ".validate": "newData.hasChildren(['art','text','status','ts'])",
+          "art": {
+            ".validate": "newData.val() == 'aufgabe' || newData.val() == 'pfeil'"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+          },
+          "person": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "status": {
+            ".validate": "newData.val() == 'offen' || newData.val() == 'bearbeitung' || newData.val() == 'erledigt'"
+          },
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "y": {
+            ".validate": "newData.isNumber()"
+          },
+          "x1": {
+            ".validate": "newData.isNumber()"
+          },
+          "y1": {
+            ".validate": "newData.isNumber()"
+          },
+          "x2": {
+            ".validate": "newData.isNumber()"
+          },
+          "y2": {
+            ".validate": "newData.isNumber()"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "bearbeitetAm": {
+            ".validate": "newData.isNumber()"
+          },
+          "erledigtAm": {
+            ".validate": "newData.isNumber()"
+          },
+          "reihe": {
+            ".validate": "newData.isNumber()"
+          },
+          "zeilen": {
+            "$zeile": {
+              ".validate": "newData.hasChildren(['reihe'])",
+              "titel": {
+                ".validate": "newData.isString() && newData.val().length <= 80"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length <= 2000"
+              },
+              "reihe": {
+                ".validate": "newData.isNumber()"
+              },
+              "$anderes": {
+                ".validate": false
+              }
+            },
+            ".validate": "newData.isString() ? newData.val().length <= 12000 : newData.hasChildren()"
+          },
+          "etage": {
+            ".validate": "newData.val() == 'halle' || newData.val() == 'aussen'"
+          },
+          "etage2": {
+            ".validate": "newData.val() == 'halle' || newData.val() == 'aussen'"
+          },
+          ".write": "!data.exists() ? ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || (((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true)) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('erstellen').val() === true)) && (newData.child('ersteller').val() === root.child('geraete').child(auth.uid).child('benutzer').val() || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('vertreten').val() === true))))) : (!newData.exists() ? ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || (((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true)) && ((data.child('ersteller').val() === root.child('geraete').child(auth.uid).child('benutzer').val() || data.child('person').val() === root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() || (data.child('personen').isString() && ('|' + data.child('personen').val() + '|').contains('|' + root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() + '|'))) ? (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('loeschenEigene').val() === true)) : (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('loeschenFremde').val() === true))))) : ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || (((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true)) && ((newData.child('ersteller').val() === data.child('ersteller').val() && newData.child('art').val() === data.child('art').val() && newData.child('text').val() === data.child('text').val() && newData.child('ab').val() === data.child('ab').val() && newData.child('person').val() === data.child('person').val() && newData.child('personen').val() === data.child('personen').val() && (data.child('zeilen').hasChildren() ? newData.child('zeilen').hasChildren() : newData.child('zeilen').val() === data.child('zeilen').val()) && newData.child('etage').val() === data.child('etage').val() && newData.child('etage2').val() === data.child('etage2').val() && newData.child('status').val() === data.child('status').val() && newData.child('reihe').val() === data.child('reihe').val() && ((data.child('ersteller').val() === root.child('geraete').child(auth.uid).child('benutzer').val() || data.child('person').val() === root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() || (data.child('personen').isString() && ('|' + data.child('personen').val() + '|').contains('|' + root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() + '|'))) ? (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('verschiebenEigene').val() === true)) : (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('verschiebenFremde').val() === true)))) || (newData.child('ersteller').val() === data.child('ersteller').val() && newData.child('art').val() === data.child('art').val() && newData.child('text').val() === data.child('text').val() && newData.child('ab').val() === data.child('ab').val() && newData.child('person').val() === data.child('person').val() && newData.child('personen').val() === data.child('personen').val() && (data.child('zeilen').hasChildren() ? newData.child('zeilen').hasChildren() : newData.child('zeilen').val() === data.child('zeilen').val()) && newData.child('etage').val() === data.child('etage').val() && newData.child('etage2').val() === data.child('etage2').val() && newData.child('x').val() === data.child('x').val() && newData.child('y').val() === data.child('y').val() && newData.child('x1').val() === data.child('x1').val() && newData.child('y1').val() === data.child('y1').val() && newData.child('x2').val() === data.child('x2').val() && newData.child('y2').val() === data.child('y2').val() && newData.child('reihe').val() === data.child('reihe').val() && ((data.child('ersteller').val() === root.child('geraete').child(auth.uid).child('benutzer').val() || data.child('person').val() === root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() || (data.child('personen').isString() && ('|' + data.child('personen').val() + '|').contains('|' + root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() + '|'))) ? true : (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('erledigenFremde').val() === true) || (data.child('alleDuerfenErledigen').val() === true && (data.child('personen').isString() && ('|' + data.child('personen').val() + '|').contains('|' + root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() + '|')))))) || (newData.child('ersteller').val() === data.child('ersteller').val() && newData.child('art').val() === data.child('art').val() && newData.child('text').val() === data.child('text').val() && newData.child('ab').val() === data.child('ab').val() && newData.child('person').val() === data.child('person').val() && newData.child('personen').val() === data.child('personen').val() && (data.child('zeilen').hasChildren() ? newData.child('zeilen').hasChildren() : newData.child('zeilen').val() === data.child('zeilen').val()) && newData.child('etage').val() === data.child('etage').val() && newData.child('etage2').val() === data.child('etage2').val() && newData.child('x').val() === data.child('x').val() && newData.child('y').val() === data.child('y').val() && newData.child('x1').val() === data.child('x1').val() && newData.child('y1').val() === data.child('y1').val() && newData.child('x2').val() === data.child('x2').val() && newData.child('y2').val() === data.child('y2').val() && newData.child('status').val() === data.child('status').val() && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('prio').val() === true))) || (newData.child('ersteller').val() === data.child('ersteller').val() && newData.child('art').val() === data.child('art').val() && newData.child('reihe').val() === data.child('reihe').val() && ((data.child('ersteller').val() === root.child('geraete').child(auth.uid).child('benutzer').val() || data.child('person').val() === root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() || (data.child('personen').isString() && ('|' + data.child('personen').val() + '|').contains('|' + root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() + '|'))) ? (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('bearbeitenEigene').val() === true)) : (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('bearbeitenFremde').val() === true))))))))",
+          "ersteller": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "personen": {
+            ".validate": "newData.isString() && newData.val().length <= 400"
+          },
+          "alleDuerfenErledigen": {
+            ".validate": "newData.isBoolean()"
+          },
+          "wdh": {
+            ".validate": "newData.hasChildren(['alle','uhr','naechste'])",
+            "alle": {
+              ".validate": "newData.isString() && (newData.val() === 'tag' || newData.val() === 'werktage' || newData.val() === 'wochentage' || newData.val() === 'tage' || newData.val() === 'woche' || newData.val() === 'monat' || newData.val() === 'halbjahr' || newData.val() === 'jahr')"
+            },
+            "uhr": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+            },
+            "naechste": {
+              ".validate": "newData.isNumber()"
+            },
+            "n": {
+              ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 365"
+            },
+            "tage": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-6]{1,7}$/)"
+            },
+            "am": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 31"
+            },
+            "start": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)"
+            },
+            "$anderes": {
+              ".validate": false
+            }
+          },
+          "ab": {
+            ".validate": "newData.isNumber()"
+          },
+          "$anderes": {
+            ".validate": false
+          }
+        },
+        ".indexOn": [
+          "wdh/naechste"
+        ]
+      },
+      "verlauf": {
+        "$id": {
+          ".validate": "newData.hasChildren(['wer','was','titel','ts'])",
+          "wer": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "was": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "titel": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "person": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "$anderes": {
+            ".validate": false
+          }
+        },
+        ".write": "(auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true))"
+      },
+      "geloescht": {
+        "$id": {
+          ".write": "(newData.exists() && ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && ((root.child('esz_arbeitsplan').child('eintraege').child($id).child('ersteller').val() === root.child('geraete').child(auth.uid).child('benutzer').val() || root.child('esz_arbeitsplan').child('eintraege').child($id).child('person').val() === root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() || (root.child('esz_arbeitsplan').child('eintraege').child($id).child('personen').isString() && ('|' + root.child('esz_arbeitsplan').child('eintraege').child($id).child('personen').val() + '|').contains('|' + root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('name').val() + '|'))) ? (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('loeschenEigene').val() === true) : (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('loeschenFremde').val() === true))))))) || (!newData.exists() && data.exists() && now - data.child('geloescht').val() > 2592000000 && ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('loeschenFremde').val() === true)))))",
+          ".validate": "newData.hasChildren(['text','geloescht']) && newData.child('geloescht').isNumber() && newData.child('text').isString() && newData.child('text').val().length <= 200"
+        }
+      },
+      "archiv": {
+        "$jahr": {
+          "$monat": {
+            ".validate": "$monat == '01' || $monat == '02' || $monat == '03' || $monat == '04' || $monat == '05' || $monat == '06' || $monat == '07' || $monat == '08' || $monat == '09' || $monat == '10' || $monat == '11' || $monat == '12'",
+            "$id": {
+              ".write": "newData.exists() && ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('arbeitsplan_tun').child('loeschenFremde').val() === true))))",
+              ".validate": "newData.hasChildren(['text','erledigtAm']) && newData.child('erledigtAm').isNumber() && newData.child('text').isString() && newData.child('text').val().length <= 200"
+            }
+          }
+        }
+      },
+      "$anderes": {
+        ".validate": false
+      }
+    },
     "elmerhaus": {
       ".read": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || (auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true)))",
       "eintraege": {
@@ -1072,6 +1236,27 @@
       }
     },
     "dienstplan": {
+      ".read": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || (auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())))",
+      "monate": {
+        "$monat": {
+          ".write": "(auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || ((auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())) && (root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('admin').val() === true || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('dienstplan_tun').child('bearbeiten').val() === true))",
+          ".validate": "$monat.matches(/^[0-9][0-9][0-9][0-9]-[0-9][0-9]$/) && newData.hasChildren(['daten', 'ts'])",
+          "daten": {
+            ".validate": "newData.isString() && newData.val().length <= 300000"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "von": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$anderes": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "esz_dienstplan": {
       ".read": "(auth != null && root.child('tabletts').child(auth.uid).exists()) || ((auth != null && (root.child('geraete').child(auth.uid).child('code').val() === root.child('zugang').child('admin').val() || (root.child('geraete').child(auth.uid).child('alsAdmin').val() === true && root.child('geraete').child(auth.uid).child('benutzer').exists() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('rechte').child('adminwechsel').val() === true && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true))) || (auth != null && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('code').val() === root.child('geraete').child(auth.uid).child('code').val() && root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('gesperrt').val() !== true && (!root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').exists() || root.child('benutzer').child(root.child('geraete').child(auth.uid).child('benutzer').val()).child('stand').val() <= root.child('geraete').child(auth.uid).child('seit').val())))",
       "monate": {
         "$monat": {

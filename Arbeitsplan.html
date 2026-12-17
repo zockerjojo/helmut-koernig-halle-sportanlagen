@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1797539841">
-<link rel="modulepreload" href="./js/leiste.js?v=1797539841">
-<link rel="modulepreload" href="./js/feier.js?v=1797539841">
-<link rel="modulepreload" href="./js/archiv.js?v=1797539841">
+<link rel="modulepreload" href="./js/zugang.js?v=1797546969">
+<link rel="modulepreload" href="./js/leiste.js?v=1797546969">
+<link rel="modulepreload" href="./js/feier.js?v=1797546969">
+<link rel="modulepreload" href="./js/archiv.js?v=1797546969">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -140,6 +140,9 @@ textarea{resize:vertical; line-height:1.35}
 #live-text:empty, #karten-hinweis:empty{display:none}
 .filter-feld .person{flex:none}
 #svg[data-etage="halle"] #ebene-aussen{display:none}
+/* Eissportzentrum: bis der echte Plan da ist, steht hier nur der Platzhalter. */
+body.esz #ebene-halle, body.esz #ebene-aussen, body.esz #etagen{display:none}
+body.esz #ebene-esz{display:block; color:var(--ink)}
 #svg[data-etage="aussen"] #ebene-halle{display:none}
 /* Aufgaben und Pfeile im Plan */
 /* Randstärke kommt als Attribut aus dem Skript (an den Zoom angepasst), hier nur die Farbe */
@@ -277,7 +280,7 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797539841" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797546969" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -338,6 +341,12 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
       <defs><filter id="etikett-schatten" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-opacity=".22"></feDropShadow></filter></defs>
       <g id="world">
         <g id="ebene-halle"><image id="gelaende" href="./bilder/ug-gelaende.svg?v=1" x="86.56" y="65.2" width="704.16" height="452.85" aria-hidden="true"></image><image id="plan" href="./bilder/hallenplan-ebene-4.svg?v=3" x="30.6" y="23" width="793" height="525.1" aria-hidden="true"></image><image id="innenraum" href="./bilder/ug-innenraum.svg?v=1" x="30.6" y="23" width="793" height="525.1" aria-hidden="true"></image></g>
+        <g id="ebene-esz" hidden>
+          <rect x="40" y="32" width="774" height="508" rx="18" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="14 10" opacity=".45"></rect>
+          <text x="427" y="268" text-anchor="middle" font-size="34" font-weight="600" fill="currentColor" opacity=".75">Hallenplan folgt</text>
+          <text x="427" y="308" text-anchor="middle" font-size="20" fill="currentColor" opacity=".6">Die Karte des Eissportzentrums ist noch nicht eingefügt.</text>
+          <text x="427" y="338" text-anchor="middle" font-size="20" fill="currentColor" opacity=".6">Aufgaben lassen sich trotzdem schon anlegen.</text>
+        </g>
         <g id="ebene-aussen"><image id="eg-karte" href="./bilder/eg-karte.svg?v=3" x="86.56" y="65.2" width="704.16" height="452.85" aria-hidden="true"></image></g>
         <g id="pfeile"></g>
         <g id="punkte"></g>
@@ -489,12 +498,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { wdhFeld, wdhLesen, wdhMarke, wdhText, abFeld, abLesen, abText, istZukunft } from "./js/wiederholen.js?v=1797539841";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797539841";
-import { leisteStarten } from "./js/leiste.js?v=1797539841";
-import { spracheEinrichten, eingabeText } from "./js/uebersetzen.js?v=1797539841";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797539841";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797539841";
+import { wdhFeld, wdhLesen, wdhMarke, wdhText, abFeld, abLesen, abText, istZukunft } from "./js/wiederholen.js?v=1797546969";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797546969";
+import { leisteStarten } from "./js/leiste.js?v=1797546969";
+import { spracheEinrichten, eingabeText } from "./js/uebersetzen.js?v=1797546969";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797546969";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797546969";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -529,9 +538,15 @@ const db = getDatabase(app);
 /* „Aufgaben Elmerhaus“ (nur am Tablet): dieselbe Seite, aber eigene Daten unter "elmerhaus",
    ohne Mitarbeiter und für jeden am freigeschalteten Tablet voll bearbeitbar. */
 const ELMER = globalThis.HKH_ELMER === true;
-const BASIS = ELMER ? "elmerhaus" : "arbeitsplan";
+/* Im Eissportzentrum dieselbe Seite, aber eigene Daten und ein eigener Hallenplan. */
+const ESZ = globalThis.HKH_HALLE === "esz";
+if (ESZ) {
+  document.body.classList.add("esz");
+  document.getElementById("ebene-esz")?.removeAttribute("hidden");
+}
+const BASIS = ESZ ? "esz_arbeitsplan" : ELMER ? "elmerhaus" : "arbeitsplan";
 /* Anhänge (Bilder und Dateien) liegen getrennt unter "anhaenge/<id>" (Elmerhaus: "elmerhaus/anhaenge/<id>"). */
-const ANHANG = ELMER ? "elmerhaus/anhaenge" : "anhaenge";
+const ANHANG = ESZ ? "esz_arbeitsplan/anhaenge" : ELMER ? "elmerhaus/anhaenge" : "anhaenge";
 const ANHANG_ID = /^[A-Za-z0-9_-]{4,40}$/;
 const MAX_DATEI = 7 * 1024 * 1024;
 const DATEI_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /></svg>`;

@@ -42,6 +42,7 @@ export const BEREICHE = [
   { id: "dienstplan", name: "Dienstplan", seite: "./Dienstplan", zusatz: "Ansehen und drucken kann jeder mit Code.", fuerAlle: true },
   { id: "arbeitszeit", name: "Arbeitszeiterfassung", seite: "./Arbeitszeit", zusatz: "Wer im Dienst ist und der eigene Kalender. Mehr über die Häkchen.", fuerAlle: true },
   { id: "pruefungen", name: "Prüfungen", seite: "./Pruefungen", zusatz: "Prüfungs- und Verpflichtungstermine der Hallen" },
+  { id: "esz", name: "Eissportzentrum (ESZ)", seite: "./ESZ/", zusatz: "Zugang zum Eissportzentrum und Wechsel zwischen den Hallen", nurWechsel: true },
   { id: "admin", name: "Benutzer Verwaltung", seite: "./Adminpanel", zusatz: "Benutzer, Passwörter und Rechte" },
   { id: "website", name: "Website-Einstellungen", seite: "./Website", zusatz: "Besucher, Sicherungen, Tablets und Verlauf", nurAdmin: true },
 ];
@@ -91,7 +92,7 @@ export const AP_RECHTE = [
 export const VA_RECHTE = [...AP_RECHTE, "vorlageSpeichern", "vorlageLaden", "vorlageBearbeiten", "vorlageLoeschen"];
 
 const ALLES_ERLAUBT = {
-  reinigung: true, sportanlagen: true, arbeitsplan: true, veranstaltung: true, nachrichten: true, seminarraum: true, dienstplan: true, arbeitszeit: true, pruefungen: true, admin: true,
+  reinigung: true, sportanlagen: true, arbeitsplan: true, veranstaltung: true, nachrichten: true, seminarraum: true, dienstplan: true, arbeitszeit: true, pruefungen: true, admin: true, esz: true,
   veranstaltung_tun: Object.fromEntries(VA_RECHTE.map((r) => [r, true])),
   reinigung_tun: { vertreten: true, uebermalen: true },
   sportanlagen_tun: { aushang: true },
