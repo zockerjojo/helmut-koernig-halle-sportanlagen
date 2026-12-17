@@ -869,6 +869,12 @@
           ".validate": "newData.isNumber()"
         },
         "rechte": {
+          "hkh": {
+            ".validate": "newData.isBoolean()"
+          },
+          "esz": {
+            ".validate": "newData.isBoolean()"
+          },
           "reinigung": {
             ".validate": "newData.isBoolean()"
           },

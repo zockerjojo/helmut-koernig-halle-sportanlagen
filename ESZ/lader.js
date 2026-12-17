@@ -2,7 +2,7 @@
    Die Seite selbst liegt eine Ebene höher. Mit <base href="../"> stimmen alle Pfade darin weiter,
    und mit window.HKH_HALLE = "esz" nimmt sie die Daten des Eissportzentrums. */
 (async function () {
-  var SEITEN = { Arbeitsplan: "Aufgaben und Arbeitsplan", Arbeitszeit: "Arbeitszeiterfassung", Nachrichten: "Nachrichten", Dienstplan: "Dienstplan" };
+  var SEITEN = { Arbeitsplan: "Aufgaben und Arbeitsplan", Arbeitszeit: "Arbeitszeiterfassung", Nachrichten: "Nachrichten", Dienstplan: "Dienstplan", Adminpanel: "Benutzer Verwaltung", Website: "Website-Einstellungen" };
   var name = location.pathname.replace(/\.html$/, "").split("/").filter(Boolean).pop() || "";
   if (!SEITEN[name]) { location.replace("/ESZ/"); return; }
   try {
