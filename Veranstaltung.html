@@ -16,10 +16,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1797353313">
-<link rel="modulepreload" href="./js/leiste.js?v=1797353313">
-<link rel="modulepreload" href="./js/feier.js?v=1797353313">
-<link rel="modulepreload" href="./js/archiv.js?v=1797353313">
+<link rel="modulepreload" href="./js/zugang.js?v=1797538360">
+<link rel="modulepreload" href="./js/leiste.js?v=1797538360">
+<link rel="modulepreload" href="./js/feier.js?v=1797538360">
+<link rel="modulepreload" href="./js/archiv.js?v=1797538360">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -280,6 +280,8 @@ html.tablett #alle-zeigen{display:none !important}
 .vl-neu{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
 .vl-unter{margin:10px 0 0; font-size:calc(16px + var(--schrift-plus,0px))}
 .vl-neu{margin-top:6px}
+.vl-umb{display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex:1 1 100%}
+.vl-umb input{flex:1 1 160px; min-width:0; min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); font:inherit}
 .vl-neu input{flex:1 1 160px; min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); font:inherit}
 .listen-knoepfe{display:inline-flex; flex-wrap:wrap; gap:8px}
 .klapp-zahl{font-weight:400; color:var(--ink-2); font-size:.8em}
@@ -292,7 +294,7 @@ html.tablett #alle-zeigen{display:none !important}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797353313" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797538360" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -519,11 +521,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { wdhFeld, wdhLesen, wdhMarke, wdhText, abFeld, abLesen, abText, istZukunft } from "./js/wiederholen.js?v=1797353313";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797353313";
-import { leisteStarten } from "./js/leiste.js?v=1797353313";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797353313";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797353313";
+import { wdhFeld, wdhLesen, wdhMarke, wdhText, abFeld, abLesen, abText, istZukunft } from "./js/wiederholen.js?v=1797538360";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe as darfAufgabeBereich, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797538360";
+import { leisteStarten } from "./js/leiste.js?v=1797538360";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797538360";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797538360";
 
 const $ = (id) => document.getElementById(id);
 const darfAufgabe = (s, was, eigen, gemeinsam = false) => darfAufgabeBereich(s, was, eigen, gemeinsam, "veranstaltung");
@@ -1923,7 +1925,7 @@ $("f-alle-erledigen").addEventListener("change", (e) => {
 
 /* ---- Verlauf anzeigen ---- */
 const FILTER = [["alle", "Alle"], ["erstellt", "erstellt"], ["bearbeitet", "bearbeitet"], ["erledigt", "erledigt"], ["geloescht", "gelöscht"]];
-const WORT = { erstellt: "erstellt", bearbeitet: "bearbeitet", erledigt: "erledigt", geoeffnet: "wieder geöffnet", bearbeitung: "in Bearbeitung gesetzt", geloescht: "gelöscht", verschoben: "verschoben", versetzt: "auf der Karte versetzt", vorlage: "die Vorlage geladen", zurueck: "zurückgesetzt auf nicht bearbeitet" };
+const WORT = { erstellt: "erstellt", bearbeitet: "bearbeitet", erledigt: "erledigt", geoeffnet: "wieder geöffnet", bearbeitung: "in Bearbeitung gesetzt", geloescht: "gelöscht", verschoben: "verschoben", versetzt: "auf der Karte versetzt", vorlage: "die Vorlage geladen", umbenannt: "die Veranstaltung umbenannt", zurueck: "zurückgesetzt auf nicht bearbeitet" };
 function zeitText(ts) {
   if (!ts) return "";
   const d = new Date(ts);
@@ -2408,7 +2410,7 @@ function zeilenUmstellen() {
 
 /* ---- Veranstaltungen: neu anlegen, speichern, laden, kopieren, löschen ----
    Jede gespeicherte Veranstaltung steht unter veranstaltung/vorlagen/<id>. Die geöffnete steht unter veranstaltung/aktiv. */
-const VL = { liste: {}, aktiv: null };
+const VL = { liste: {}, aktiv: null, umbenennen: null, umbenennenWert: "", umbenennenNeu: false };
 const darfV = (recht) => darfZusatz(ICH, "veranstaltung", recht);
 const vlMeldung = (t) => { $("vl-meldung").textContent = t; };
 /* behalten: Zustand (erledigt, offen, in Bearbeitung) bleibt. Sonst steht alles auf offen. */
@@ -2501,10 +2503,39 @@ function vlZeichnen() {
     if (darfV("vorlageLaden")) k.push(`<button class="knopf klein" type="button" data-vl="laden" data-id="${esc(id)}">Laden</button>`);
     if (offen && darfV("vorlageSpeichern")) k.push(`<button class="knopf klein" type="button" data-vl="kopieren" data-id="${esc(id)}">Vorlage in nächste Veranstaltung kopieren</button>`);
     if (darfV("vorlageLoeschen")) k.push(`<button class="knopf klein" type="button" data-vl="loeschen" data-id="${esc(id)}">Löschen</button>`);
+    /* Umbenennen: die Zeile wird zum Eingabefeld, der Rest bleibt stehen. */
+    if (VL.umbenennen === id && darfV("vorlageBearbeiten")) {
+      return `<div class="vl-zeile${offen ? " vl-offen" : ""}"><span class="vl-umb">
+        <input type="text" maxlength="60" data-umb-feld="${esc(id)}" value="${esc(VL.umbenennenWert)}" aria-label="Neuer Name der Veranstaltung" autocomplete="off">
+        <button class="knopf klein primaer" type="button" data-vl="umb-ok" data-id="${esc(id)}">Speichern</button>
+        <button class="knopf klein" type="button" data-vl="umb-weg" data-id="${esc(id)}">Abbrechen</button>
+      </span></div>`;
+    }
+    if (darfV("vorlageBearbeiten")) k.unshift(`<button class="knopf klein" type="button" data-vl="umbenennen" data-id="${esc(id)}">Umbenennen</button>`);
     return `<div class="vl-zeile${offen ? " vl-offen" : ""}"><span class="vl-name">${esc(v.name)}${offen ? '<span class="vl-info">geöffnet</span>' : ""}</span><span class="vl-knoepfe">${k.join("")}</span></div>`;
   }).join("");
+  const feld = $("vl-liste").querySelector("[data-umb-feld]");
+  if (feld && VL.umbenennenNeu) { VL.umbenennenNeu = false; feld.focus(); feld.select(); }
   vaNameZeigen();
 }
+
+/* Namen einer gespeicherten Veranstaltung ändern. Die Aufgaben bleiben, wie sie sind. */
+async function vlUmbenennen(id, v, knopf) {
+  const name = VL.umbenennenWert.trim().slice(0, 60);
+  if (!name) { vlMeldung("Bitte einen Namen eingeben."); return; }
+  if (name === v.name) { vlUmbZu(); vlMeldung(""); return; }
+  if (Object.entries(VL.liste).some(([k2, v2]) => k2 !== id && (v2.name || "").toLowerCase() === name.toLowerCase())) {
+    vlMeldung("Diesen Namen gibt es schon."); return;
+  }
+  knopf.disabled = true;
+  const werte = { [`${BASIS}/vorlagen/${id}/name`]: name, ...verlaufPaar("umbenannt", `${v.name} → ${name}`, null) };
+  /* Ist sie gerade geöffnet, steht der Name auch oben auf der Seite. */
+  if (VL.aktiv?.id === id) werte[`${BASIS}/aktiv/name`] = name;
+  if (await vlSchreiben(werte, `Heißt jetzt „${name}“.`)) vlUmbZu();
+  knopf.disabled = false;
+  vlZeichnen();
+}
+function vlUmbZu() { VL.umbenennen = null; VL.umbenennenWert = ""; VL.umbenennenNeu = false; }
 function vlStarten() {
   onValue(ref(db, `${BASIS}/vorlagen`), (snap) => { VL.liste = snap.val() ?? {}; vlZeichnen(); }, () => {});
   onValue(ref(db, `${BASIS}/aktiv`), (snap) => { VL.aktiv = snap.val(); vlZeichnen(); }, () => {});
@@ -2519,12 +2550,12 @@ $("vorlagen-knopf").addEventListener("click", () => {
   const tafel = $("vorlagen-tafel");
   if (!tafel.hidden) { tafel.hidden = true; $("vorlagen-knopf").setAttribute("aria-pressed", "false"); return; }
   $("filter-tafel").hidden = true;
-  vlMeldung(""); vlZeichnen();
+  vlUmbZu(); vlMeldung(""); vlZeichnen();
   tafel.hidden = false;
   $("vorlagen-knopf").setAttribute("aria-pressed", "true");
   tafel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
-$("vl-zu").addEventListener("click", () => { $("vorlagen-tafel").hidden = true; $("vorlagen-knopf").setAttribute("aria-pressed", "false"); });
+$("vl-zu").addEventListener("click", () => { vlUmbZu(); $("vorlagen-tafel").hidden = true; $("vorlagen-knopf").setAttribute("aria-pressed", "false"); });
 
 /* „Zur Zeit keine Veranstaltung“: die geöffnete Veranstaltung wird vorher gespeichert, dann ist der Plan leer
    und die Seite zeigt nur noch diesen Satz. Laden oder Anlegen einer Veranstaltung hebt das wieder auf. */
@@ -2658,10 +2689,28 @@ $("vl-liste").addEventListener("click", async (ev) => {
   const id = k.dataset.id, v = VL.liste[id];
   if (!v) return;
   const was = k.dataset.vl;
-  if (was === "speichern" && darfV("vorlageBearbeiten")) await vlSpeichern(id, v, k);
+  if (was === "umbenennen" && darfV("vorlageBearbeiten")) {
+    VL.umbenennen = id; VL.umbenennenWert = v.name || ""; VL.umbenennenNeu = true;
+    vlMeldung(""); vlZeichnen();
+  }
+  else if (was === "umb-weg") { vlUmbZu(); vlMeldung(""); vlZeichnen(); }
+  else if (was === "umb-ok" && darfV("vorlageBearbeiten")) await vlUmbenennen(id, v, k);
+  else if (was === "speichern" && darfV("vorlageBearbeiten")) await vlSpeichern(id, v, k);
   else if (was === "laden" && darfV("vorlageLaden")) await vlLaden(id, v, k);
   else if (was === "kopieren" && darfV("vorlageSpeichern")) await vlKopierenNaechste(id, v, k);
   else if (was === "loeschen" && darfV("vorlageLoeschen")) await vlLoeschen(id, v);
+});
+
+/* Getippter Name bleibt stehen, auch wenn die Liste zwischendurch neu gezeichnet wird. */
+$("vl-liste").addEventListener("input", (ev) => {
+  const feld = ev.target.closest("[data-umb-feld]");
+  if (feld) VL.umbenennenWert = feld.value;
+});
+$("vl-liste").addEventListener("keydown", (ev) => {
+  const feld = ev.target.closest("[data-umb-feld]");
+  if (!feld) return;
+  if (ev.key === "Enter") { ev.preventDefault(); $("vl-liste").querySelector(`[data-vl="umb-ok"][data-id="${CSS.escape(feld.dataset.umbFeld)}"]`)?.click(); }
+  else if (ev.key === "Escape") { ev.preventDefault(); vlUmbZu(); vlMeldung(""); vlZeichnen(); }
 });
 
 function datenFehler(err) {
