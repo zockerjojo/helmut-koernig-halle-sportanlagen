@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797546969">
-<link rel="modulepreload" href="./js/leiste.js?v=1797546969">
-<link rel="modulepreload" href="./js/feier.js?v=1797546969">
+<link rel="modulepreload" href="./js/zugang.js?v=1797547520">
+<link rel="modulepreload" href="./js/leiste.js?v=1797547520">
+<link rel="modulepreload" href="./js/feier.js?v=1797547520">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -248,7 +248,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797546969" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797547520" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -369,11 +369,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1797546969";
-import { leisteStarten } from "./js/leiste.js?v=1797546969";
-import { verlaufPaar } from "./js/dienst.js?v=1797546969";
-import { pruefsumme } from "./js/passwort.js?v=1797546969";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1797546969";
+} from "./js/zugang.js?v=1797547520";
+import { leisteStarten } from "./js/leiste.js?v=1797547520";
+import { verlaufPaar } from "./js/dienst.js?v=1797547520";
+import { pruefsumme } from "./js/passwort.js?v=1797547520";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1797547520";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -547,11 +547,13 @@ const spalten = (inhalt) => Object.entries(HALLEN_NAME).map(([h, titel]) =>
   `<div class="hallen-spalte" data-spalte="${h}"><p class="spalten-titel">${titel}</p>${inhalt(h) || '<p class="muted spalte-leer">Keine Benutzer</p>'}</div>`).join("");
 
 /* Kurze Namen für die Marken in der zugeklappten Zeile */
-const KURZ = { reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", seminarraum: "Seminarraum", dienstplan: "Dienstplan bearbeiten", arbeitszeit: "Zeiterfassung verwalten", pruefungen: "Prüfungen", admin: "Benutzer verwalten" };
+const KURZ = { hkh: "HKH", esz: "ESZ", reinigung: "Reinigung", sportanlagen: "Sportanlagen", arbeitsplan: "Arbeitsplan", veranstaltung: "Veranstaltung", nachrichten: "Nachrichten", seminarraum: "Seminarraum", dienstplan: "Dienstplan bearbeiten", arbeitszeit: "Zeiterfassung verwalten", pruefungen: "Prüfungen", admin: "Benutzer verwalten" };
 function marken(b) {
   const bereiche = BEREICHE.map((f) => {
     /* Beim Dienstplan zeigt die Marke, ob jemand bearbeiten darf (ansehen darf jeder). */
-    const an = f.fuerAlle ? b.rechte?.[f.id + "_tun"]?.bearbeiten === true || b.rechte?.admin === true : b.rechte?.[f.id] === true;
+    /* Die Helmut-Körnig-Halle ist offen, solange sie nicht ausdrücklich abgewählt wurde. */
+    const an = f.id === "hkh" ? b.rechte?.hkh !== false
+      : f.fuerAlle ? b.rechte?.[f.id + "_tun"]?.bearbeiten === true || b.rechte?.admin === true : b.rechte?.[f.id] === true;
     return `<span class="marke-klein ${an ? "an" : "aus"}">${esc(KURZ[f.id] ?? f.name)}</span>`;
   }).join("");
   return bereiche
@@ -583,7 +585,7 @@ function rechteAkte(b) {
       continue;
     }
     const tun = r[f.id + "_tun"] ?? {};
-    const an = f.fuerAlle ? Object.values(tun).some((x) => x === true) : r[f.id] === true;
+    const an = f.id === "hkh" ? r.hkh !== false : f.fuerAlle ? Object.values(tun).some((x) => x === true) : r[f.id] === true;
     if (an) darf.push({ name, unter: f.fuerAlle ? [] : unterNamen(f, tun) });
     else nicht.push(name);
   }
@@ -833,7 +835,7 @@ function rechteZeichnen(rechte, gesperrt) {
     const tun = r[f.id + "_tun"] ?? {};
     const gruppen = f.id === "admin" ? [] : feinGruppen(f);
     const alle = gruppen.flatMap(([, l]) => l);
-    const basis = f.fuerAlle ? true : r[f.id] === true;
+    const basis = f.id === "hkh" ? r.hkh !== false : f.fuerAlle ? true : r[f.id] === true;
     const fein = alle.some(([id]) => tun[id] === true);
     const liste = alle.length
       ? `<div class="fein" data-fein="${f.id}" hidden>${gruppen.filter(([, l]) => l.length).map(([titel, l]) =>

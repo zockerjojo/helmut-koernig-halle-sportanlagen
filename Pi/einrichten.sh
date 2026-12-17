@@ -1,8 +1,12 @@
 #!/bin/bash
 # Richtet den Kiosk-Helfer auf dem Raspberry Pi ein. Einmal im Terminal ausführen:
 #   curl -sL https://xn--helmut-krnig-halle-sportanlagen-edd.de/Pi/einrichten.sh | bash
+# Für das Tablet im Eissportzentrum mit ESZ dahinter:
+#   curl -sL https://xn--helmut-krnig-halle-sportanlagen-edd.de/Pi/einrichten.sh | bash -s ESZ
 set -e
 SEITE="https://xn--helmut-krnig-halle-sportanlagen-edd.de"
+# Welche Halle? Ohne Angabe die Helmut-Körnig-Halle, mit "ESZ" das Eissportzentrum.
+if [ "${1:-}" = "ESZ" ]; then TABLET="$SEITE/ESZ/Tablet/"; HALLE="Eissportzentrum"; else TABLET="$SEITE/Tablet/"; HALLE="Helmut-Körnig-Halle"; fi
 mkdir -p "$HOME/.local/bin" "$HOME/.config/systemd/user" "$HOME/Desktop"
 curl -sL "$SEITE/Pi/kiosk-helfer.py" -o "$HOME/.local/bin/hkh-kiosk-helfer.py"
 chmod +x "$HOME/.local/bin/hkh-kiosk-helfer.py"
@@ -29,8 +33,8 @@ cat > "$HOME/Desktop/Tablet starten.desktop" <<STARTER
 [Desktop Entry]
 Type=Application
 Name=Tablet starten
-Comment=Öffnet die Tablet-Version wieder im Kiosk-Modus
-Exec=$BROWSER --kiosk --noerrdialogs --disable-infobars $SEITE/Tablet/
+Comment=Öffnet die Tablet-Version ($HALLE) wieder im Kiosk-Modus
+Exec=$BROWSER --kiosk --noerrdialogs --disable-infobars $TABLET
 Icon=chromium
 Terminal=false
 STARTER
