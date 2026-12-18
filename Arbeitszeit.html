@@ -17,9 +17,9 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1797604395">
-<link rel="modulepreload" href="./js/leiste.js?v=1797604395">
-<link rel="modulepreload" href="./js/dienst.js?v=1797604395">
+<link rel="modulepreload" href="./js/zugang.js?v=1797605165">
+<link rel="modulepreload" href="./js/leiste.js?v=1797605165">
+<link rel="modulepreload" href="./js/dienst.js?v=1797605165">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#4A5650; --line:#C3CCC6;
@@ -226,7 +226,7 @@ table.az{border-collapse:separate; border-spacing:0; width:100%; font-size:14px;
 <div class="wrap">
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797604395" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797605165" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -320,9 +320,9 @@ table.az{border-collapse:separate; border-spacing:0; width:100%; font-size:14px;
 
 <script type="module">
 import { query, orderByChild, startAt, endAt, limitToLast, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1797604395";
-import { leisteStarten } from "./js/leiste.js?v=1797604395";
-import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1797604395";
+import { sitzung, anmelden as zugangAnmelden, abmelden, anmeldeFehler, istRechteFehler, darf, darfZusatz, namen, TABLETT, db, ref, onValue, update } from "./js/zugang.js?v=1797605165";
+import { leisteStarten } from "./js/leiste.js?v=1797605165";
+import { uhrzeit, dauerText, verlaufPaar } from "./js/dienst.js?v=1797605165";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -358,7 +358,7 @@ try { if (localStorage.getItem("hkh-az-ansicht") === "tabelle") ansicht = "tabel
 let markiert = "";   // ohne „Kalender aller sehen“: die zum Austragen angetippte Person
 let NAMEN = {}, AKTIV = {}, STATUS = {};
 const halleVon = (bid) => (NAMEN[bid]?.halle === "esz" ? "esz" : "hkh");
-import { HALLEN_KURZ } from "./js/halle.js?v=1797604395";
+import { HALLEN_KURZ } from "./js/halle.js?v=1797605165";
 const HALLEN_NAME = Object.fromEntries(HALLEN_KURZ);
 /* Mitarbeiter stehen immer als Liste untereinander */
 
