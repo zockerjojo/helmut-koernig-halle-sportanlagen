@@ -157,7 +157,7 @@ async function erinnern(jetzt) {
 async function wiederholen(jetzt) {
   const db = getDatabase();
   const takt = await import("./takt.mjs");
-  for (const basis of ["arbeitsplan", "veranstaltung", "elmerhaus"]) {
+  for (const basis of ["arbeitsplan", "esz_arbeitsplan", "veranstaltung", "elmerhaus"]) {
     const alle = (await db.ref(`${basis}/eintraege`).orderByChild("wdh/naechste").startAt(1).endAt(jetzt).get()).val() ?? {};
     const werte = {};
     for (const [id, e] of Object.entries(alle)) {

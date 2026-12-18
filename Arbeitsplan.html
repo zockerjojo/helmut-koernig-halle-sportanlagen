@@ -17,10 +17,10 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1797606155">
-<link rel="modulepreload" href="./js/leiste.js?v=1797606155">
-<link rel="modulepreload" href="./js/feier.js?v=1797606155">
-<link rel="modulepreload" href="./js/archiv.js?v=1797606155">
+<link rel="modulepreload" href="./js/zugang.js?v=1797610758">
+<link rel="modulepreload" href="./js/leiste.js?v=1797610758">
+<link rel="modulepreload" href="./js/feier.js?v=1797610758">
+<link rel="modulepreload" href="./js/archiv.js?v=1797610758">
 <link rel="preload" as="image" href="./bilder/ug-gelaende.svg?v=1">
 <link rel="preload" as="image" href="./bilder/hallenplan-ebene-4.svg?v=3">
 <style>
@@ -270,6 +270,8 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
 .etagen-knauf{left:3px; right:auto; top:3px; bottom:3px; width:calc(50% - 3px); height:auto; transform:translateX(100%)}
 .etagen[data-etage="aussen"] .etagen-knauf{transform:translateX(0)}
 .eb{width:44px; height:34px}
+.bereich-wahl[hidden]{display:none}
+.bereich-wahl[data-b="hkh"] .etagen-knauf{transform:translateX(0)}
 .listen-knoepfe{display:inline-flex; flex-wrap:wrap; gap:8px}
 .klapp-zahl{font-weight:400; color:var(--ink-2); font-size:.8em}
 .tafel.zu > :not(.listen-kopf){display:none !important}
@@ -281,7 +283,7 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797606155" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797610758" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
   <div class="kopf-knoepfe">
@@ -344,7 +346,7 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
         <g id="ebene-halle"><image id="gelaende" href="./bilder/ug-gelaende.svg?v=1" x="86.56" y="65.2" width="704.16" height="452.85" aria-hidden="true"></image><image id="plan" href="./bilder/hallenplan-ebene-4.svg?v=3" x="30.6" y="23" width="793" height="525.1" aria-hidden="true"></image><image id="innenraum" href="./bilder/ug-innenraum.svg?v=1" x="30.6" y="23" width="793" height="525.1" aria-hidden="true"></image></g>
         <g id="ebene-esz" hidden>
           <rect x="40" y="32" width="774" height="508" rx="18" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="14 10" opacity=".45"></rect>
-          <text x="427" y="268" text-anchor="middle" font-size="34" font-weight="600" fill="currentColor" opacity=".75">Hallenplan folgt</text>
+          <text x="427" y="268" text-anchor="middle" font-size="34" font-weight="600" fill="currentColor" opacity=".75">Plan folgt</text>
           <text x="427" y="308" text-anchor="middle" font-size="20" fill="currentColor" opacity=".6">Die Karte des Eissportzentrums ist noch nicht eingefügt.</text>
           <text x="427" y="338" text-anchor="middle" font-size="20" fill="currentColor" opacity=".6">Aufgaben lassen sich trotzdem schon anlegen.</text>
         </g>
@@ -355,6 +357,11 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
       </g>
     </svg>
     <div class="zoom">
+      <div class="etagen bereich-wahl" id="bereich-wahl" role="group" aria-label="Bereich" data-b="hkh" hidden>
+        <span class="etagen-knauf" aria-hidden="true"></span>
+        <button class="eb" type="button" data-bereich="hkh" aria-pressed="true" title="Arbeitsplan der Helmut-Körnig-Halle">HKH</button>
+        <button class="eb" type="button" data-bereich="esz" aria-pressed="false" title="Arbeitsplan des Eissportzentrums">ESZ</button>
+      </div>
       <div class="etagen" id="etagen" role="group" aria-label="Ebene">
         <span class="etagen-knauf" id="etagen-knauf" aria-hidden="true"></span>
         <button class="eb" id="e-aussen" type="button" aria-pressed="false" title="Ebene EG">EG</button>
@@ -499,12 +506,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { wdhFeld, wdhLesen, wdhMarke, wdhText, abFeld, abLesen, abText, istZukunft } from "./js/wiederholen.js?v=1797606155";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797606155";
-import { leisteStarten } from "./js/leiste.js?v=1797606155";
-import { spracheEinrichten, eingabeText } from "./js/uebersetzen.js?v=1797606155";
-import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797606155";
-import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797606155";
+import { wdhFeld, wdhLesen, wdhMarke, wdhText, abFeld, abLesen, abText, istZukunft } from "./js/wiederholen.js?v=1797610758";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, darfAufgabe, darfVertreten, darfZusatz, TABLETT, namen as namenLaden, personenGruppen } from "./js/zugang.js?v=1797610758";
+import { leisteStarten } from "./js/leiste.js?v=1797610758";
+import { spracheEinrichten, eingabeText } from "./js/uebersetzen.js?v=1797610758";
+import { feierAnzeigen, feierBereinigt, feierSpielen } from "./js/feier.js?v=1797610758";
+import { archivWeg, endetAm, istUeberFrist, monatsName } from "./js/archiv.js?v=1797610758";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -539,8 +546,18 @@ const db = getDatabase(app);
 /* „Aufgaben Elmerhaus“ (nur am Tablet): dieselbe Seite, aber eigene Daten unter "elmerhaus",
    ohne Mitarbeiter und für jeden am freigeschalteten Tablet voll bearbeitbar. */
 const ELMER = globalThis.HKH_ELMER === true;
-/* Im Eissportzentrum dieselbe Seite, aber eigene Daten und ein eigener Hallenplan. */
-const ESZ = globalThis.HKH_HALLE === "esz";
+/* Ein Arbeitsplan für beide Bereiche: HKH und ESZ haben eigene Daten, eigenen Plan und eigene Rechte.
+   Gezeigt wird der Bereich der Adresse (/HKH/… oder /ESZ/…), außer der Umschalter hat ?bereich=… gesetzt. */
+const ADR_ESZ = globalThis.HKH_HALLE === "esz";
+const WUNSCH = new URLSearchParams(location.search).get("bereich");
+const ESZ = !ELMER && (WUNSCH === "esz" || (WUNSCH !== "hkh" && ADR_ESZ));
+const RECHT = ESZ ? "esz_arbeitsplan" : "arbeitsplan";
+/* Wechselt den Bereich: die Seite lädt mit dem anderen Bereich neu. */
+function bereichOeffnen(b) {
+  const u = new URL(location.href);
+  if (b === (ADR_ESZ ? "esz" : "hkh")) u.searchParams.delete("bereich"); else u.searchParams.set("bereich", b);
+  location.replace(u.pathname + u.search + u.hash);
+}
 if (ESZ) {
   document.body.classList.add("esz");
   document.getElementById("ebene-esz")?.removeAttribute("hidden");
@@ -621,12 +638,22 @@ async function seiteStarten() {
   try { si = await sitzung(); } catch (err) { console.error(err); }
   if (!si) { zeigeBereich(false); return; }
   if (ELMER) { elmerStarten(si); return; }
-  if (!darf(si, "arbeitsplan")) {
+  /* Den gezeigten Bereich darf die Person nicht sehen, den anderen aber: dorthin. */
+  if (!darf(si, RECHT) && darf(si, ESZ ? "arbeitsplan" : "esz_arbeitsplan")) { bereichOeffnen(ESZ ? "hkh" : "esz"); return; }
+  if (!darf(si, RECHT)) {
     zeigeBereich(false);
     $("anmeldung-fehler").textContent = "Dieser Zugang darf den Arbeitsplan nicht sehen.";
     return;
   }
   ICH = si;
+  /* Umschalter HKH | ESZ nur, wenn man beide Arbeitspläne sehen darf */
+  const wahl = $("bereich-wahl");
+  wahl.hidden = !(darf(si, "arbeitsplan") && darf(si, "esz_arbeitsplan"));
+  wahl.dataset.b = ESZ ? "esz" : "hkh";
+  wahl.querySelectorAll("[data-bereich]").forEach((k) => {
+    k.setAttribute("aria-pressed", String(k.dataset.bereich === wahl.dataset.b));
+    k.addEventListener("click", () => { if (k.dataset.bereich !== wahl.dataset.b) bereichOeffnen(k.dataset.bereich); });
+  });
   feierBeobachten(si);
   S.ich = si.name;
   leisteStarten(si, "arbeitsplan");
@@ -645,9 +672,11 @@ async function seiteStarten() {
   filterPersonenZeichnen();
   starteSync();
 }
+/* Rechte im gezeigten Bereich (HKH: arbeitsplan, ESZ: esz_arbeitsplan) */
+const darfAP = (was, eigen = false, gemeinsam = false) => darfAufgabe(ICH, was, eigen, gemeinsam, RECHT);
 /* Blendet aus, was dieser Zugang nicht darf. Die Datenbank prüft es zusätzlich. */
 function rechteAnwenden() {
-  const darfNeu = darfAufgabe(ICH, "erstellen");
+  const darfNeu = darfAP("erstellen");
   $("w-aufgabe").disabled = !darfNeu;
   $("w-pfeil").disabled = !darfNeu;
   $("w-aufgabe").title = darfNeu ? "Aufgabe setzen" : "Dieser Zugang darf keine Aufgaben erstellen.";
@@ -902,7 +931,7 @@ svg.addEventListener("pointerdown", (e) => {
   /* Aufnehmen geht nur beim Ansehen, nicht waehrend man etwas Neues setzt. */
   if (S.modus === "ansehen" && S.tafel !== "formular" && S.tafel !== "verlauf") {
     const griff = griffBei(welt);
-    if (griff && darfAufgabe(ICH, "verschieben", istMeine(griff.e))) {
+    if (griff && darfAP("verschieben", istMeine(griff.e))) {
       geste.uhr = setTimeout(() => {
         if (!geste || geste.art !== "karte" || geste.bewegt) return;
         geste = { art: "eintrag", id: e.pointerId, welt0: welt, uhr: 0 };
@@ -1299,14 +1328,14 @@ function waehle(id) {
   const meine = istMeine(e);
   /* Ist die Aufgabe für mehrere Personen mit Häkchen, dürfen die eingetragenen Personen sie erledigen. */
   const gemeinsam = e.alleDuerfenErledigen === true && !!ICH && (e.personen ?? []).includes(ICH.name);
-  $("d-bearbeiten").disabled = !darfAufgabe(ICH, "bearbeiten", meine);
-  $("d-erledigt").disabled = !darfAufgabe(ICH, "erledigen", meine, gemeinsam);
+  $("d-bearbeiten").disabled = !darfAP("bearbeiten", meine);
+  $("d-erledigt").disabled = !darfAP("erledigen", meine, gemeinsam);
   const inArbeit = e.status === "bearbeitung";
   const bearbText = inArbeit ? "Zurück auf offen" : "In Bearbeitung setzen";
   $("d-bearbeitung").title = bearbText; $("d-bearbeitung").setAttribute("aria-label", bearbText);
   $("d-bearbeitung").classList.toggle("primaer", inArbeit);
-  $("d-bearbeitung").disabled = !istOffen(e) || !darfAufgabe(ICH, "erledigen", meine, gemeinsam);
-  $("d-loeschen").disabled = !darfAufgabe(ICH, "loeschen", meine);
+  $("d-bearbeitung").disabled = !istOffen(e) || !darfAP("erledigen", meine, gemeinsam);
+  $("d-loeschen").disabled = !darfAP("loeschen", meine);
   $("d-bearbeiten").title = $("d-bearbeiten").disabled ? "Diese Aufgabe darfst du nicht bearbeiten." : "Bearbeiten";
   $("d-loeschen").title = $("d-loeschen").disabled ? "Diese Aufgabe darfst du nicht löschen." : "Löschen";
   zeilenAnsichtZeichnen(e);
@@ -1694,7 +1723,7 @@ $("t-formular").addEventListener("submit", async (e) => {
       const id = S.neuId || neueId();
       /* Wer für jemand anderen einträgt, legt die Aufgabe in dessen Namen an:
          sie gehört dann dieser Person, als hätte sie sie selbst erstellt. */
-      const vertreten = ALS && ICH && ALS !== ICH.name && darfVertreten(ICH, "arbeitsplan");
+      const vertreten = ALS && ICH && ALS !== ICH.name && darfVertreten(ICH, RECHT);
       const ersteller = vertreten ? (PERSONEN.find((x) => x.n === ALS)?.bid || ICH?.bid || "") : (ICH?.bid || "");
       const basis = { text: titel, status: "offen", ts: Date.now(), reihe: neueReihe(), ersteller };
       if (S.personen.length) { basis.person = S.personen[0]; basis.personen = S.personen.join("|"); }
@@ -1804,7 +1833,7 @@ let eintraegeDa = false, geloeschtDa = false, aufgeraeumt = false;
 function aufraeumenStarten() {
   if (aufgeraeumt || !eintraegeDa || !geloeschtDa || !ICH) return;
   aufgeraeumt = true;
-  if (!darfZusatz(ICH, "arbeitsplan", "loeschenFremde")) return;
+  if (!darfZusatz(ICH, RECHT, "loeschenFremde")) return;
   aufraeumen().catch((err) => console.error(err));
 }
 async function aufraeumen() {
@@ -1838,7 +1867,7 @@ async function aufraeumen() {
 async function reihenfolgeAendern(von, nach) {
   const liste = offene();
   const e0 = liste[von];
-  if (e0 && !darfAufgabe(ICH, "prio")) {
+  if (e0 && !darfAP("prio")) {
     hinweisSetzen("Die Priorität darfst du nicht ändern.");
     alleZeichnen();
     return;
@@ -1887,7 +1916,7 @@ async function schreiben(werte) {
 /* ---- Personen ---- */
 function personenZeichnen() {
   if (!ICH) { $("ich-wahl").innerHTML = ""; }
-  else if (!darfVertreten(ICH, "arbeitsplan")) {
+  else if (!darfVertreten(ICH, RECHT)) {
     $("ich-wahl").innerHTML = `<span class="person" aria-pressed="true"><span class="farbe" style="background:${esc(ICH.farbe)}"></span>${esc(ICH.name)}</span>`;
   } else {
     /* Mit dem Recht "Für andere eintragen" lässt sich umstellen, in wessen Namen
@@ -2111,7 +2140,7 @@ function alleZeichnen() {
   const gefiltert = S.nurPersonen.length > 0;
   const offenSichtbar = offen.filter(passtZurPerson);
   const erledigtSichtbar = erledigt.filter(passtZurPerson);
-  $("alle-liste").innerHTML = offenSichtbar.map((e) => zeileHtml(e, nummern.get(e.id), !gefiltert && darfAufgabe(ICH, "prio"))).join("");
+  $("alle-liste").innerHTML = offenSichtbar.map((e) => zeileHtml(e, nummern.get(e.id), !gefiltert && darfAP("prio"))).join("");
   $("erledigt-liste").innerHTML = erledigtSichtbar.map((e) => zeileHtml(e, null, false)).join("");
   /* Leere Listen sagen, ob die Liste überhaupt leer ist oder nur die Auswahl. */
   $("alle-leer").hidden = offenSichtbar.length > 0;
@@ -2422,7 +2451,7 @@ function zeilenUmstellen() {
   if (!ICH) return;
   const werte = {};
   Object.entries(S.eintraege).forEach(([id, e]) => {
-    if (!e.zeilenAlt || umgestellt.has(id) || !darfAufgabe(ICH, "bearbeiten", istMeine(e))) return;
+    if (!e.zeilenAlt || umgestellt.has(id) || !darfAP("bearbeiten", istMeine(e))) return;
     umgestellt.add(id);
     werte[`${BASIS}/eintraege/${id}/zeilen`] = e.zeilen.length ? JSON.stringify(e.zeilen.map((z) => ({ titel: z.titel, text: z.text }))) : null;
   });

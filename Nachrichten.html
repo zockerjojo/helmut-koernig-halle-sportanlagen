@@ -17,8 +17,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1797606155">
-<link rel="modulepreload" href="./js/leiste.js?v=1797606155">
+<link rel="modulepreload" href="./js/zugang.js?v=1797610758">
+<link rel="modulepreload" href="./js/leiste.js?v=1797610758">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -151,7 +151,7 @@ body.mit-speichern{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 90px + env(sa
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797606155" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797610758" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -206,8 +206,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf, namen } from "./js/zugang.js?v=1797606155";
-import { leisteStarten } from "./js/leiste.js?v=1797606155";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf, namen } from "./js/zugang.js?v=1797610758";
+import { leisteStarten } from "./js/leiste.js?v=1797610758";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -264,7 +264,7 @@ async function starten() {
 /* Wer in einer Gruppe steckt: „alle“, oder alle einer Halle. Sich selbst wählt man nur einzeln. */
 const inGruppe = (p, g) => p.bid !== ICH?.bid && (g === "alle" || p.h === g);
 const empfaenger = () => GRUPPE ? PERSONEN.filter((p) => inGruppe(p, GRUPPE)).map((p) => p.bid) : [...AN];
-import { HALLEN_KURZ as HALLEN } from "./js/halle.js?v=1797606155";
+import { HALLEN_KURZ as HALLEN } from "./js/halle.js?v=1797610758";
 function anZeichnen() {
   $("senden-karte").hidden = false;
   const chip = (p) => `<button class="chip" type="button" data-bid="${esc(p.bid)}" aria-pressed="${GRUPPE ? inGruppe(p, GRUPPE) : AN.has(p.bid)}"><span class="farbe" style="background:${esc(p.c)}"></span>${esc(p.n)}${p.bid === ICH?.bid ? " (ich)" : ""}</button>`;

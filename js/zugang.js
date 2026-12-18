@@ -10,7 +10,7 @@
 // wirklich zu dieser Kennung gehört. Das entscheidet die Datenbank, nicht diese
 // Datei.
 import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { HALLEN_KURZ } from "./halle.js?v=1797606155";
+import { HALLEN_KURZ } from "./halle.js?v=1797610758";
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./config.js";
@@ -36,15 +36,15 @@ if (typeof window !== "undefined" && document?.documentElement) {
 export const BEREICHE = [
   { id: "reinigung", name: "Hallenreinigung", seite: "./Reinigungsplan", zusatz: "Gereinigte Bereiche eintragen und einsehen" },
   { id: "sportanlagen", name: "Einstellungen Sportanlagen", seite: "./Sportanlagen", zusatz: "Status der Anlagen und der Tribüne einstellen" },
-  { id: "arbeitsplan", name: "Aufgaben und Arbeitsplan", seite: "./Arbeitsplan", zusatz: "Aufgaben und Pfeile auf dem Hallenplan" },
+  { id: "arbeitsplan", name: "Aufgaben und Arbeitsplan", seite: "./Arbeitsplan", zusatz: "Aufgaben und Pfeile auf dem Plan der Helmut-Körnig-Halle" },
+  /* Nur ein Recht, keine eigene Seite: der Arbeitsplan des Eissportzentrums (im selben Arbeitsplan über den Umschalter HKH | ESZ) */
+  { id: "esz_arbeitsplan", name: "Arbeitsplan ESZ", seite: "./Arbeitsplan", zusatz: "Aufgaben und Pfeile auf dem Plan des Eissportzentrums", nurRecht: true },
   { id: "veranstaltung", name: "Veranstaltung", seite: "./Veranstaltung", zusatz: "Aufgaben und Pfeile nur für Veranstaltungen, mit Vorlagen" },
   { id: "nachrichten", name: "Nachrichten", seite: "./Nachrichten", zusatz: "Nachrichten an Mitarbeiter senden, auch an alle", fuerAlle: true },
   { id: "seminarraum", name: "Seminarraum", seite: "./Seminarraum", zusatz: "Tische und Stühle im Seminarraum planen" },
   { id: "dienstplan", name: "Dienstplan", seite: "./Dienstplan", zusatz: "Ansehen und drucken kann jeder mit Code.", fuerAlle: true },
   { id: "arbeitszeit", name: "Arbeitszeiterfassung", seite: "./Arbeitszeit", zusatz: "Wer im Dienst ist und der eigene Kalender. Mehr über die Häkchen.", fuerAlle: true },
   { id: "pruefungen", name: "Prüfungen", seite: "./Pruefungen", zusatz: "Prüfungs- und Verpflichtungstermine der Hallen" },
-  { id: "hkh", name: "Helmut-Körnig-Halle (HKH)", seite: "./", zusatz: "Zugang zur Helmut-Körnig-Halle. Ohne Haken sieht die Person nur das Eissportzentrum.", nurWechsel: true },
-  { id: "esz", name: "Eissportzentrum (ESZ)", seite: "./ESZ/", zusatz: "Zugang zum Eissportzentrum. Mit beiden Haken kann man in den Einstellungen wechseln.", nurWechsel: true },
   { id: "admin", name: "Benutzer Verwaltung", seite: "./Adminpanel", zusatz: "Benutzer, Passwörter und Rechte" },
   { id: "website", name: "Website-Einstellungen", seite: "./Website", zusatz: "Besucher, Sicherungen, Tablets und Verlauf", nurAdmin: true },
 ];
@@ -75,6 +75,10 @@ export const ZUSATZRECHTE = {
     { id: "prio", name: "Priorität ändern", zusatz: "Darf die Reihenfolge in „Alle Aufgaben“ umstellen." },
     { id: "vertreten", name: "Für andere Mitarbeiter eintragen", zusatz: "Kann umstellen, für wen Aufgaben angelegt werden." },
   ],
+  esz_arbeitsplan: [
+    { id: "prio", name: "Priorität ändern", zusatz: "Darf die Reihenfolge in „Alle Aufgaben“ umstellen." },
+    { id: "vertreten", name: "Für andere Mitarbeiter eintragen", zusatz: "Kann umstellen, für wen Aufgaben angelegt werden." },
+  ],
   arbeitszeit: [
     { id: "alleSehen", name: "Kalender aller Mitarbeiter sehen", zusatz: "Sieht die Zeiten aller im Kalender und den Verlauf. Ohne das nur den eigenen Kalender." },
     { id: "austragen", name: "Andere aus dem Dienst austragen", zusatz: "Darf Mitarbeiter, die gerade im Dienst sind, austragen." },
@@ -94,13 +98,14 @@ export const AP_RECHTE = [
 export const VA_RECHTE = [...AP_RECHTE, "vorlageSpeichern", "vorlageLaden", "vorlageBearbeiten", "vorlageLoeschen"];
 
 const ALLES_ERLAUBT = {
-  reinigung: true, sportanlagen: true, arbeitsplan: true, veranstaltung: true, nachrichten: true, seminarraum: true, dienstplan: true, arbeitszeit: true, pruefungen: true, admin: true, hkh: true, esz: true,
+  reinigung: true, sportanlagen: true, arbeitsplan: true, esz_arbeitsplan: true, veranstaltung: true, nachrichten: true, seminarraum: true, dienstplan: true, arbeitszeit: true, pruefungen: true, admin: true, bereichWechseln: true,
   veranstaltung_tun: Object.fromEntries(VA_RECHTE.map((r) => [r, true])),
   reinigung_tun: { vertreten: true, uebermalen: true },
   sportanlagen_tun: { aushang: true },
   dienstplan_tun: { bearbeiten: true },
   arbeitszeit_tun: { alleSehen: true, austragen: true, bearbeiten: true },
   arbeitsplan_tun: Object.fromEntries(AP_RECHTE.map((r) => [r, true])),
+  esz_arbeitsplan_tun: Object.fromEntries(AP_RECHTE.map((r) => [r, true])),
 };
 
 /* Merkzeichen für die Startseite: Nur wenn es gesetzt ist, lädt sie die Anmeldung
@@ -128,7 +133,11 @@ function ersterNutzer() {
 /* Pausenraum-Tablet: Seiten unter /Tablet/ laufen ohne Code und nur zum Ansehen.
    Ein Admin schaltet das Tablett einmal frei, dann steht es unter "tabletts". */
 export const TABLETT = /^\/(?:(?:HKH|ESZ)\/)?Tablett?(\/|$)/i.test(location.pathname) || globalThis.HKH_TABLETT === true;
-const NUR_ANSEHEN = { reinigung: true, arbeitsplan: true, veranstaltung: true, seminarraum: true, dienstplan: true, reinigung_tun: {}, sportanlagen_tun: {}, arbeitsplan_tun: {}, veranstaltung_tun: {}, dienstplan_tun: {}, arbeitszeit_tun: {} };
+/* Ein Tablet sieht den Arbeitsplan seines eigenen Bereichs (HKH oder ESZ). */
+const nurAnsehen = () => {
+  const esz = globalThis.HKH_HALLE === "esz";
+  return { reinigung: true, arbeitsplan: !esz, esz_arbeitsplan: esz, veranstaltung: true, seminarraum: true, dienstplan: true, reinigung_tun: {}, sportanlagen_tun: {}, arbeitsplan_tun: {}, esz_arbeitsplan_tun: {}, veranstaltung_tun: {}, dienstplan_tun: {}, arbeitszeit_tun: {} };
+};
 async function tablettSitzung(user) {
   let t = null;
   try {
@@ -138,7 +147,7 @@ async function tablettSitzung(user) {
     throw err;
   }
   if (!t) return null;
-  return { uid: user.uid, bid: "tablett", tablett: true, istAdmin: false, name: "Tablet", farbe: "#55635C", rechte: NUR_ANSEHEN };
+  return { uid: user.uid, bid: "tablett", tablett: true, istAdmin: false, name: "Tablet", farbe: "#55635C", rechte: nurAnsehen() };
 }
 /* Schaltet dieses Gerät mit dem Admin-Code als Tablett frei. Der Admin-Code bleibt danach nicht auf dem Gerät. */
 export async function tablettFreischalten(code) {
@@ -204,7 +213,7 @@ async function personSitzung(user) {
     mussAendern: b.neu === true,
     darfAdminWechsel: rechte.adminwechsel === true,
     halle: b.halle === "esz" ? "esz" : "hkh",
-    rechte: { ...rechte, arbeitsplan_tun: rechte.arbeitsplan_tun ?? {}, veranstaltung_tun: rechte.veranstaltung_tun ?? {}, reinigung_tun: rechte.reinigung_tun ?? {}, sportanlagen_tun: rechte.sportanlagen_tun ?? {}, dienstplan_tun: rechte.dienstplan_tun ?? {}, arbeitszeit_tun: rechte.arbeitszeit_tun ?? {} },
+    rechte: { ...rechte, arbeitsplan_tun: rechte.arbeitsplan_tun ?? {}, esz_arbeitsplan_tun: rechte.esz_arbeitsplan_tun ?? {}, veranstaltung_tun: rechte.veranstaltung_tun ?? {}, reinigung_tun: rechte.reinigung_tun ?? {}, sportanlagen_tun: rechte.sportanlagen_tun ?? {}, dienstplan_tun: rechte.dienstplan_tun ?? {}, arbeitszeit_tun: rechte.arbeitszeit_tun ?? {} },
   };
 }
 
@@ -213,6 +222,8 @@ async function personSitzung(user) {
 export async function sitzung() {
   const user = await ersterNutzer();
   if (!user) return null;
+  /* Am Tablet eines anderen Bereichs: dort ist die Person nur Zuschauer (außer im Arbeitsplan). */
+  if (TABLETT && globalThis.HKH_ALS_TABLETT === true) return tablettSitzung(user);
   const person = await personSitzung(user);
   if (person) return person;
   return TABLETT ? tablettSitzung(user) : null;
@@ -222,9 +233,8 @@ export async function sitzung() {
 const istFuerAlle = (bereich) => BEREICHE.some((f) => f.id === bereich && f.fuerAlle);   // sieht jeder mit Code
 /* „Animation bearbeiten“ öffnet das Admin Panel auch ohne Admin-Rechte. Dort gibt es dann nur die Animation. */
 export function darf(s, bereich) {
-  /* Die Helmut-Körnig-Halle ist für alle offen, solange sie nicht ausdrücklich abgewählt wurde.
-     So ändert sich für bestehende Benutzer nichts. */
-  if (bereich === "hkh") return !!s && (s.istAdmin || s.rechte?.hkh !== false);
+  /* Bereiche (HKH und ESZ): der eigene Bereich ist immer offen, der andere nur mit „Bereich wechseln“. */
+  if (bereich === "hkh" || bereich === "esz") return !!s && (s.istAdmin || !!s.tablett || (s.halle === "esz" ? "esz" : "hkh") === bereich || s.rechte?.bereichWechseln === true);
   /* Nur für Admins (Admin-Code, Recht „Admin“ oder umgeschaltet), es gibt dafür kein eigenes Recht */
   if (BEREICHE.find((f) => f.id === bereich)?.nurAdmin) return !!s?.istAdmin;
   if (bereich === "arbeitszeit" && s?.zeitAn === true) return true;
@@ -384,7 +394,7 @@ export async function adminWechseln(an) {
 
 /* ---- Personen-Auswahl nach Halle ----
    Für jede Halle ein eigenes Aufklappmenü „Für wen wird eingetragen?“: links HKH, rechts ESZ. */
-export { HALLEN_KURZ as HALLEN } from "./halle.js?v=1797606155";
+export { HALLEN_KURZ as HALLEN } from "./halle.js?v=1797610758";
 const HALLEN = HALLEN_KURZ;
 /* namen: { bid: { name, farbe, halle?, reihe? } }. Gibt [{ halle, titel, leute: [{ bid, name, farbe }] }] zurück,
    leere Gruppen fallen weg. nurHalle: nur diese Halle; immer: bids, die auf jeden Fall drinbleiben. */

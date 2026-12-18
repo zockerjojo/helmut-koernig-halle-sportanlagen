@@ -3,7 +3,7 @@
 // Am Tablet in der Halle wird der Standort nicht geprüft. Auf Handy und PC (auch über den QR-Code
 // oder den NFC-Aufkleber an der Wand) geht es nur, wenn der Standort in der Halle liegt.
 // Beginn und Ende setzt immer die Uhr des Servers, nie die des Geräts; das prüft auch die Datenbank.
-import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1797606155";
+import { db, ref, get, onValue, update, TABLETT } from "./zugang.js?v=1797610758";
 import { push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 /* Die Hallen. Jeder Mitarbeiter wird an der Halle geprüft, zu der er gehört (HKH oder ESZ). */
@@ -49,9 +49,9 @@ export function standortPruefen(halle = "hkh") {
 }
 export function standortText(e) {
   switch (e.grund) {
-    case "verweigert": return "Bitte erlaube dieser Seite den Standort. Nur so lässt sich prüfen, ob du in der Halle bist. Am Tablet in der Halle geht es auch ohne.";
+    case "verweigert": return "Bitte erlaube dieser Seite den Standort. Nur so lässt sich prüfen, ob du vor Ort bist. Am Tablet vor Ort geht es auch ohne.";
     case "ungenau": return `Der Standort ist zu ungenau (± ${e.genau} m). Bitte GPS oder WLAN einschalten und noch einmal versuchen. Am Tablet geht es immer.`;
-    case "weg": return `Du bist nicht in der Halle (etwa ${e.abstand >= 1000 ? (e.abstand / 1000).toFixed(1).replace(".", ",") + " km" : e.abstand + " m"} ${e.ort || "von der Halle"} entfernt). Den Dienst beginnen und beenden geht nur dort.`;
+    case "weg": return `Du bist nicht vor Ort (etwa ${e.abstand >= 1000 ? (e.abstand / 1000).toFixed(1).replace(".", ",") + " km" : e.abstand + " m"} ${e.ort || "vom Arbeitsplatz"} entfernt). Den Dienst beginnen und beenden geht nur dort.`;
     case "zeit": return "Der Standort hat zu lange gedauert. Bitte noch einmal versuchen, am besten mit eingeschaltetem GPS.";
     default: return "Der Standort ließ sich nicht bestimmen. Bitte GPS einschalten und noch einmal versuchen. Am Tablet geht es immer.";
   }
