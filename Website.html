@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797548746">
-<link rel="modulepreload" href="./js/leiste.js?v=1797548746">
+<link rel="modulepreload" href="./js/zugang.js?v=1797558209">
+<link rel="modulepreload" href="./js/leiste.js?v=1797558209">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -199,7 +199,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797548746" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797558209" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -297,8 +297,8 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove, serverTimestamp,
   sitzung, anmelden, anmeldeFehler, istRechteFehler, darf,
-} from "./js/zugang.js?v=1797548746";
-import { leisteStarten } from "./js/leiste.js?v=1797548746";
+} from "./js/zugang.js?v=1797558209";
+import { leisteStarten } from "./js/leiste.js?v=1797558209";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -440,6 +440,42 @@ $("sicherungen").addEventListener("click", async (e) => {
 
 /* ---- Tablets: freigeschaltete Geräte ansehen und abmelden ---- */
 let tabletsStand = {};
+/* QR-Aufkleber für die Anmeldung am Tablet: 30 × 30 mm, 600 dpi, als PNG zum Ausdrucken.
+   Der Link enthält die Kennung des Tablets. Wird ein Tablet neu freigeschaltet, braucht es einen neuen Aufkleber. */
+async function aufkleberLaden(link, name) {
+  if (typeof globalThis.qrcode !== "function") {
+    await new Promise((ok, fehl) => {
+      const sc = document.createElement("script");
+      sc.src = "./js/qrcode.js?v=1797558209"; sc.onload = ok; sc.onerror = fehl;
+      document.head.appendChild(sc);
+    });
+  }
+  const q = globalThis.qrcode(0, "M");
+  q.addData(link); q.make();
+  const n = q.getModuleCount();
+  const mm = 600 / 25.4, W = Math.round(30 * mm);
+  const c = document.createElement("canvas"); c.width = c.height = W;
+  const g = c.getContext("2d");
+  await document.fonts?.ready;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, W);
+  g.fillStyle = "#126E43"; g.fillRect(0, 0, W, Math.round(1.2 * mm));
+  g.fillStyle = "#101A15"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  g.font = `600 ${Math.round(3.6 * mm)}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  g.fillText("Tablet", W / 2, 4.7 * mm);
+  g.font = `500 ${Math.round(2.4 * mm)}px Barlow, Arial, sans-serif`;
+  g.fillText("Anmeldung", W / 2, 7.1 * mm);
+  /* Rund um den Code bleibt genug weißer Rand, damit Handys ihn sicher erkennen. */
+  const seite = 18.5 * mm, zelle = seite / n, x0 = (W - seite) / 2, y0 = 8.0 * mm;
+  g.fillStyle = "#101A15";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (q.isDark(y, x)) g.fillRect(Math.floor(x0 + x * zelle), Math.floor(y0 + y * zelle), Math.ceil(zelle), Math.ceil(zelle));
+  }
+  const url = c.toDataURL("image/png");
+  const a = document.createElement("a");
+  a.href = url; a.download = `Tablet-Anmeldung ${String(name || "Tablet").replace(/[^\p{L}\p{N} _-]/gu, "")}.png`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
 function tabletsZeichnen() {
   const uids = Object.keys(tabletsStand).sort((x, y) => (tabletsStand[x]?.seit ?? 0) - (tabletsStand[y]?.seit ?? 0));
   $("tablets-leer").hidden = uids.length > 0;
@@ -452,6 +488,7 @@ function tabletsZeichnen() {
       <span class="wann">…${esc(u.slice(-4))}</span>
       <button class="knopf klein" type="button" data-tablet-name="${esc(u)}">Umbenennen</button>
       <button class="knopf klein" type="button" data-tablet-link="${esc(link)}">Link kopieren</button>
+      <button class="knopf klein" type="button" data-tablet-aufkleber="${esc(link)}" data-name="${esc(tabletsStand[u]?.name ?? "Tablet")}">QR-Aufkleber</button>
       <button class="knopf klein" type="button" data-tablet-befehl="neuladen" data-tablet="${esc(u)}">Seite neu laden</button>
       <button class="knopf klein" type="button" data-tablet-befehl="kiosk" data-tablet="${esc(u)}">Kiosk-Modus verlassen</button>
       <button class="knopf klein" type="button" data-tablet-ab="${esc(u)}">Abmelden</button>
@@ -492,6 +529,12 @@ $("tablets-liste").addEventListener("click", async (e) => {
     if (!name) return;
     try { await set(ref(db, `tabletts/${u}/name`), name); $("tablets-meldung").textContent = "Der Name ist gespeichert."; }
     catch (err) { console.error(err); $("tablets-meldung").textContent = istRechteFehler(err) ? "Das darfst du nicht." : "Das hat nicht geklappt."; }
+    return;
+  }
+  const a = e.target.closest("[data-tablet-aufkleber]");
+  if (a) {
+    try { await aufkleberLaden(a.dataset.tabletAufkleber, a.dataset.name); $("tablets-meldung").textContent = "Der QR-Aufkleber ist heruntergeladen (30 × 30 mm, zum Ausdrucken)."; }
+    catch (err) { console.error(err); $("tablets-meldung").textContent = "Der Aufkleber ließ sich nicht erstellen."; }
     return;
   }
   const l = e.target.closest("[data-tablet-link]");
