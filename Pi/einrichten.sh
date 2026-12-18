@@ -6,7 +6,7 @@
 set -e
 SEITE="https://xn--dortmunder-sportsttten-i5b.de"
 # Welche Halle? Ohne Angabe die Helmut-Körnig-Halle, mit "ESZ" das Eissportzentrum.
-if [ "${1:-}" = "ESZ" ]; then TABLET="$SEITE/ESZ/Tablet/"; HALLE="Eissportzentrum"; else TABLET="$SEITE/Tablet/"; HALLE="Helmut-Körnig-Halle"; fi
+if [ "${1:-}" = "ESZ" ]; then TABLET="$SEITE/ESZ/Tablet/"; HALLE="Eissportzentrum"; else TABLET="$SEITE/HKH/Tablet/"; HALLE="Helmut-Körnig-Halle"; fi
 mkdir -p "$HOME/.local/bin" "$HOME/.config/systemd/user" "$HOME/Desktop"
 curl -sL "$SEITE/Pi/kiosk-helfer.py" -o "$HOME/.local/bin/hkh-kiosk-helfer.py"
 chmod +x "$HOME/.local/bin/hkh-kiosk-helfer.py"

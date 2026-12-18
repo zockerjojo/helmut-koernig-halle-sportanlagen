@@ -10,7 +10,7 @@
 // wirklich zu dieser Kennung gehört. Das entscheidet die Datenbank, nicht diese
 // Datei.
 import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { HALLEN_KURZ } from "./halle.js?v=1797558209";
+import { HALLEN_KURZ } from "./halle.js?v=1797559416";
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./config.js";
@@ -384,7 +384,7 @@ export async function adminWechseln(an) {
 
 /* ---- Personen-Auswahl nach Halle ----
    Für jede Halle ein eigenes Aufklappmenü „Für wen wird eingetragen?“: links HKH, rechts ESZ. */
-export { HALLEN_KURZ as HALLEN } from "./halle.js?v=1797558209";
+export { HALLEN_KURZ as HALLEN } from "./halle.js?v=1797559416";
 const HALLEN = HALLEN_KURZ;
 /* namen: { bid: { name, farbe, halle?, reihe? } }. Gibt [{ halle, titel, leute: [{ bid, name, farbe }] }] zurück,
    leere Gruppen fallen weg. nurHalle: nur diese Halle; immer: bids, die auf jeden Fall drinbleiben. */

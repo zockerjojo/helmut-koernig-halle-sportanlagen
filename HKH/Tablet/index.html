@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Personal · Helmut-Körnig-Halle</title>
+<link rel="icon" type="image/png" href="../../bilder/favicon.png">
+</head>
+<body>
+<script>
+/* Dieselbe Tablet-Hülle wie unter /Tablet/, nur mit HKH in der Adresse, damit beide Hallen
+   gleich heißen: /HKH/Tablet/ und /ESZ/Tablet/. */
+(async function () {
+  try {
+    var html = await (await fetch("../../Tablet/index.html", { cache: "no-cache" })).text();
+    html = html.replace(/<head>/i, '<head><base href="../../">');
+    document.open(); document.write(html); document.close();
+  } catch (err) {
+    console.error(err);
+    document.body.innerHTML = '<p style="font:18px system-ui;padding:24px">Keine Verbindung. Die Seite lädt gleich neu.</p>';
+    setTimeout(function () { location.reload(); }, 8000);
+  }
+})();
+</script>
+</body>
+</html>
