@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797605357">
-<link rel="modulepreload" href="./js/leiste.js?v=1797605357">
-<link rel="modulepreload" href="./js/feier.js?v=1797605357">
+<link rel="modulepreload" href="./js/zugang.js?v=1797606155">
+<link rel="modulepreload" href="./js/leiste.js?v=1797606155">
+<link rel="modulepreload" href="./js/feier.js?v=1797606155">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -129,6 +129,48 @@ details[open] > summary .pfeil{transform:rotate(90deg)}
 .code code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; letter-spacing:.1em; color:var(--ink); word-break:break-all}
 .aktionen{display:flex; gap:8px; flex-wrap:wrap}
 .farben{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+/* Formular „Benutzer bearbeiten“: Reiter oben, Schließen rechts daneben */
+#formular{padding:0; gap:0; overflow:hidden}
+.f-kopf{display:flex; align-items:flex-end; gap:8px; padding:6px 12px 0 16px; border-bottom:1px solid var(--line)}
+.f-reiter{display:flex; gap:2px; flex:1; min-width:0; overflow-x:auto}
+.f-reiter button{min-height:48px; padding:0 14px; border:0; border-bottom:3px solid transparent; background:none; color:var(--ink-2); font:600 16px var(--body); cursor:pointer; white-space:nowrap}
+.f-reiter button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--accent)}
+.f-reiter button:focus-visible, .f-zu:focus-visible{outline:3px solid var(--accent); outline-offset:-3px}
+.f-zu{flex:none; align-self:center; width:44px; height:44px; margin-bottom:2px; display:flex; align-items:center; justify-content:center; padding:0; border:1px solid var(--line); border-radius:50%; background:none; color:var(--ink); cursor:pointer}
+.f-zu svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round}
+.f-teil{display:flex; flex-direction:column; gap:18px; padding:20px 16px}
+.f-teil[hidden]{display:none}
+.f-teil .feier-inhalt{margin:0; border:0; padding:0; background:none}
+.f-zwei{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px}
+@media (max-width:480px){ .f-zwei{grid-template-columns:1fr} }
+.hallen-karten{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px}
+.hallen-karten button{display:flex; align-items:center; gap:12px; min-height:60px; padding:10px 14px; border:1px solid var(--line); border-radius:14px; background:var(--weiss); color:var(--ink); text-align:left; cursor:pointer; font:inherit}
+:root[data-theme="dark"] .hallen-karten button{background:#0E1512}
+.hallen-karten button[aria-pressed="true"]{border:2px solid var(--accent); padding:9px 13px; background:color-mix(in srgb, var(--accent) 14%, var(--panel))}
+.hallen-karten svg{width:24px; height:24px; flex:none; fill:none; stroke:var(--ink-2); stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.hallen-karten button[aria-pressed="true"] svg{stroke:var(--accent)}
+.hallen-karten span{display:flex; flex-direction:column; min-width:0}
+.hallen-karten b{font-size:16px}
+.hallen-karten small{font-size:13px; color:var(--ink-2)}
+.schalter-zeile{display:flex; align-items:center; gap:14px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; cursor:pointer}
+.schalter-zeile .txt{flex:1; display:flex; flex-direction:column; color:var(--ink)}
+.schalter-zeile .zusatz{font-size:13px; color:var(--ink-2)}
+.schalter-zeile input{appearance:none; flex:none; position:relative; width:48px; height:28px; margin:0; border-radius:999px; background:var(--line); cursor:pointer; transition:background .15s}
+.schalter-zeile input::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .15s}
+.schalter-zeile input:checked{background:var(--accent)}
+.schalter-zeile input:checked::after{transform:translateX(20px)}
+.schalter-zeile input:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.farb-feld{display:flex; align-items:center; gap:12px; padding:8px 14px 8px 8px; border:1px solid var(--line); border-radius:14px; cursor:pointer; color:var(--ink)}
+.farb-feld input{flex:none; width:44px; height:44px; padding:0; border:0; border-radius:10px; background:none; cursor:pointer}
+.farb-feld input::-webkit-color-swatch-wrapper{padding:0}
+.farb-feld input::-webkit-color-swatch{border:0; border-radius:10px}
+.farb-feld input::-moz-color-swatch{border:0; border-radius:10px}
+#f-farbe-text{font-weight:600; letter-spacing:.04em; text-transform:uppercase}
+.farb-tipp{margin-left:auto; font-size:13px; color:var(--ink-2)}
+#formular > .meldung{margin:0 16px}
+#formular > .meldung:empty{display:none}
+.f-fuss{justify-content:flex-end; padding:14px 16px; border-top:1px solid var(--line); margin:0}
+.nur-leser{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .farbwahl{width:36px; height:36px; padding:0; border-radius:50%; border:2px solid var(--line); cursor:pointer}
 .farbwahl[aria-pressed="true"]{border-color:var(--ink); box-shadow:0 0 0 3px var(--accent)}
 .eigene-farbe{width:44px; height:36px; padding:2px; border:1px solid var(--line); border-radius:8px; background:var(--panel); cursor:pointer}
@@ -252,7 +294,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797605357" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797606155" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -303,40 +345,55 @@ details.klapp > summary::-webkit-details-marker{display:none}
     </section>
 
     <form class="karte" id="formular" hidden>
-      <h2 id="f-titel">Benutzer hinzufügen</h2>
-      <label class="feld voll-nur">Name
-        <input id="f-name" type="text" maxlength="40" autocomplete="off">
-      </label>
-      <div class="feld voll-nur" id="f-halle-feld">Halle
-        <div class="hallen" id="f-halle" role="group" aria-label="Halle des Benutzers">
-          <button type="button" data-halle="hkh" aria-pressed="true" title="Helmut-Körnig-Halle">HKH</button>
-          <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
+      <div class="f-kopf">
+        <div class="f-reiter" role="tablist" aria-label="Benutzer bearbeiten">
+          <button type="button" role="tab" class="voll-nur" data-reiter="allgemein" aria-selected="true">Allgemein</button>
+          <button type="button" role="tab" class="voll-nur" data-reiter="rechte" aria-selected="false">Rechte</button>
+          <button type="button" role="tab" data-reiter="animation" aria-selected="false">Animation</button>
         </div>
+        <button type="button" class="f-zu" id="f-zu" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
       </div>
-      <label class="feld voll-nur" id="f-dp-feld">Spalte im Dienstplan
-        <select id="f-dp" autocomplete="off">
-          <option value="">— keine —</option>
-        </select>
-        <span class="feld-hinweis">Dafür bekommt die Person die Schicht-Erinnerungen.</span>
-      </label>
-      <div class="feld voll-nur">Farbe des Benutzers
-        <div class="farben" id="f-farben"></div>
-      </div>
-      <label class="feld voll-nur"><span id="f-code-titel">Startpasswort</span>
-        <span class="feld-eingabe">
-          <input id="f-code" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="letter-spacing:.1em">
-        </span>
-      </label>
+      <h2 id="f-titel" class="nur-leser">Benutzer hinzufügen</h2>
 
-      <details class="klapp voll-nur" id="f-rechte-block">
-        <summary class="knopf klein">Was darf die Person?</summary>
-        <div class="klapp-inhalt">
-        <p class="hinweis" id="f-selbst" hidden>Das sind deine eigenen Rechte. Die kann nur ein anderer Admin ändern. Name, Farbe und Code kannst du hier anpassen.</p>
-        <div class="kreuze" id="f-rechte"></div>
+      <div class="f-teil voll-nur" data-teil="allgemein" role="tabpanel">
+        <div class="f-zwei">
+          <label class="feld">Name
+            <input id="f-name" type="text" maxlength="40" autocomplete="off">
+          </label>
+          <label class="feld"><span id="f-code-titel">Startpasswort</span>
+            <input id="f-code" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="letter-spacing:.08em">
+          </label>
         </div>
-      </details>
-      <details class="klapp" id="f-feier">
-        <summary class="knopf klein">Animation beim Erledigen</summary>
+        <div class="feld" id="f-halle-feld">Halle
+          <div class="hallen-karten" id="f-halle" role="group" aria-label="Halle des Benutzers">
+            <button type="button" data-halle="hkh" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H3l9-9 9 9h-2"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></svg><span><b>HKH</b><small>Helmut-Körnig-Halle</small></span></button>
+            <button type="button" data-halle="esz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M10.46 4.16L12 6l1.54-1.84M13.54 19.84L12 18l-1.54 1.84M19.56 9.42L17.2 9l.82-2.26M4.44 14.58L6.8 15l-.82 2.26M18.02 17.26L17.2 15l2.36-.42M5.98 6.74L6.8 9l-2.36.42"/></svg><span><b>ESZ</b><small>Eissportzentrum</small></span></button>
+          </div>
+        </div>
+        <label class="feld" id="f-dp-feld">Spalte im Dienstplan
+          <select id="f-dp" autocomplete="off">
+            <option value="">Keine Spalte</option>
+          </select>
+        </label>
+        <label class="schalter-zeile" id="f-zeit-feld">
+          <span class="txt"><strong>Arbeitszeiterfassung</strong><span class="zusatz">Dienst beginnen und beenden</span></span>
+          <input type="checkbox" id="f-zeit" role="switch">
+        </label>
+        <div class="feld">Farbe
+          <label class="farb-feld">
+            <input type="color" id="f-farbe" aria-label="Farbe des Benutzers">
+            <span id="f-farbe-text"></span>
+            <span class="farb-tipp">Zum Ändern antippen</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="f-teil voll-nur" data-teil="rechte" role="tabpanel" hidden>
+        <p class="hinweis" id="f-selbst" hidden>Das sind deine eigenen Rechte. Die kann nur ein anderer Admin ändern.</p>
+        <div class="kreuze" id="f-rechte"></div>
+      </div>
+
+      <div class="f-teil" data-teil="animation" id="f-feier" role="tabpanel" hidden>
         <div class="feier-inhalt">
           <label class="kreuz"><input id="f-feier-an" type="checkbox"><span class="txt">Feier anzeigen</span></label>
           <div class="feld">Schrift
@@ -362,9 +419,9 @@ details.klapp > summary::-webkit-details-marker{display:none}
           <div class="aktionen"><button class="knopf klein" id="f-feier-vorschau" type="button">Vorschau abspielen</button></div>
           <p class="meldung fehler" id="f-feier-fehler" role="alert"></p>
         </div>
-      </details>
+      </div>
       <p class="meldung fehler" id="f-fehler" role="alert"></p>
-      <div class="aktionen">
+      <div class="aktionen f-fuss">
         <button class="knopf" id="f-abbrechen" type="button">Abbrechen</button>
         <button class="knopf primaer" id="f-speichern" type="submit">Speichern</button>
       </div>
@@ -379,11 +436,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1797605357";
-import { leisteStarten } from "./js/leiste.js?v=1797605357";
-import { verlaufPaar } from "./js/dienst.js?v=1797605357";
-import { pruefsumme } from "./js/passwort.js?v=1797605357";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1797605357";
+} from "./js/zugang.js?v=1797606155";
+import { leisteStarten } from "./js/leiste.js?v=1797606155";
+import { verlaufPaar } from "./js/dienst.js?v=1797606155";
+import { pruefsumme } from "./js/passwort.js?v=1797606155";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1797606155";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -509,7 +566,7 @@ async function pwAbgleichen() {
 }
 
 /* ---- Hallen: HKH und ESZ haben jede ihre eigenen Benutzer ---- */
-import { HALLEN_KURZ } from "./js/halle.js?v=1797605357";
+import { HALLEN_KURZ } from "./js/halle.js?v=1797606155";
 const HALLEN_NAME = Object.fromEntries(HALLEN_KURZ);
 let fHalle = "hkh";
 const halleVon = (b) => (b?.halle === "esz" ? "esz" : "hkh");
@@ -793,17 +850,21 @@ async function schreiben(werte, erfolg) {
 }
 
 /* ---- Formular ---- */
+/* Eine Farbe: das Feld zeigt sie, ein Tippen öffnet die Farbauswahl des Geräts. */
 function farbenZeichnen() {
-  $("f-farben").innerHTML = FARBEN.map((f) =>
-    `<button class="farbwahl" type="button" data-farbe="${f}" aria-pressed="${f === farbe}" style="background:${f}" aria-label="Farbe ${f}"></button>`
-  ).join("") + `<input class="eigene-farbe" type="color" id="f-eigene" value="${farbe}" aria-label="Eigene Farbe">`;
-  $("f-eigene").addEventListener("input", (e) => { farbe = e.target.value; farbenZeichnen(); });
+  const f = /^#[0-9a-f]{6}$/i.test(farbe) ? farbe : FARBEN[0];
+  $("f-farbe").value = f;
+  $("f-farbe-text").textContent = f;
 }
-$("f-farben").addEventListener("click", (e) => {
-  const k = e.target.closest("[data-farbe]");
-  if (!k) return;
-  farbe = k.dataset.farbe;
-  farbenZeichnen();
+$("f-farbe").addEventListener("input", (e) => { farbe = e.target.value; $("f-farbe-text").textContent = farbe; });
+/* Reiter Allgemein, Rechte, Animation */
+function reiterZeigen(name) {
+  document.querySelectorAll("#formular [data-reiter]").forEach((k) => k.setAttribute("aria-selected", String(k.dataset.reiter === name)));
+  document.querySelectorAll("#formular [data-teil]").forEach((t) => { t.hidden = t.dataset.teil !== name; });
+}
+document.querySelector("#formular .f-reiter").addEventListener("click", (e) => {
+  const k = e.target.closest("[data-reiter]");
+  if (k) reiterZeigen(k.dataset.reiter);
 });
 /* Ein Kästchen. schluessel ist "bereich" für einen Bereich oder "bereich:recht" für ein Unterrecht. */
 function kreuz(schluessel, name, zusatz, an, gesperrt) {
@@ -846,7 +907,7 @@ async function dpSpaltenFuellen(halle, auswahl) {
   const sel = $("f-dp"); if (!sel) return;
   const basis = halle === "esz" ? "esz_dienstplan" : "dienstplan";
   const bisher = sel.innerHTML;
-  sel.innerHTML = `<option value="">— keine —</option>${auswahl ? `<option value="${esc(auswahl)}" selected>${esc(auswahl)}</option>` : ""}`;
+  sel.innerHTML = `<option value="">Keine Spalte</option>${auswahl ? `<option value="${esc(auswahl)}" selected>${esc(auswahl)}</option>` : ""}`;
   let namen = [];
   try {
     const monate = (await get(ref(db, `${basis}/monate`))).val() ?? {};
@@ -858,7 +919,7 @@ async function dpSpaltenFuellen(halle, auswahl) {
       namen = [...new Set(sp.map((s) => String(s?.name ?? "").trim()).filter(Boolean))];
     }
   } catch (err) { console.error(err); sel.innerHTML = bisher; return; }
-  sel.innerHTML = `<option value="">— keine —</option>` +
+  sel.innerHTML = `<option value="">Keine Spalte</option>` +
     (auswahl && !namen.includes(auswahl) ? `<option value="${esc(auswahl)}" selected>${esc(auswahl)} (nicht mehr im Plan)</option>` : "") +
     namen.map((n) => `<option value="${esc(n)}"${n === auswahl ? " selected" : ""}>${esc(n)}</option>`).join("");
 }
@@ -1001,7 +1062,7 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !emojiWahl.hidden) emojiWahl.hidden = true; });
 function feierMeldung(text, aufklappen = true) {
   $("f-feier-fehler").textContent = text;
-  if (aufklappen) $("f-feier").open = true;
+  if (aufklappen) reiterZeigen("animation");
 }
 function feierNeuKnopf() {
   $("f-feier-neu").disabled = $("f-feier-texte").querySelectorAll(":scope > .feier-zeile-f").length >= FEIER_MAX_TEXTE;
@@ -1084,7 +1145,6 @@ async function feierLaden(bid) {
 }
 function feierFormular(bid) {
   feierGeaendert = false;
-  $("f-feier").open = false;
   $("f-feier-fehler").textContent = "";
   feierZeichnen(feierBereinigt(null));
   if (bid) feierLaden(bid);
@@ -1101,7 +1161,6 @@ $("f-feier-vorschau").addEventListener("click", () => {
 
 function formularOeffnen(bid) {
   bearbeite = bid;
-  $("f-rechte-block").open = false;
   const b = bid ? (nurAnimation ? namenListe[bid] : benutzer[bid]) : null;
   const selbst = !!bid && bid === ich?.bid;
   $("f-titel").textContent = b ? (nurAnimation ? `Animation von ${b.name}` : `${b.name} bearbeiten`) : "Benutzer hinzufügen";
@@ -1116,6 +1175,7 @@ function formularOeffnen(bid) {
   $("f-halle-feld").hidden = selbst || nurAnimation;
   /* Dropdown mit den Spalten des aktuellen Dienstplans der Halle füllen */
   $("f-dp-feld").hidden = selbst || nurAnimation;
+  $("f-zeit").checked = !!bid && zeitAn[bid] === true;
   if (!(selbst || nurAnimation)) dpSpaltenFuellen(fHalle, b?.dienstplanSpalte ?? "");
   if (!nurAnimation) rechteZeichnen(b ? b.rechte : NEU_VORGABE, selbst);
   $("f-selbst").hidden = !selbst;
@@ -1123,10 +1183,24 @@ function formularOeffnen(bid) {
   $("formular").hidden = false;
   $("formular").scrollIntoView({ behavior: "smooth", block: "start" });
   feierFormular(bid);
-  if (nurAnimation) $("f-feier").open = true;
+  reiterZeigen(nurAnimation ? "animation" : "allgemein");
 }
 $("neu").addEventListener("click", () => formularOeffnen(null));
 $("f-abbrechen").addEventListener("click", () => { $("formular").hidden = true; bearbeite = null; });
+$("f-zu").addEventListener("click", () => { $("formular").hidden = true; bearbeite = null; });
+/* Arbeitszeiterfassung nach dem Speichern schalten, nur wenn sie sich geändert hat */
+async function zeitSpeichern(bid) {
+  const an = $("f-zeit").checked;
+  if ((zeitAn[bid] === true) === an) return true;
+  try {
+    await update(ref(db), { [`arbeitszeit/personen/${bid}`]: an ? true : null, ...verlaufPaar(ich?.name || "Admin", an ? "an" : "aus", bid) });
+    return true;
+  } catch (err) {
+    console.error(err);
+    $("f-fehler").textContent = "Die Arbeitszeiterfassung konnte nicht umgestellt werden.";
+    return false;
+  }
+}
 
 /* Nur die Animation: speichert den Feier-Block der gewählten Person, sonst nichts. */
 async function animationSpeichern() {
@@ -1166,6 +1240,7 @@ $("formular").addEventListener("submit", async (e) => {
         [`benutzer/${bid}/name`]: name, [`benutzer/${bid}/farbe`]: farbe, [`benutzer/${bid}/code`]: code,
         [`namen/${bid}/name`]: name, [`namen/${bid}/farbe`]: farbe,
       });
+      if (!(await zeitSpeichern(bid))) return;
       if (!(await feierSpeichern(bid))) return;
       $("formular").hidden = true; bearbeite = null;
       $("listen-meldung").textContent = "Gespeichert."; $("listen-meldung").classList.remove("fehler");
@@ -1200,6 +1275,7 @@ $("formular").addEventListener("submit", async (e) => {
       [`kennungen/${bid}`]: true,
       [`namen/${bid}`]: { name, farbe, halle: fHalle, ...(typeof alt?.reihe === "number" ? { reihe: alt.reihe } : {}) },
     });
+    if (!(await zeitSpeichern(bid))) return;
     if (!(await feierSpeichern(bid))) return;
     $("formular").hidden = true;
     bearbeite = null;
