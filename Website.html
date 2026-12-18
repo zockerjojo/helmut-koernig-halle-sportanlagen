@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797560219">
-<link rel="modulepreload" href="./js/leiste.js?v=1797560219">
+<link rel="modulepreload" href="./js/zugang.js?v=1797560618">
+<link rel="modulepreload" href="./js/leiste.js?v=1797560618">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -163,9 +163,13 @@ details.klapp > summary::-webkit-details-marker{display:none}
 .sz:last-child{border-bottom:0}
 .sz .wann{font-size:14px; color:var(--ink-2)}
 /* Tablets: eine Karte je Gerät, die Verwaltung steht in einer eigenen Reihe */
-.tab-karte{display:grid; gap:10px; border-bottom:1px solid var(--line); padding:14px 0}
-.tab-karte:last-child{border-bottom:0}
-.tab-kopf{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px}
+.tab-karte{border:1px solid var(--line); border-radius:14px; background:var(--bg); margin-bottom:10px}
+.tab-karte[open]{padding-bottom:12px}
+.tab-karte:last-child{margin-bottom:0}
+.tab-karte > *:not(summary){margin:10px 14px 0}
+.tab-kopf{list-style:none; cursor:pointer; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:12px 14px; border-radius:14px}
+.tab-kopf::-webkit-details-marker{display:none}
+.tab-kopf:hover{background:var(--panel)}
 .tab-kopf b{font-size:17px}
 .tab-kopf .wann{font-size:14px; color:var(--ink-2)}
 .tab-halle{font-size:13px; font-weight:600; padding:2px 10px; border-radius:999px; border:1px solid var(--line)}
@@ -214,7 +218,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797560219" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797560618" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -312,8 +316,8 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove, serverTimestamp,
   sitzung, anmelden, anmeldeFehler, istRechteFehler, darf,
-} from "./js/zugang.js?v=1797560219";
-import { leisteStarten } from "./js/leiste.js?v=1797560219";
+} from "./js/zugang.js?v=1797560618";
+import { leisteStarten } from "./js/leiste.js?v=1797560618";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -459,22 +463,26 @@ const SYM = {
   stift: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></svg>',
   raus: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" /><path d="M9 12h12l-3 -3" /><path d="M18 15l3 -3" /></svg>',
 };
+/* Welche Tablets aufgeklappt sind. Sonst würden sie bei jeder Änderung wieder zuklappen. */
+const offeneTablets = new Set();
 function tabletsZeichnen() {
   const uids = Object.keys(tabletsStand).sort((x, y) => (tabletsStand[x]?.seit ?? 0) - (tabletsStand[y]?.seit ?? 0));
   $("tablets-leer").hidden = uids.length > 0;
   $("tablets-alle").hidden = uids.length === 0;
   const basis = new URL("Anmelden.html", location.href).href;
+  for (const u of [...offeneTablets]) if (!uids.includes(u)) offeneTablets.delete(u);
   $("tablets-liste").innerHTML = uids.map((u) => {
     const t = tabletsStand[u] ?? {};
     const link = `${basis}?t=${encodeURIComponent(u)}`;
     const halle = t.halle === "esz" ? "ESZ" : t.halle === "hkh" ? "HKH" : "";
-    return `<div class="tab-karte">
-      <div class="tab-kopf">
+    return `<details class="tab-karte"${offeneTablets.has(u) ? " open" : ""} data-uid="${esc(u)}">
+      <summary class="tab-kopf">
         <b>${esc(t.name ?? "Tablet")}</b>
         ${halle ? `<span class="tab-halle tab-${esc(t.halle)}">${halle}</span>`
                 : `<span class="tab-halle tab-offen" title="Das Tablet meldet seine Halle, sobald es die Seite das nächste Mal lädt.">Halle offen</span>`}
         <span class="wann">seit ${esc(zeitText(t.seit))} · …${esc(u.slice(-4))}</span>
-      </div>
+        <svg class="pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </summary>
       <div class="tab-tasten">
         <button class="knopf klein" type="button" data-tablet-befehl="blinken" data-tablet="${esc(u)}">Blinken lassen</button>
         <button class="knopf klein" type="button" data-tablet-befehl="neuladen" data-tablet="${esc(u)}">Seite neu laden</button>
@@ -486,7 +494,7 @@ function tabletsZeichnen() {
         <button class="knopf klein" type="button" data-tablet-ab="${esc(u)}">${SYM.raus}Abmelden</button>
       </div>
       <input type="text" readonly value="${esc(link)}" aria-label="Anmelde-Link" onclick="this.select()">
-    </div>`;
+    </details>`;
   }).join("");
 }
 async function tabletsAbmelden(uids) {
@@ -514,6 +522,12 @@ function sicherFragen(k, frage, normal) {
   setTimeout(() => { if (k.isConnected) { k.dataset.sicher = ""; k.textContent = normal; k.classList.remove("gefahr"); } }, 6000);
   return false;
 }
+$("tablets-liste").addEventListener("toggle", (e) => {
+  const d = e.target.closest(".tab-karte");
+  if (!d) return;
+  if (d.open) offeneTablets.add(d.dataset.uid); else offeneTablets.delete(d.dataset.uid);
+}, true);
+
 $("tablets-liste").addEventListener("click", async (e) => {
   const n = e.target.closest("[data-tablet-name]");
   if (n) {
