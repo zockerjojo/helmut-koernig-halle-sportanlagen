@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797582577">
-<link rel="modulepreload" href="./js/leiste.js?v=1797582577">
+<link rel="modulepreload" href="./js/zugang.js?v=1797604395">
+<link rel="modulepreload" href="./js/leiste.js?v=1797604395">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -210,7 +210,7 @@ html.tablett table.plan{min-width:0}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797582577" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797604395" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -232,7 +232,6 @@ html.tablett table.plan{min-width:0}
   <p class="hinweis" id="hinweis" hidden></p>
 
   <div class="druckkopf"><b id="druck-titel">Dienstplan HKH</b><b id="druck-monat"></b></div>
-  <p class="bau nicht-drucken" id="bau" hidden>Im Aufbau: Die Vorlage für den Dienstplan des Eissportzentrums fehlt noch. Sobald sie da ist, baue ich sie ein.</p>
   <div class="leer" id="leer" hidden>
     <p class="muted" id="leer-text">Für diesen Monat gibt es noch keinen Dienstplan.</p>
     <button class="knopf primaer" type="button" id="anlegen" hidden>Dienstplan für diesen Monat anlegen</button>
@@ -288,17 +287,50 @@ html.tablett table.plan{min-width:0}
 </div>
 
 <script type="module">
-import { db, ref, get, set, onValue, sitzung, darf, darfZusatz, istRechteFehler } from "./js/zugang.js?v=1797582577";
-import { leisteStarten } from "./js/leiste.js?v=1797582577";
+import { db, ref, get, set, onValue, sitzung, darf, darfZusatz, istRechteFehler } from "./js/zugang.js?v=1797604395";
+import { leisteStarten } from "./js/leiste.js?v=1797604395";
 
 /* Im Eissportzentrum derselbe Dienstplan, aber eigene Daten. */
 const ESZ = globalThis.HKH_HALLE === "esz";
 const BASIS = ESZ ? "esz_dienstplan" : "dienstplan";
 if (ESZ) {
-  document.getElementById("bau")?.removeAttribute("hidden");
-  document.getElementById("legende")?.remove();        /* Die Legende gilt nur für die Helmut-Körnig-Halle */
   document.getElementById("druck-titel").textContent = "Dienstplan ESZ";
   document.title = "Eissportzentrum/Dienstplan";
+  legendeEsz();                                        /* Eigene Legende für das Eissportzentrum */
+}
+/* Baut die ESZ-Legende statt der HKH-Legende neu auf. */
+function legendeEsz() {
+  const l = document.getElementById("legende"); if (!l) return;
+  l.innerHTML = `<summary>Legende</summary>
+    <div class="legende-teile">
+      <div>
+        <h3>Festangestellte</h3>
+        <dl>
+          <dt>F</dt><dd>Frühschicht</dd>
+          <dt>M</dt><dd>Spätschicht</dd>
+          <dt>HKH</dt><dd>Dienst in der Helmut-Körnig-Halle</dd>
+          <dt>MD</dt><dd>Maschinendienst</dd>
+          <dt>EF</dt><dd>Eisfrei-Frühschicht</dd>
+        </dl>
+        <p class="legende-fuss">Pro Tag kommen in die Spalte das Kürzel und die Stundenzahl.</p>
+      </div>
+      <div>
+        <h3>Aushilfen</h3>
+        <dl>
+          <dt>F</dt><dd>Frühschicht 9:30–12:15 oder 10:30–13:15</dd>
+          <dt>M</dt><dd>Spätschicht 15:30–18:15</dd>
+          <dt>A</dt><dd>Abendschicht 19:30–22:15</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Freie Tage</h3>
+        <dl>
+          <dt>AU</dt><dd>Krank</dd>
+          <dt>TU</dt><dd>Urlaub</dd>
+          <dt>EZ</dt><dd>Elternzeit</dd>
+        </dl>
+      </div>
+    </div>`;
 }
 const $ = (id) => document.getElementById(id);
 const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -365,12 +397,24 @@ function tagesZeilen(m, n) {
   zeilen.push(leereZeile(n));   // unten eine leere Zeile wie auf dem Papier
   return zeilen;
 }
-const STANDARD_SPALTEN = () => [
+const STANDARD_SPALTEN_HKH = () => [
   { name: "Walther", a: "F/M", b: "Uhrzeit" },
   { name: "Hülsmann", a: "F/M", b: "Uhrzeit" },
   { name: "Augustin", a: "F/M", b: "Uhrzeit" },
   { name: "Pap", a: "von", b: "bis" },
 ];
+/* Die Standardspalten für das ESZ. Festangestellte: F/M + Stunden. Aushilfen: F/M + A (Abendschicht). */
+const STANDARD_SPALTEN_ESZ = () => [
+  { name: "K. Rehberg", a: "F/M", b: "Std" },
+  { name: "A. Stenzler", a: "F/M", b: "Std" },
+  { name: "M. Arlt", a: "F/M", b: "Std" },
+  { name: "M. Mätze", a: "F/M", b: "Std" },
+  { name: "L. Rehberg", a: "F/M", b: "Std" },
+  { name: "L. Reich", a: "F/M", b: "Std" },
+  { name: "J. Rehberg", a: "F/M", b: "A" },
+  { name: "Aushilfe", a: "F/M", b: "A" },
+];
+const STANDARD_SPALTEN = () => (ESZ ? STANDARD_SPALTEN_ESZ() : STANDARD_SPALTEN_HKH());
 /* Der Papierplan November 2026, so wie er im Aushang hing. */
 function originalNovember(plan) {
   const Z = (t) => plan.zeilen[t - 1];
@@ -401,7 +445,7 @@ function lesen(roh) {
     nr: t(r?.nr, 10), tag: t(r?.tag, 30), grau: r?.grau === true, ver: t(r?.ver, 300),
     z: spalten.map((_, i) => [t(r?.z?.[i]?.[0], 40), t(r?.z?.[i]?.[1], 40)]),
   }));
-  return { titel: t(p.titel, 80) || "Dienstplan HKH", kopf: { name: t(p.kopf?.name, 30), datum: t(p.kopf?.datum, 30), ver: t(p.kopf?.ver, 60) }, stand: t(p.stand, 20), spalten, zeilen };
+  return { titel: t(p.titel, 80) || (ESZ ? "Dienstplan ESZ" : "Dienstplan HKH"), kopf: { name: t(p.kopf?.name, 30), datum: t(p.kopf?.datum, 30), ver: t(p.kopf?.ver, 60) }, stand: t(p.stand, 20), spalten, zeilen };
 }
 
 /* ---- Anzeige ---- */
@@ -554,7 +598,7 @@ $("anlegen").addEventListener("click", async () => {
     } catch (err) { console.error(err); }
     const spalten = vorlage ? vorlage.spalten.map((s) => ({ ...s })) : STANDARD_SPALTEN();
     PLAN = {
-      titel: vorlage?.titel || "Dienstplan HKH",
+      titel: vorlage?.titel || (ESZ ? "Dienstplan ESZ" : "Dienstplan HKH"),
       kopf: vorlage?.kopf ?? { name: "Name:", datum: "Datum", ver: "Veranstaltung" },
       stand: "", spalten, zeilen: tagesZeilen(MONAT, spalten.length),
     };

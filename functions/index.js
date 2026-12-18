@@ -109,22 +109,28 @@ async function erinnern(jetzt) {
   if (!wer.length) return;
   const heute = berlin(jetzt);
   const gestern = berlin(jetzt - 24 * 3600000);
-  const monate = {};
-  const monat = async (j, m) => {
+  /* Ein eigener Cache je Halle (HKH, ESZ), weil jede Halle ihren eigenen Dienstplan hat. */
+  const monate = { hkh: {}, esz: {} };
+  const basisVon = (h) => (h === "esz" ? "esz_dienstplan" : "dienstplan");
+  const monat = async (halle, j, m) => {
     const k = monatSchluessel(j, m);
-    if (!(k in monate)) monate[k] = (await db.ref(`dienstplan/monate/${k}/daten`).get()).val();
-    return monate[k];
+    const cache = monate[halle] ?? (monate[halle] = {});
+    if (!(k in cache)) cache[k] = (await db.ref(`${basisVon(halle)}/monate/${k}/daten`).get()).val();
+    return cache[k];
   };
   const status = (await db.ref("arbeitszeit/status").get()).val() ?? {};
   const erinnert = (await db.ref("arbeitszeit/erinnert").get()).val() ?? {};
   const neu = {};
   for (const [bid, e] of wer) {
-    const name = (await db.ref(`benutzer/${bid}/name`).get()).val();
-    if (!name || (await db.ref(`benutzer/${bid}/gesperrt`).get()).val() === true) continue;
+    const b = (await db.ref(`benutzer/${bid}`).get()).val() ?? {};
+    const name = b.name;
+    if (!name || b.gesperrt === true) continue;
+    const halle = b.halle === "esz" ? "esz" : "hkh";
+    const spalte = typeof b.dienstplanSpalte === "string" ? b.dienstplanSpalte : "";
     const imDienst = !!status[bid]?.seit;
     const nach = e.min * 60000;
     for (const t of [gestern, heute]) {
-      const d = dienstAm(await monat(t.j, t.m), name, t.j, t.m, t.d);
+      const d = dienstAm(await monat(halle, t.j, t.m), name, t.j, t.m, t.d, spalte);
       if (!d) continue;
       const tag = `${t.j}-${String(t.m).padStart(2, "0")}-${String(t.d).padStart(2, "0")}`;
       const an = d.beginn + nach, ab = d.ende + nach;

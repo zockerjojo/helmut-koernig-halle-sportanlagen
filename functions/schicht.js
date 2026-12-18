@@ -51,9 +51,15 @@ function spanne(text) {
   return a && b ? [a, b] : null;
 }
 
-/* Spalte des Benutzers im Monatsplan */
-function spalteVon(daten, name) {
+/* Spalte des Benutzers im Monatsplan. Wenn ein Spaltenname direkt übergeben wird, wird nach genau diesem gesucht;
+   sonst wird über die alte Namens-Legende (Nachname → Vorname) gesucht, damit bestehende Benutzer ohne Zuordnung
+   weiter funktionieren. */
+function spalteVon(daten, name, spalte) {
   const sp = Array.isArray(daten?.spalten) ? daten.spalten : Object.values(daten?.spalten ?? {});
+  if (spalte) {
+    const g = String(spalte).trim().toLowerCase();
+    return sp.findIndex((s) => String(s?.name ?? "").trim().toLowerCase() === g);
+  }
   const gesucht = String(name ?? "").trim().toLowerCase();
   return sp.findIndex((s) => {
     const nach = String(s?.name ?? "").trim().toLowerCase();
@@ -63,11 +69,11 @@ function spalteVon(daten, name) {
 
 /* Dienst eines Benutzers an einem Tag: { beginn, ende } als Zeitpunkte, oder null.
    daten: dienstplan/monate/<JJJJ-MM>/daten */
-function dienstAm(daten, name, j, m, d) {
+function dienstAm(daten, name, j, m, d, spalte) {
   /* Der Dienstplan wird als JSON-Text gespeichert */
   if (typeof daten === "string") { try { daten = JSON.parse(daten); } catch { return null; } }
   if (!daten || typeof daten !== "object") return null;
-  const i = spalteVon(daten, name);
+  const i = spalteVon(daten, name, spalte);
   if (i < 0) return null;
   const sp = (Array.isArray(daten.spalten) ? daten.spalten : Object.values(daten.spalten ?? {}))[i] ?? {};
   const zeilen = Array.isArray(daten.zeilen) ? daten.zeilen : Object.values(daten.zeilen ?? {});

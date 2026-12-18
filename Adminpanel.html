@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797582577">
-<link rel="modulepreload" href="./js/leiste.js?v=1797582577">
-<link rel="modulepreload" href="./js/feier.js?v=1797582577">
+<link rel="modulepreload" href="./js/zugang.js?v=1797604395">
+<link rel="modulepreload" href="./js/leiste.js?v=1797604395">
+<link rel="modulepreload" href="./js/feier.js?v=1797604395">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -81,6 +81,9 @@ h3{margin:0; font-size:15px; font-weight:600}
 #k-benutzer .kopfzeile h2{margin-right:auto}
 .anmeldung{max-width:420px; margin:48px auto 0; display:flex; flex-direction:column; gap:16px}
 .feld{display:flex; flex-direction:column; gap:6px; font-size:15px; color:var(--ink-2)}
+.feld select{font:inherit; font-size:16px; color:var(--ink); background:var(--weiss); min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; min-width:0; appearance:menulist}
+:root[data-theme="dark"] .feld select{background:#0E1512}
+.feld-hinweis{font-size:13px; color:var(--ink-2)}
 input[type="password"], input[type="text"]{font:inherit; font-size:16px; color:var(--ink); background:var(--weiss); min-height:44px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; min-width:0}
 :root[data-theme="dark"] input[type="password"], :root[data-theme="dark"] input[type="text"]{background:#0E1512}
 .feld-eingabe{position:relative; display:flex}
@@ -249,7 +252,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797582577" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797604395" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -310,6 +313,12 @@ details.klapp > summary::-webkit-details-marker{display:none}
           <button type="button" data-halle="esz" aria-pressed="false" title="Eishalle">ESZ</button>
         </div>
       </div>
+      <label class="feld voll-nur" id="f-dp-feld">Spalte im Dienstplan
+        <select id="f-dp" autocomplete="off">
+          <option value="">— keine —</option>
+        </select>
+        <span class="feld-hinweis">Dafür bekommt die Person die Schicht-Erinnerungen.</span>
+      </label>
       <div class="feld voll-nur">Farbe des Benutzers
         <div class="farben" id="f-farben"></div>
       </div>
@@ -370,11 +379,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1797582577";
-import { leisteStarten } from "./js/leiste.js?v=1797582577";
-import { verlaufPaar } from "./js/dienst.js?v=1797582577";
-import { pruefsumme } from "./js/passwort.js?v=1797582577";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1797582577";
+} from "./js/zugang.js?v=1797604395";
+import { leisteStarten } from "./js/leiste.js?v=1797604395";
+import { verlaufPaar } from "./js/dienst.js?v=1797604395";
+import { pruefsumme } from "./js/passwort.js?v=1797604395";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1797604395";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -500,7 +509,7 @@ async function pwAbgleichen() {
 }
 
 /* ---- Hallen: HKH und ESZ haben jede ihre eigenen Benutzer ---- */
-import { HALLEN_KURZ } from "./js/halle.js?v=1797582577";
+import { HALLEN_KURZ } from "./js/halle.js?v=1797604395";
 const HALLEN_NAME = Object.fromEntries(HALLEN_KURZ);
 let fHalle = "hkh";
 const halleVon = (b) => (b?.halle === "esz" ? "esz" : "hkh");
@@ -513,6 +522,8 @@ $("f-halle").addEventListener("click", (e) => {
   if (!k) return;
   fHalle = k.dataset.halle;
   hallenKnoepfe("f-halle", fHalle);
+  /* Spaltenauswahl der neuen Halle anzeigen; die bisherige Wahl bleibt, wenn sie dort vorkommt. */
+  dpSpaltenFuellen(fHalle, $("f-dp")?.value ?? "");
 });
 
 /* ---- Benutzerliste ---- */
@@ -829,6 +840,29 @@ const FORM_GRUPPEN = [
 ];
 const FORM_NAME = { hkh: "Helmut-Körnig-Halle (HKH)", esz: "Eissportzentrum (ESZ)", sportanlagen: "Einstellungen Sportanlagen", reinigung: "Hallenreinigung", arbeitsplan: "Hallenarbeiten", veranstaltung: "Veranstaltungsarbeiten", seminarraum: "Seminarraum", dienstplan: "Dienstplan", arbeitszeit: "Zeiterfassung", pruefungen: "Prüfungen", admin: "Benutzer verwalten" };
 const ZAHNRAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"/><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/></svg>';
+/* Dropdown „Spalte im Dienstplan" mit den Spaltennamen aus dem neuesten Dienstplan der gewählten Halle füllen.
+   Die Pfade sind hartcodiert: HKH liegt unter dienstplan, ESZ unter esz_dienstplan. */
+async function dpSpaltenFuellen(halle, auswahl) {
+  const sel = $("f-dp"); if (!sel) return;
+  const basis = halle === "esz" ? "esz_dienstplan" : "dienstplan";
+  const bisher = sel.innerHTML;
+  sel.innerHTML = `<option value="">— keine —</option>${auswahl ? `<option value="${esc(auswahl)}" selected>${esc(auswahl)}</option>` : ""}`;
+  let namen = [];
+  try {
+    const monate = (await get(ref(db, `${basis}/monate`))).val() ?? {};
+    const letzter = Object.keys(monate).sort().pop();
+    if (letzter) {
+      let daten = monate[letzter]?.daten;
+      if (typeof daten === "string") { try { daten = JSON.parse(daten); } catch { daten = null; } }
+      const sp = Array.isArray(daten?.spalten) ? daten.spalten : [];
+      namen = [...new Set(sp.map((s) => String(s?.name ?? "").trim()).filter(Boolean))];
+    }
+  } catch (err) { console.error(err); sel.innerHTML = bisher; return; }
+  sel.innerHTML = `<option value="">— keine —</option>` +
+    (auswahl && !namen.includes(auswahl) ? `<option value="${esc(auswahl)}" selected>${esc(auswahl)} (nicht mehr im Plan)</option>` : "") +
+    namen.map((n) => `<option value="${esc(n)}"${n === auswahl ? " selected" : ""}>${esc(n)}</option>`).join("");
+}
+
 function rechteZeichnen(rechte, gesperrt) {
   const r = rechte ?? {};
   const istAdminRecht = r.admin === true;
@@ -1080,6 +1114,9 @@ function formularOeffnen(bid) {
   fHalle = b ? halleVon(b) : (ich?.halle === "esz" ? "esz" : "hkh");
   hallenKnoepfe("f-halle", fHalle);
   $("f-halle-feld").hidden = selbst || nurAnimation;
+  /* Dropdown mit den Spalten des aktuellen Dienstplans der Halle füllen */
+  $("f-dp-feld").hidden = selbst || nurAnimation;
+  if (!(selbst || nurAnimation)) dpSpaltenFuellen(fHalle, b?.dienstplanSpalte ?? "");
   if (!nurAnimation) rechteZeichnen(b ? b.rechte : NEU_VORGABE, selbst);
   $("f-selbst").hidden = !selbst;
   $("f-fehler").textContent = "";
@@ -1139,6 +1176,7 @@ $("formular").addEventListener("submit", async (e) => {
     return;
   }
   const rechte = rechteLesen();
+  const dpSpalte = ($("f-dp")?.value ?? "").trim().slice(0, 80);
   /* Startpasswort: Neu angelegt oder geändert heißt, beim nächsten Anmelden muss ein eigenes Passwort her.
      Bleibt es gleich, bleibt auch das eigene Passwort des Mitarbeiters. */
   const altStart = alt ? (alt.startcode ?? alt.code) : null;
@@ -1150,6 +1188,7 @@ $("formular").addEventListener("submit", async (e) => {
     angelegt: alt?.angelegt ?? Date.now(),
     rechte,
     halle: fHalle,
+    ...(dpSpalte ? { dienstplanSpalte: dpSpalte } : {}),
     ...(typeof alt?.reihe === "number" ? { reihe: alt.reihe } : {}),
   };
   // Wird das Passwort geändert, sind die alten Geräte nicht mehr gültig.
