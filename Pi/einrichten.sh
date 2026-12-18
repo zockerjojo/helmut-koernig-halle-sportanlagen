@@ -1,10 +1,10 @@
 #!/bin/bash
 # Richtet den Kiosk-Helfer auf dem Raspberry Pi ein. Einmal im Terminal ausführen:
-#   curl -sL https://xn--helmut-krnig-halle-sportanlagen-edd.de/Pi/einrichten.sh | bash
+#   curl -sL https://xn--dortmunder-sportsttten-i5b.de/Pi/einrichten.sh | bash
 # Für das Tablet im Eissportzentrum mit ESZ dahinter:
-#   curl -sL https://xn--helmut-krnig-halle-sportanlagen-edd.de/Pi/einrichten.sh | bash -s ESZ
+#   curl -sL https://xn--dortmunder-sportsttten-i5b.de/Pi/einrichten.sh | bash -s ESZ
 set -e
-SEITE="https://xn--helmut-krnig-halle-sportanlagen-edd.de"
+SEITE="https://xn--dortmunder-sportsttten-i5b.de"
 # Welche Halle? Ohne Angabe die Helmut-Körnig-Halle, mit "ESZ" das Eissportzentrum.
 if [ "${1:-}" = "ESZ" ]; then TABLET="$SEITE/ESZ/Tablet/"; HALLE="Eissportzentrum"; else TABLET="$SEITE/Tablet/"; HALLE="Helmut-Körnig-Halle"; fi
 mkdir -p "$HOME/.local/bin" "$HOME/.config/systemd/user" "$HOME/Desktop"

@@ -9,6 +9,8 @@ import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ERLAUBT = (
+    "https://xn--dortmunder-sportsttten-i5b.de",
+    "https://dortmunder-sportstätten.de",
     "https://xn--helmut-krnig-halle-sportanlagen-edd.de",
     "https://helmut-körnig-halle-sportanlagen.de",
     "https://zockerjojo.github.io",

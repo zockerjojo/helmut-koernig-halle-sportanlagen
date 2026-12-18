@@ -12,7 +12,7 @@ const { getMessaging } = require("firebase-admin/messaging");
 initializeApp();
 
 const ORT = { region: "europe-west1", instance: "koernig-halle-sportanlagen-default-rtdb" };
-const SEITE = "https://xn--helmut-krnig-halle-sportanlagen-edd.de/";
+const SEITE = "https://xn--dortmunder-sportsttten-i5b.de/";
 /* Jede Nachricht sieht gleich aus, egal ob Aushang oder Anlage. Eine neue ersetzt die vorige auf dem Handy. */
 const TITEL = "Helmut-Körnig-Halle";
 const TEXT = "Es gibt Neuigkeiten";
