@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797559416">
-<link rel="modulepreload" href="./js/leiste.js?v=1797559416">
+<link rel="modulepreload" href="./js/zugang.js?v=1797560219">
+<link rel="modulepreload" href="./js/leiste.js?v=1797560219">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -162,6 +162,21 @@ details.klapp > summary::-webkit-details-marker{display:none}
 .sz{display:flex; align-items:center; gap:10px; justify-content:space-between; border-bottom:1px solid var(--line); padding:8px 0; flex-wrap:wrap}
 .sz:last-child{border-bottom:0}
 .sz .wann{font-size:14px; color:var(--ink-2)}
+/* Tablets: eine Karte je Gerät, die Verwaltung steht in einer eigenen Reihe */
+.tab-karte{display:grid; gap:10px; border-bottom:1px solid var(--line); padding:14px 0}
+.tab-karte:last-child{border-bottom:0}
+.tab-kopf{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px}
+.tab-kopf b{font-size:17px}
+.tab-kopf .wann{font-size:14px; color:var(--ink-2)}
+.tab-halle{font-size:13px; font-weight:600; padding:2px 10px; border-radius:999px; border:1px solid var(--line)}
+.tab-hkh{background:color-mix(in srgb, var(--accent) 16%, transparent); border-color:var(--accent); color:var(--accent)}
+.tab-esz{background:color-mix(in srgb, #2D9CDB 18%, transparent); border-color:#2D9CDB; color:#1D7CB0}
+.tab-offen{color:var(--ink-2)}
+.tab-tasten{display:flex; flex-wrap:wrap; gap:8px}
+.tab-verwalten{padding-top:2px; border-top:1px dashed var(--line)}
+.tab-verwalten .knopf{display:inline-flex; align-items:center; gap:7px}
+.tab-verwalten svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.tab-karte input{width:100%; font-size:12px; font-family:inherit; color:var(--ink-2); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 10px}
 /* Besucherzahlen: wie früher auf der Sportanlagen-Seite, drei Zahlen und 14 Tage als Balken */
 .zahlen{display:flex; flex-wrap:wrap; gap:14px 28px}
 .zahl{display:flex; flex-direction:column; gap:2px}
@@ -199,7 +214,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797559416" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797560219" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -297,8 +312,8 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove, serverTimestamp,
   sitzung, anmelden, anmeldeFehler, istRechteFehler, darf,
-} from "./js/zugang.js?v=1797559416";
-import { leisteStarten } from "./js/leiste.js?v=1797559416";
+} from "./js/zugang.js?v=1797560219";
+import { leisteStarten } from "./js/leiste.js?v=1797560219";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -440,59 +455,37 @@ $("sicherungen").addEventListener("click", async (e) => {
 
 /* ---- Tablets: freigeschaltete Geräte ansehen und abmelden ---- */
 let tabletsStand = {};
-/* QR-Aufkleber für die Anmeldung am Tablet: 30 × 30 mm, 600 dpi, als PNG zum Ausdrucken.
-   Der Link enthält die Kennung des Tablets. Wird ein Tablet neu freigeschaltet, braucht es einen neuen Aufkleber. */
-async function aufkleberLaden(link, name) {
-  if (typeof globalThis.qrcode !== "function") {
-    await new Promise((ok, fehl) => {
-      const sc = document.createElement("script");
-      sc.src = "./js/qrcode.js?v=1797559416"; sc.onload = ok; sc.onerror = fehl;
-      document.head.appendChild(sc);
-    });
-  }
-  const q = globalThis.qrcode(0, "M");
-  q.addData(link); q.make();
-  const n = q.getModuleCount();
-  const mm = 600 / 25.4, W = Math.round(30 * mm);
-  const c = document.createElement("canvas"); c.width = c.height = W;
-  const g = c.getContext("2d");
-  await document.fonts?.ready;
-  g.fillStyle = "#fff"; g.fillRect(0, 0, W, W);
-  g.fillStyle = "#126E43"; g.fillRect(0, 0, W, Math.round(1.2 * mm));
-  g.fillStyle = "#101A15"; g.textAlign = "center"; g.textBaseline = "alphabetic";
-  g.font = `600 ${Math.round(3.6 * mm)}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-  g.fillText("Tablet", W / 2, 4.7 * mm);
-  g.font = `500 ${Math.round(2.4 * mm)}px Barlow, Arial, sans-serif`;
-  g.fillText("Anmeldung", W / 2, 7.1 * mm);
-  /* Rund um den Code bleibt genug weißer Rand, damit Handys ihn sicher erkennen. */
-  const seite = 18.5 * mm, zelle = seite / n, x0 = (W - seite) / 2, y0 = 8.0 * mm;
-  g.fillStyle = "#101A15";
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    if (q.isDark(y, x)) g.fillRect(Math.floor(x0 + x * zelle), Math.floor(y0 + y * zelle), Math.ceil(zelle), Math.ceil(zelle));
-  }
-  const url = c.toDataURL("image/png");
-  const a = document.createElement("a");
-  a.href = url; a.download = `Tablet-Anmeldung ${String(name || "Tablet").replace(/[^\p{L}\p{N} _-]/gu, "")}.png`;
-  document.body.appendChild(a); a.click(); a.remove();
-}
-
+const SYM = {
+  stift: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></svg>',
+  raus: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" /><path d="M9 12h12l-3 -3" /><path d="M18 15l3 -3" /></svg>',
+};
 function tabletsZeichnen() {
   const uids = Object.keys(tabletsStand).sort((x, y) => (tabletsStand[x]?.seit ?? 0) - (tabletsStand[y]?.seit ?? 0));
   $("tablets-leer").hidden = uids.length > 0;
   $("tablets-alle").hidden = uids.length === 0;
   const basis = new URL("Anmelden.html", location.href).href;
-  $("tablets-liste").innerHTML = uids.map((u, i) => {
+  $("tablets-liste").innerHTML = uids.map((u) => {
+    const t = tabletsStand[u] ?? {};
     const link = `${basis}?t=${encodeURIComponent(u)}`;
-    return `<div class="sz" style="flex-wrap:wrap">
-      <span><b>${esc(tabletsStand[u]?.name ?? "Tablet")}</b> · seit ${esc(zeitText(tabletsStand[u]?.seit))}</span>
-      <span class="wann">…${esc(u.slice(-4))}</span>
-      <button class="knopf klein" type="button" data-tablet-name="${esc(u)}">Umbenennen</button>
-      <button class="knopf klein" type="button" data-tablet-link="${esc(link)}">Link kopieren</button>
-      <button class="knopf klein" type="button" data-tablet-aufkleber="${esc(link)}" data-name="${esc(tabletsStand[u]?.name ?? "Tablet")}">QR-Aufkleber</button>
-      <button class="knopf klein" type="button" data-tablet-befehl="neuladen" data-tablet="${esc(u)}">Seite neu laden</button>
-      <button class="knopf klein" type="button" data-tablet-befehl="kiosk" data-tablet="${esc(u)}">Kiosk-Modus verlassen</button>
-      <button class="knopf klein" type="button" data-tablet-ab="${esc(u)}">Abmelden</button>
-      <input type="text" readonly value="${esc(link)}" aria-label="Anmelde-Link" style="flex:1 1 100%; font-size:12px" onclick="this.select()">
+    const halle = t.halle === "esz" ? "ESZ" : t.halle === "hkh" ? "HKH" : "";
+    return `<div class="tab-karte">
+      <div class="tab-kopf">
+        <b>${esc(t.name ?? "Tablet")}</b>
+        ${halle ? `<span class="tab-halle tab-${esc(t.halle)}">${halle}</span>`
+                : `<span class="tab-halle tab-offen" title="Das Tablet meldet seine Halle, sobald es die Seite das nächste Mal lädt.">Halle offen</span>`}
+        <span class="wann">seit ${esc(zeitText(t.seit))} · …${esc(u.slice(-4))}</span>
+      </div>
+      <div class="tab-tasten">
+        <button class="knopf klein" type="button" data-tablet-befehl="blinken" data-tablet="${esc(u)}">Blinken lassen</button>
+        <button class="knopf klein" type="button" data-tablet-befehl="neuladen" data-tablet="${esc(u)}">Seite neu laden</button>
+        <button class="knopf klein" type="button" data-tablet-befehl="kiosk" data-tablet="${esc(u)}">Kiosk-Modus verlassen</button>
+        <button class="knopf klein" type="button" data-tablet-link="${esc(link)}">Link kopieren</button>
+      </div>
+      <div class="tab-tasten tab-verwalten">
+        <button class="knopf klein" type="button" data-tablet-name="${esc(u)}">${SYM.stift}Umbenennen</button>
+        <button class="knopf klein" type="button" data-tablet-ab="${esc(u)}">${SYM.raus}Abmelden</button>
+      </div>
+      <input type="text" readonly value="${esc(link)}" aria-label="Anmelde-Link" onclick="this.select()">
     </div>`;
   }).join("");
 }
@@ -531,12 +524,6 @@ $("tablets-liste").addEventListener("click", async (e) => {
     catch (err) { console.error(err); $("tablets-meldung").textContent = istRechteFehler(err) ? "Das darfst du nicht." : "Das hat nicht geklappt."; }
     return;
   }
-  const a = e.target.closest("[data-tablet-aufkleber]");
-  if (a) {
-    try { await aufkleberLaden(a.dataset.tabletAufkleber, a.dataset.name); $("tablets-meldung").textContent = "Der QR-Aufkleber ist heruntergeladen (30 × 30 mm, zum Ausdrucken)."; }
-    catch (err) { console.error(err); $("tablets-meldung").textContent = "Der Aufkleber ließ sich nicht erstellen."; }
-    return;
-  }
   const l = e.target.closest("[data-tablet-link]");
   if (l) {
     const text = l.dataset.tabletLink;
@@ -555,6 +542,8 @@ $("tablets-liste").addEventListener("click", async (e) => {
       await set(ref(db, `tabletts/${bf.dataset.tablet}/befehl`), { was, zeit: serverTimestamp() });
       $("tablets-meldung").textContent = was === "neuladen"
         ? "Das Tablet lädt die Seite in den nächsten Sekunden neu."
+        : was === "blinken"
+        ? "Das richtige Tablet blinkt jetzt 8 Sekunden lang grün."
         : "Das Tablet verlässt den Kiosk-Modus, sobald es den Befehl erhält. Dafür muss auf dem Raspberry Pi der Kiosk-Helfer eingerichtet sein.";
     } catch (err) {
       console.error(err);

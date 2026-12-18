@@ -1333,10 +1333,14 @@
         "name": {
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
         },
+        "halle": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && (newData.val() === 'hkh' || newData.val() === 'esz')"
+        },
         "befehl": {
           ".validate": "newData.hasChildren(['was', 'zeit'])",
           "was": {
-            ".validate": "newData.isString() && (newData.val() === 'neuladen' || newData.val() === 'kiosk')"
+            ".validate": "newData.isString() && (newData.val() === 'neuladen' || newData.val() === 'kiosk' || newData.val() === 'blinken')"
           },
           "zeit": {
             ".validate": "newData.isNumber()"
