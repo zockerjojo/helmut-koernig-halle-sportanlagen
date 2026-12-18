@@ -16,8 +16,8 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
 <link rel="modulepreload" href="./js/config.js">
-<link rel="modulepreload" href="./js/zugang.js?v=1797560618">
-<link rel="modulepreload" href="./js/leiste.js?v=1797560618">
+<link rel="modulepreload" href="./js/zugang.js?v=1797581650">
+<link rel="modulepreload" href="./js/leiste.js?v=1797581650">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -227,7 +227,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
 
 <header class="kopf">
   <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797560618" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797581650" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
 </header>
@@ -432,8 +432,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./js/config.js";
-import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1797560618";
-import { leisteStarten } from "./js/leiste.js?v=1797560618";
+import { sitzung, anmelden as zugangAnmelden, abmelden, darf } from "./js/zugang.js?v=1797581650";
+import { leisteStarten } from "./js/leiste.js?v=1797581650";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -569,10 +569,10 @@ async function starten() {
   if (KUNDE) return kundeStarten();
   let s = null;
   try { s = await sitzung(); } catch (err) { console.error(err); }
-  if (!s && /^\/Tablett?(\/|$)/.test(location.pathname)) { setTimeout(() => location.reload(), 5000); return; }   /* Tablet: kein Code, gleich noch einmal */
+  if (!s && /^\/(?:(?:HKH|ESZ)\/)?Tablett?(\/|$)/i.test(location.pathname)) { setTimeout(() => location.reload(), 5000); return; }   /* Tablet: kein Code, gleich noch einmal */
   if (!s) { zeigeBereich(false); return; }
   /* Am Tablet sieht jeder den Seminarraum. Ohne Recht nur ansehen. */
-  const amTablett = s.tablett || /^\/Tablett?(\/|$)/.test(location.pathname);
+  const amTablett = s.tablett || /^\/(?:(?:HKH|ESZ)\/)?Tablett?(\/|$)/i.test(location.pathname);
   if (!darf(s, "seminarraum") && !amTablett) {
     zeigeBereich(false);
     $("anmeldung-fehler").textContent = "Dieser Zugang darf den Seminarraum nicht planen.";
@@ -1636,7 +1636,7 @@ $("formular").addEventListener("submit", async (e) => {
 async function zugangAbgelaufen(err) {
   if (!istRechteFehler(err)) return false;
   /* Am Tablet nie nach einem Code fragen: dort gilt immer mindestens „nur ansehen“. Kurz warten und neu laden. */
-  if (/^\/Tablett?(\/|$)/.test(location.pathname)) {
+  if (/^\/(?:(?:HKH|ESZ)\/)?Tablett?(\/|$)/i.test(location.pathname)) {
     $("stand").textContent = "Gerade keine Verbindung. Die Seite lädt gleich neu …";
     setTimeout(() => location.reload(), 8000);
     return true;

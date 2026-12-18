@@ -232,7 +232,7 @@ export function feierSpielen(roh) {
 
   /* Am Tablet (Raspberry Pi) immer die ruhige Fassung: nur der Schriftzug blendet ein, ohne Konfetti und Feuerwerk.
      Die vollen Effekte ruckeln dort zu stark. */
-  const amTablett = /^\/Tablett?(\/|$)/.test(location.pathname) || globalThis.HKH_TABLETT === true;
+  const amTablett = /^\/(?:(?:HKH|ESZ)\/)?Tablett?(\/|$)/i.test(location.pathname) || globalThis.HKH_TABLETT === true;
   const wenigBewegung = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ruhig = amTablett || wenigBewegung;
   const strahlen = amTablett && !wenigBewegung;

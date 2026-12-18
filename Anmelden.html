@@ -54,7 +54,7 @@ input{width:100%; font:inherit; font-size:18px; padding:12px 14px; border-radius
 <body>
 <main class="wrap">
   <header class="kopf">
-    <img src="./bilder/logo.png?v=1797560618" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797581650" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </header>
 
@@ -101,7 +101,7 @@ input{width:100%; font:inherit; font-size:18px; padding:12px 14px; border-radius
   </section>
 </main>
 <script type="module">
-import { sitzung, handyZuruecksetzen, istTablettGeraet, anmelden, anmeldeFehler, auth, db, ref, get, set } from "./js/zugang.js?v=1797560618";
+import { sitzung, handyZuruecksetzen, istTablettGeraet, anmelden, anmeldeFehler, auth, db, ref, get, set } from "./js/zugang.js?v=1797581650";
 
 const $ = (id) => document.getElementById(id);
 const zeige = (welche) => {
@@ -116,11 +116,19 @@ const gueltig = /^[A-Za-z0-9_-]{20,40}$/.test(tablett);
 /* Ein NFC-Sticker öffnet die Seite manchmal zweimal (zwei Tabs). Der zweite Versuch würde abgelehnt, weil das Tablet die
    Anfrage nach der ersten Anmeldung schon zurückgenommen hat. Darum merken sich beide Tabs, ob schon einer dran ist. */
 const MERKER = "hkh-anmeldung-" + tablett;
-const merkerLesen = () => { try { const m = JSON.parse(localStorage.getItem(MERKER) || "null"); return m && Date.now() - m.t < 10000 ? m : null; } catch (e) { return null; } };
+/* Ein Erfolg gilt 15 Sekunden: so lange zeigt ein zweiter Versuch kein „schon jemand angemeldet“ mehr. */
+const merkerLesen = () => { try { const m = JSON.parse(localStorage.getItem(MERKER) || "null"); return m && Date.now() - m.t < (m.s === "ok" ? 15000 : 10000) ? m : null; } catch (e) { return null; } };
 const merkerSetzen = (st) => { try { localStorage.setItem(MERKER, JSON.stringify({ t: Date.now(), s: st })); } catch (e) {} };
 const merkerWeg = () => { try { localStorage.removeItem(MERKER); } catch (e) {} };
-async function uebertragen(si) {
+/* Zwei Tabs dürfen nicht gleichzeitig anmelden: der zweite wartet, bis der erste fertig ist, und sieht dann dessen Ergebnis. */
+function uebertragen(si) {
   zeige("laden");
+  if (navigator.locks?.request) return navigator.locks.request(MERKER, () => uebertragenJetzt(si)).catch(() => uebertragenJetzt(si));
+  return uebertragenJetzt(si);
+}
+let geschafft = false;
+async function uebertragenJetzt(si) {
+  if (geschafft || merkerLesen()?.s === "ok") { $("wer").textContent = si.name; zeige("fertig"); return; }
   const anderer = merkerLesen();
   if (anderer) {
     /* Ein anderer Tab dieses Handys meldet gerade an oder hat es schon getan: dessen Ergebnis abwarten. */
@@ -138,6 +146,7 @@ async function uebertragen(si) {
     const g = (await get(ref(db, `geraete/${uid}`))).val();
     if (!g?.benutzer) throw Object.assign(new Error("keine Person"), { code: "app/keine-person" });
     await set(ref(db, `geraete/${tablett}`), { benutzer: g.benutzer, code: g.code, seit: g.seit });
+    geschafft = true;
     merkerSetzen("ok");
     $("wer").textContent = si.name;
     zeige("fertig");
@@ -145,6 +154,8 @@ async function uebertragen(si) {
     setTimeout(() => { try { window.close(); } catch (e) {} }, 1800);
   } catch (err) {
     console.error(err);
+    /* Hat es inzwischen ein anderer Tab geschafft, ist alles gut: dann keine Fehlermeldung. */
+    if (merkerLesen()?.s === "ok") { $("wer").textContent = si.name; zeige("fertig"); return; }
     merkerWeg();
     let code = err?.code || err?.message || "unbekannt";
     /* Ein Handy, das selbst als Tablet freigeschaltet ist, darf keine Anmeldung für ein anderes eintragen. */

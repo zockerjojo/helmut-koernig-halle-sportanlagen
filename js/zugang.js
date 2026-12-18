@@ -10,7 +10,7 @@
 // wirklich zu dieser Kennung gehört. Das entscheidet die Datenbank, nicht diese
 // Datei.
 import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { HALLEN_KURZ } from "./halle.js?v=1797560618";
+import { HALLEN_KURZ } from "./halle.js?v=1797581650";
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./config.js";
@@ -127,7 +127,7 @@ function ersterNutzer() {
 
 /* Pausenraum-Tablet: Seiten unter /Tablet/ laufen ohne Code und nur zum Ansehen.
    Ein Admin schaltet das Tablett einmal frei, dann steht es unter "tabletts". */
-export const TABLETT = /^\/Tablett?(\/|$)/.test(location.pathname) || globalThis.HKH_TABLETT === true;
+export const TABLETT = /^\/(?:(?:HKH|ESZ)\/)?Tablett?(\/|$)/i.test(location.pathname) || globalThis.HKH_TABLETT === true;
 const NUR_ANSEHEN = { reinigung: true, arbeitsplan: true, veranstaltung: true, seminarraum: true, dienstplan: true, reinigung_tun: {}, sportanlagen_tun: {}, arbeitsplan_tun: {}, veranstaltung_tun: {}, dienstplan_tun: {}, arbeitszeit_tun: {} };
 async function tablettSitzung(user) {
   let t = null;
@@ -384,7 +384,7 @@ export async function adminWechseln(an) {
 
 /* ---- Personen-Auswahl nach Halle ----
    Für jede Halle ein eigenes Aufklappmenü „Für wen wird eingetragen?“: links HKH, rechts ESZ. */
-export { HALLEN_KURZ as HALLEN } from "./halle.js?v=1797560618";
+export { HALLEN_KURZ as HALLEN } from "./halle.js?v=1797581650";
 const HALLEN = HALLEN_KURZ;
 /* namen: { bid: { name, farbe, halle?, reihe? } }. Gibt [{ halle, titel, leute: [{ bid, name, farbe }] }] zurück,
    leere Gruppen fallen weg. nurHalle: nur diese Halle; immer: bids, die auf jeden Fall drinbleiben. */
