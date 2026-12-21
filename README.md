@@ -20,7 +20,7 @@ Eine Webseite für die Helmut-Körnig-Halle in Dortmund mit drei Bereichen.
 
 - Statische Seiten ohne Build, veröffentlicht mit GitHub Pages aus dem Zweig `main`.
 - Daten: Firebase Realtime Database im Projekt „helmut-koernig-halle-sport“ (Projekt-ID `koernig-halle-sportanlagen`), Standort Belgien (europe-west1).
-- Anmeldung: Firebase Authentication, anonym. Das Gerät schreibt den eingegebenen Code nach `admins/<Gerät>`. Die Datenbank nimmt den Eintrag nur an, wenn der Code stimmt.
+- Anmeldung: Firebase Authentication, anonym. Das Gerät schreibt den eingegebenen Code nach `geraete/<Gerät>`. Die Datenbank nimmt den Eintrag nur an, wenn der Code stimmt.
 - `js/config.js`: Verbindungsdaten zu Firebase. Diese Werte sind nicht geheim.
 - `js/zugang.js`: Anmeldung, gemeinsam für alle Seiten.
 - `database.rules.json`: Regeln der Datenbank. Sie müssen in der Firebase-Konsole unter Realtime Database → Regeln veröffentlicht sein.
@@ -30,5 +30,5 @@ Eine Webseite für die Helmut-Körnig-Halle in Dortmund mit drei Bereichen.
 
 - `matten/<schlüssel>`: `name`, `sub`, `art` (`anlage` oder `tribuene`), `status`, `aus`, `ein`, `reihenfolge`, `geaendert`. Öffentlich lesbar, schreiben nur für freigeschaltete Geräte.
 - `putzplan/lanes`, `putzplan/notes`, `putzplan/free`: Einträge des Reinigungsplans. Lesen und schreiben nur für freigeschaltete Geräte.
-- `admins/<Gerät>`: freigeschaltete Geräte.
+- `geraete/<Gerät>`: angemeldete Geräte.
 - `zugang/code`: der Zugangscode. Für Besucher weder lesbar noch schreibbar.
