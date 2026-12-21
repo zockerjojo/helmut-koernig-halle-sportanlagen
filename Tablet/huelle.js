@@ -50,8 +50,8 @@
     /* Am Tablet keine Bilder oder Dateien anhängen oder öffnen */
     "html.tg #f-anhang-neu, html.tg input[type=file] { display:none !important }",
     "html.tg [data-datei] { pointer-events:none !important; opacity:.6 }",
-    /* Ohne Anmeldung (nur ansehen) braucht es die Knöpfe oben rechts nicht */
-    "html.tablett .wrap:has(#listen-tafel) > .kopf { display:none !important }",
+    /* Ohne Anmeldung (nur ansehen) braucht es die Knöpfe oben rechts nicht, außer „Veranstaltungen“ zum Ansehen */
+    "html.tablett .wrap:has(#listen-tafel) > .kopf .kopf-knoepfe > :not(#vorlagen-knopf) { display:none !important }",
   ].join("\n");
   (document.head || document.documentElement).appendChild(lay);
 

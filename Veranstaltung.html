@@ -70,6 +70,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, textarea:focus-visib
 h1{margin:0; font-family:var(--display); font-weight:600; font-size:calc(clamp(32px, 8vw, 44px) + var(--schrift-plus,0px)); line-height:1; text-wrap:balance}
 h2{margin:0; font-family:var(--display); font-weight:600; font-size:calc(26px + var(--schrift-plus,0px)); line-height:1.05; text-wrap:balance; overflow-wrap:anywhere}
 .va-kopf{display:flex; flex-direction:column; gap:4px}
+.va-kopf #vs-zurueck{align-self:flex-start; margin-top:6px; font-family:inherit}
 .va-label{font-size:.5em; font-weight:500; letter-spacing:.02em; color:var(--ink-2)}
 .va-name{overflow-wrap:anywhere}
 .still{display:none !important}
@@ -342,7 +343,7 @@ html.tablett #alle-zeigen{display:none !important}
 </section>
 
 <section id="panel" class="stapel" hidden style="padding-top:16px">
-  <h1 class="va-kopf"><span class="va-label">Veranstaltung:</span><span class="va-name" id="va-name">Noch keine Veranstaltung</span></h1>
+  <h1 class="va-kopf"><span class="va-label">Veranstaltung:</span><span class="va-name" id="va-name">Noch keine Veranstaltung</span><button class="knopf klein" id="vs-zurueck" type="button" hidden>Zurück zur aktuellen Veranstaltung</button></h1>
   <p class="muted" id="live-text"></p>
 
 
@@ -2530,8 +2531,10 @@ function vlAktiv() {
 }
 function vaNameZeigen() {
   const a = vlAktiv();
-  const keine = !a && !!VL.keine;
-  $("va-name").textContent = a ? a.name : keine ? "Zur Zeit keine Veranstaltung" : "Noch keine Veranstaltung";
+  const keine = !VS.id && !a && !!VL.keine;
+  $("va-name").textContent = VS.id ? VS.name : a ? a.name : keine ? "Zur Zeit keine Veranstaltung" : "Noch keine Veranstaltung";
+  document.querySelector("#panel .va-label").textContent = VS.id ? "Ansicht:" : "Veranstaltung:";
+  $("vs-zurueck").hidden = !VS.id;
   $("panel").classList.toggle("keine", keine);
   document.body.classList.toggle("va-keine", keine);
   const kd = darfV("vorlageLaden");
@@ -2541,6 +2544,7 @@ function vaNameZeigen() {
 }
 /* Symbole der Knöpfe je Veranstaltung */
 const VL_SYM = {
+  ansehen: '<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />',
   umbenennen: '<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" />',
   speichern: '<path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" /><path d="M12 14m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M14 4l0 4l-6 0l0 -4" />',
   laden: '<path d="M5 19l2.757 -7.351a1 1 0 0 1 .936 -.649h12.307a1 1 0 0 1 .986 1.164l-.996 5.211a2 2 0 0 1 -1.964 1.625h-14.026a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v2" />',
@@ -2564,6 +2568,7 @@ function vlZeichnen() {
     const v = VL.liste[id];
     const offen = akt && akt.id === id;
     const k = [];
+    if (NUR_ANSICHT()) k.push(vlSymKnopf("ansehen", id, offen ? "Aktuelle Veranstaltung ansehen" : "Ansehen", VS.id ? VS.id === id : offen));
     if (offen && darfV("vorlageBearbeiten")) k.push(vlSymKnopf("speichern", id, "Speichern", true));
     if (darfV("vorlageBearbeiten")) k.push(vlSymKnopf("umbenennen", id, "Umbenennen", false));
     if (darfV("vorlageLaden")) k.push(vlSymKnopf("laden", id, "Laden", false));
@@ -2722,6 +2727,7 @@ function vlAutoPlanen() {
 }
 async function vlAutoJetzt() {
   clearTimeout(VLAUTO.zeit);
+  if (VS.id) return;
   if (VLAUTO.laeuft) await VLAUTO.laeuft;
   const a = vlAktiv(), v = a && VL.liste[a.id];
   if (!v || !darfV("vorlageBearbeiten")) return;
@@ -2754,6 +2760,7 @@ $("vl-liste").addEventListener("click", async (ev) => {
   const id = k.dataset.id, v = VL.liste[id];
   if (!v) return;
   const was = k.dataset.vl;
+  if (was === "ansehen" && NUR_ANSICHT()) { vorschau(id); return; }
   if (was === "umbenennen" && darfV("vorlageBearbeiten")) {
     VL.umbenennen = id; VL.umbenennenWert = v.name || ""; VL.umbenennenNeu = true;
     vlMeldung(""); vlZeichnen();
@@ -2793,22 +2800,8 @@ function starteSync() {
   syncLaeuft = true;
   vlStarten();
   onValue(ref(db, `${BASIS}/eintraege`), (snap) => {
-    S.roh = snap.val() ?? {};
-    vlAutoPlanen();
-    S.eintraege = sauber(S.roh);
-    zeilenUmstellen();
-    $("live-text").textContent = "";
-    if (S.gewaehlt && !S.eintraege[S.gewaehlt]) {
-      S.gewaehlt = null;
-      if (S.tafel === "detail") { tafelZeigen("aus"); hinweisSetzen("Der Eintrag wurde inzwischen gelöscht."); }
-    } else if (S.gewaehlt && S.tafel === "detail") {
-      waehle(S.gewaehlt);
-    }
-    ansichtSetzen();
-    zeichnePlan();
-    alleZeichnen();
-    eintraegeDa = true;
-    aufraeumenStarten();
+    VS.live = snap.val() ?? {};
+    if (!VS.id) rohAnwenden(VS.live);
   }, datenFehler);
   onValue(ref(db, `${BASIS}/geloescht`), (snap) => {
     S.geloeschtRoh = snap.val() ?? {};
@@ -2822,6 +2815,56 @@ function starteSync() {
     verlaufZeichnen();
   }, datenFehler);
 }
+function rohAnwenden(roh) {
+    S.roh = roh;
+    if (!VS.id) vlAutoPlanen();
+    S.eintraege = sauber(S.roh);
+    if (!VS.id) zeilenUmstellen();
+    $("live-text").textContent = "";
+    if (S.gewaehlt && !S.eintraege[S.gewaehlt]) {
+      S.gewaehlt = null;
+      if (S.tafel === "detail") { tafelZeigen("aus"); hinweisSetzen("Der Eintrag wurde inzwischen gelöscht."); }
+    } else if (S.gewaehlt && S.tafel === "detail") {
+      waehle(S.gewaehlt);
+    }
+    ansichtSetzen();
+    zeichnePlan();
+    alleZeichnen();
+    if (VS.id) return;
+    eintraegeDa = true;
+    aufraeumenStarten();
+}
+
+/* ---- Tablet ohne Anmeldung: eine gespeicherte Veranstaltung nur ansehen ----
+   Die Ansicht gilt nur auf diesem Tablet. In der Datenbank ändert sich nichts, die geöffnete
+   Veranstaltung bleibt für alle gleich. Nach 10 Minuten ohne Berührung geht es von selbst zurück. */
+const NUR_ANSICHT = () => window.HKH_ALS_TABLETT === true;
+const VS = { id: null, name: "", live: {}, zeit: null };
+function vorschauUhr() { clearTimeout(VS.zeit); VS.zeit = setTimeout(vorschauEnde, 10 * 60 * 1000); }
+function vorschau(id) {
+  const v = VL.liste[id];
+  if (!v) return;
+  if (VL.aktiv?.id === id) { vorschauEnde(); vlTafelZu(); return; }
+  let daten;
+  try { daten = JSON.parse(v.daten); } catch (err) { vlMeldung("Diese Veranstaltung ist beschädigt."); return; }
+  VS.id = id; VS.name = v.name || "";
+  S.gewaehlt = null; tafelZeigen("aus");
+  rohAnwenden(daten && typeof daten === "object" ? daten : {});
+  vlZeichnen();
+  vorschauUhr();
+  vlTafelZu();
+}
+function vorschauEnde() {
+  if (!VS.id) return;
+  VS.id = null; VS.name = "";
+  clearTimeout(VS.zeit);
+  S.gewaehlt = null; tafelZeigen("aus");
+  rohAnwenden(VS.live);
+  vlZeichnen();
+}
+function vlTafelZu() { $("vorlagen-tafel").hidden = true; $("vorlagen-knopf").setAttribute("aria-pressed", "false"); }
+$("vs-zurueck").addEventListener("click", vorschauEnde);
+document.addEventListener("pointerdown", () => { if (VS.id) vorschauUhr(); }, true);
 
 /* Beim Öffnen steht die Karte auf dem ganzen Plan. */
 requestAnimationFrame(() => { ansichtSetzen(); zeichnePlan(); });
