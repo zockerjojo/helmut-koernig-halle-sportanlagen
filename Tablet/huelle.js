@@ -21,8 +21,8 @@
     "html.tg body:has(#listen-tafel) { overflow:hidden; padding:0 !important }",
     "html.tg .wrap:has(#listen-tafel) { max-width:none !important; padding:12px !important }",
     "html.tg #live-text { display:none !important }",
-    P + ":not([hidden]) { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(360px,27%); --r3:minmax(0,1.25fr); --r4:minmax(0,1fr); --rf:minmax(0,0fr);"
-      + " grid-template-rows:auto auto auto auto auto var(--r3) var(--r4) auto auto var(--rf); column-gap:12px; row-gap:0; height:calc(100vh - 24px - var(--hkh-tastatur, 0px)); padding-top:0 !important; margin:0 !important }",
+    P + ":not([hidden]) { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(360px,27%); --r3:auto; --r4:auto; --r5:auto; --r6:auto; --rf:minmax(0,1fr);"
+      + " grid-template-rows:auto auto auto auto auto var(--r3) var(--r4) var(--r5) var(--r6) var(--rf); column-gap:12px; row-gap:0; height:calc(100vh - 24px - var(--hkh-tastatur, 0px)); padding-top:0 !important; margin:0 !important }",
     P + " > * { margin:0 !important }",
     /* Knöpfe oben rechts (Übersetzen, Verlauf, Filter): etwas kleiner und in der Höhe der Überschrift, damit sie nichts darunter überdecken */
     "html.tg .wrap:has(#listen-tafel) > header.kopf { top:12px !important; right:12px !important }",
@@ -39,12 +39,14 @@
     P + " > #listen-tafel { grid-column:2; grid-row:6; max-height:none !important; height:100%; overflow:auto !important; margin-bottom:10px !important }",
     P + " > #erledigt-tafel { grid-column:2; grid-row:7; max-height:none !important; height:100%; overflow:auto !important; position:static !important; margin-bottom:10px !important }",
     /* Zukünftige Aufgaben zwischen erledigten und gelöschten */
-    P + " > #zukunft-tafel { grid-column:2; grid-row:8; max-height:22vh !important; overflow:auto !important; position:static !important; margin-bottom:10px !important }",
-    P + " > #geloescht-tafel { grid-column:2; grid-row:9; max-height:22vh !important; overflow:auto !important; position:static !important }",
-    /* Zugeklappte Kästchen brauchen nur ihre Kopfzeile, den Rest nehmen die offenen */
-    "html.tg #panel:has(#erledigt-tafel.zu) { --r3:minmax(0,1fr); --r4:auto }",
-    "html.tg #panel:has(#listen-tafel.zu) { --r3:auto; --r4:minmax(0,1fr) }",
-    "html.tg #panel:has(#listen-tafel.zu):has(#erledigt-tafel.zu) { --r3:auto; --r4:auto; --rf:minmax(0,1fr) }",
+    P + " > #zukunft-tafel { grid-column:2; grid-row:8; max-height:none !important; height:100%; overflow:auto !important; position:static !important; margin-bottom:10px !important }",
+    P + " > #geloescht-tafel { grid-column:2; grid-row:9; max-height:none !important; height:100%; overflow:auto !important; position:static !important }",
+    /* Zugeklappte Kästchen brauchen nur ihre Kopfzeile. Jedes aufgeklappte nimmt den Platz bis nach unten,
+       mehrere aufgeklappte teilen ihn sich. Ist keins offen, bleibt der Rest unten leer. */
+    P + ":has(> #listen-tafel:not(.zu)) { --r3:minmax(0,1.25fr); --rf:0px }",
+    P + ":has(> #erledigt-tafel:not(.zu)) { --r4:minmax(0,1fr); --rf:0px }",
+    P + ":has(> #zukunft-tafel:not(.zu)) { --r5:minmax(0,1fr); --rf:0px }",
+    P + ":has(> #geloescht-tafel:not(.zu)) { --r6:minmax(0,1fr); --rf:0px }",
     /* Am Tablet keine Bilder oder Dateien anhängen oder öffnen */
     "html.tg #f-anhang-neu, html.tg input[type=file] { display:none !important }",
     "html.tg [data-datei] { pointer-events:none !important; opacity:.6 }",
