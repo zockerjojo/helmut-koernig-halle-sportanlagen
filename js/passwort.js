@@ -4,13 +4,20 @@
    das Startpasswort zurücksetzen, dann muss beim nächsten Anmelden wieder ein neues her.
 
    Damit zwei Leute nie dasselbe Passwort haben (die Anmeldung sucht nur nach dem Passwort),
-   gibt es unter passwoerter/<Prüfsumme> einen Eintrag pro vergebenem Passwort. */
-import { db, ref, get, update, anmelden, abmelden } from "./zugang.js?v=1797610758";
+   gibt es unter passwoerter/<Prüfwert> einen Eintrag pro vergebenem Passwort. Der Prüfwert kommt aus
+   pruefwert in zugang.js; das Passwort selbst wird nirgends gespeichert. */
+import { db, ref, get, update, anmelden, abmelden, pruefwert } from "./zugang.js?v=1797610758";
+export { pruefwert };
 
-export async function pruefsumme(code) {
-  const daten = new TextEncoder().encode(String(code).trim().toLowerCase());
-  const h = await crypto.subtle.digest("SHA-256", daten);
-  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+/* Ein neues Startpasswort aus 8 Ziffern, das es unter den vorhandenen noch nicht gibt. */
+export async function neuesStartpasswort(benutzer = {}) {
+  const belegt = new Set(Object.values(benutzer).flatMap((b) => [b?.code, b?.startcode]).filter(Boolean));
+  for (;;) {
+    let x;
+    do { x = crypto.getRandomValues(new Uint32Array(1))[0]; } while (x >= 4200000000);
+    const code = String(x % 100000000).padStart(8, "0");
+    if (!belegt.has(await pruefwert(code))) return code;
+  }
 }
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -52,11 +59,11 @@ export function passwortPflicht(sitz, { tablett = false } = {}) {
       <h2 id="hkh-pw-titel" tabindex="-1">Eigenes Passwort festlegen</h2>
       <p>Hallo ${esc(sitz.name)}, du bist mit deinem Startpasswort angemeldet. Lege jetzt dein eigenes Passwort fest. Danach meldest du dich nur noch damit an.</p>
       <label class="hkh-pw-feld">Neues Passwort
-        <span class="hkh-pw-eingabe"><input id="hkh-pw-1" type="password" minlength="6" maxlength="60" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <span class="hkh-pw-eingabe"><input id="hkh-pw-1" type="password" minlength="8" maxlength="60" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
         <button class="hkh-pw-auge" type="button" data-auge aria-pressed="false" aria-label="Passwort anzeigen" title="Passwort anzeigen">${AUGE}</button></span>
       </label>
       <label class="hkh-pw-feld">Passwort wiederholen
-        <span class="hkh-pw-eingabe"><input id="hkh-pw-2" type="password" minlength="6" maxlength="60" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" required></span>
+        <span class="hkh-pw-eingabe"><input id="hkh-pw-2" type="password" minlength="8" maxlength="60" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" required></span>
       </label>
       <p class="hkh-pw-fehler" id="hkh-pw-fehler" role="alert"></p>
       <div class="hkh-pw-knoepfe">
@@ -81,23 +88,24 @@ export function passwortPflicht(sitz, { tablett = false } = {}) {
     e.preventDefault();
     const neu = $("hkh-pw-1").value.trim(), wdh = $("hkh-pw-2").value.trim();
     const fehler = (t) => { $("hkh-pw-fehler").textContent = t; };
-    if (neu.length < 6) return fehler("Das Passwort braucht mindestens 6 Zeichen.");
+    if (neu.length < 8) return fehler("Das Passwort braucht mindestens 8 Zeichen.");
     if (neu !== wdh) return fehler("Die beiden Passwörter sind nicht gleich.");
     $("hkh-pw-los").disabled = true;
     fehler("");
     try {
       const b = (await get(ref(db, `benutzer/${sitz.bid}`))).val() ?? {};
       const alt = String(b.code || ""), start = String(b.startcode || "");
-      if (neu.toLowerCase() === start.toLowerCase() || neu.toLowerCase() === alt.toLowerCase()) {
+      const neuPruef = await pruefwert(neu);
+      if (neuPruef === start || neuPruef === alt) {
         $("hkh-pw-los").disabled = false;
         return fehler("Bitte ein anderes Passwort als das Startpasswort nehmen.");
       }
       const werte = {
-        [`benutzer/${sitz.bid}/code`]: neu,
+        [`benutzer/${sitz.bid}/code`]: neuPruef,
         [`benutzer/${sitz.bid}/neu`]: null,
-        [`passwoerter/${await pruefsumme(neu)}`]: sitz.bid,
+        [`passwoerter/${neuPruef}`]: sitz.bid,
       };
-      if (alt && alt.toLowerCase() !== start.toLowerCase()) werte[`passwoerter/${await pruefsumme(alt)}`] = null;
+      if (alt && alt !== start) werte[`passwoerter/${alt}`] = null;
       await update(ref(db), werte);
     } catch (err) {
       console.error(err);

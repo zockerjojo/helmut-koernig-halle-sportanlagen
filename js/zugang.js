@@ -267,6 +267,17 @@ export function darfAufgabe(s, was, eigen, gemeinsam = false, bereich = "arbeits
   return t[schl + (eigen ? "Eigene" : "Fremde")] === true;
 }
 
+/* Prüfwert eines Passworts. Gespeichert und gesendet wird nur dieser Wert, nie das Passwort selbst.
+   PBKDF2 mit SHA-256, festem Salz und 600.000 Durchläufen. Groß- und Kleinschreibung sowie Leerzeichen
+   am Rand zählen nicht. Die Umstellung in der Cloud Shell rechnet genauso (wartung/umstellung-passwoerter.cjs). */
+export const PW_SALZ = "HKH-Passwort-v1";
+export const PW_RUNDEN = 600000;
+export async function pruefwert(code) {
+  const schluessel = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(code).trim().toLowerCase()), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(PW_SALZ), iterations: PW_RUNDEN }, schluessel, 256);
+  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 /* Meldet dieses Gerät mit dem Code an. Wirft einen Fehler, wenn der Code nicht passt. */
 export async function anmelden(code, { tablett = false } = {}) {
   // Ein Tablett behält seine Kennung, auch wenn eine Seite darin selbst anmeldet. Sonst wäre es nach
@@ -283,7 +294,8 @@ export async function anmelden(code, { tablett = false } = {}) {
     if (!istRechteFehler(err)) throw err;
   }
 
-  // Sonst die Kennungen durchprobieren. Angenommen wird höchstens eine.
+  // Sonst die Kennungen durchprobieren. Angenommen wird höchstens eine. Gesendet wird nur der Prüfwert.
+  const pw = await pruefwert(code);
   let kennungen = [];
   try {
     const snap = await get(ref(db, "kennungen"));
@@ -293,7 +305,7 @@ export async function anmelden(code, { tablett = false } = {}) {
   }
   for (const bid of kennungen) {
     try {
-      await set(ref(db, `geraete/${user.uid}`), { benutzer: bid, code, seit: jetzt });
+      await set(ref(db, `geraete/${user.uid}`), { benutzer: bid, code: pw, seit: jetzt });
       const s = await personSitzung(user);
       return { bid, istAdmin: !!s?.istAdmin };
     } catch (err) {
