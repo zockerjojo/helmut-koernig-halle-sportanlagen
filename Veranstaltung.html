@@ -413,6 +413,7 @@ html.tablett #alle-zeigen{display:none !important}
         <p class="muted" id="d-wer">—</p>
         <p class="muted d-wdh" id="d-ab" hidden></p>
         <p class="muted d-wdh" id="d-wdh" hidden></p>
+        <p class="muted d-wdh" id="d-weg" hidden>Wird nach dem Erledigen gelöscht</p>
       </div>
       <div class="zeilen-ansicht" id="d-zeilen" hidden></div>
       <div class="aktionen" style="margin-top:4px">
@@ -446,6 +447,7 @@ html.tablett #alle-zeigen{display:none !important}
           <p class="frage-text">Sollen alle ausgewählten Personen den Job als erledigt melden können?</p>
           <label class="haken-zeile"><input type="checkbox" id="f-alle-erledigen"><span>Alle Personen in diesem Job dürfen den Job als erledigt melden</span></label>
         </div>
+        <label class="haken-zeile"><input type="checkbox" id="f-loeschen-nach"><span>Nach dem Erledigen löschen</span></label>
         <div class="feld" style="gap:8px">
           <span id="f-zeilen-text">Textzeilen, Bilder und Dateien (optional)</span>
           <ul class="zeilen-liste" id="f-zeilen" aria-labelledby="f-zeilen-text"></ul>
@@ -1277,6 +1279,7 @@ function waehle(id) {
   $("d-wer").textContent = untertitelVon(e) + (nr ? ` · Prio ${nr}` : "");
   $("d-wdh").textContent = wdhText(e.wdh);
   $("d-wdh").hidden = !e.wdh;
+  $("d-weg").hidden = !(loeschtSich(e) && istOffen(e));
   $("d-ab").textContent = istZukunft(e) ? `Für später geplant: ${abText(e.ab)}` : "";
   $("d-ab").hidden = !istZukunft(e);
   const erlText = istOffen(e) ? "Als erledigt markieren" : "Wieder öffnen";
@@ -1502,6 +1505,7 @@ function formularOeffnen(id) {
   /* Neue Einträge gehen an die Person, für die gerade eingetragen wird. */
   S.personen = e ? [...e.personen] : (ALS && PERSONEN.some((p) => p.n === ALS) ? [ALS] : []);
   S.alleErl = e ? e.alleDuerfenErledigen === true : false;
+  S.loeschNach = e ? e.loeschenNachErledigt === true : false;
   S.zeilen = e ? (e.zeilen ?? []).map((z) => z.art === "anhang"
     ? { id: z.id, art: "anhang", titel: z.titel ?? "", anhang: z.anhang, name: z.name, typ: z.typ, groesse: z.groesse, status: "fertig" }
     : { id: z.id, titel: z.titel ?? "", text: z.text ?? "" }) : [];
@@ -1667,6 +1671,7 @@ $("t-formular").addEventListener("submit", async (e) => {
         [`${BASIS}/eintraege/${id}/person`]: S.personen[0] ?? null,
         [`${BASIS}/eintraege/${id}/personen`]: S.personen.length ? S.personen.join("|") : null,
         [`${BASIS}/eintraege/${id}/alleDuerfenErledigen`]: alleErledigen() ? true : null,
+        [`${BASIS}/eintraege/${id}/loeschenNachErledigt`]: S.loeschNach ? true : null,
         [`${BASIS}/eintraege/${id}/zeilen`]: zeilen,
         [`${BASIS}/eintraege/${id}/wdh`]: WDH.lesen(S.eintraege[id].wdh),
         [`${BASIS}/eintraege/${id}/ab`]: AB.lesen(),
@@ -1685,6 +1690,7 @@ $("t-formular").addEventListener("submit", async (e) => {
       const basis = { text: titel, status: "offen", ts: Date.now(), reihe: neueReihe(), ersteller };
       if (S.personen.length) { basis.person = S.personen[0]; basis.personen = S.personen.join("|"); }
       if (alleErledigen()) basis.alleDuerfenErledigen = true;
+      if (S.loeschNach) basis.loeschenNachErledigt = true;
       if (zeilen) basis.zeilen = zeilen;
       const ab = AB.lesen();
       if (ab) basis.ab = ab;
@@ -1744,8 +1750,29 @@ $("d-erledigt").addEventListener("click", async () => {
     ...verlaufPaar(wirdErledigt ? "erledigt" : "geoeffnet", titelVon(e), e.person ?? null),
   });
   if (ok) await zeitenSetzen(pfad, wirdErledigt ? { erledigtAm: Date.now() } : { erledigtAm: null, bearbeitetAm: null });
+  if (ok && wirdErledigt && loeschtSich(e)) { await nachErledigtLoeschen(id); return; }
   waehle(id);
 });
+
+/* „Nach dem Erledigen löschen“: Die erledigte Aufgabe kommt wie beim Löschen-Knopf in „Gelöschte Aufgaben“
+   (30 Tage, dann mit Bildern und Dateien endgültig weg). Aufgaben mit Wiederholung bleiben, sonst wäre die Wiederholung weg. */
+const loeschtSich = (e) => e?.loeschenNachErledigt === true && !e.wdh;
+async function nachErledigtLoeschen(id, still = false) {
+  const roh = S.roh[id];
+  if (!roh) return;
+  const jetzt = Date.now();
+  if (!S.geloescht[id]) {
+    const kopie = { ...roh, status: "erledigt", erledigtAm: roh.erledigtAm ?? jetzt, geloescht: jetzt, geloeschtVon: S.ich ?? null };
+    if (!(await gelingt(() => set(ref(db, `${BASIS}/geloescht/${id}`), kopie)))) {
+      if (!still) { waehle(id); hinweisSetzen("Erledigt. Das Löschen hat nicht geklappt, es wird beim nächsten Öffnen nachgeholt."); }
+      return;
+    }
+  }
+  const weg = await gelingt(() => set(ref(db, `${BASIS}/eintraege/${id}`), null));
+  if (still) return;
+  abwaehlen();
+  hinweisSetzen(weg ? "Erledigt und gelöscht." : "Erledigt. Das Löschen hat nicht geklappt, es wird beim nächsten Öffnen nachgeholt.");
+}
 
 $("d-loeschen").addEventListener("click", () => { $("d-rueckfrage").hidden = false; $("d-loeschen-ja").focus(); });
 $("d-loeschen-nein").addEventListener("click", () => { $("d-rueckfrage").hidden = true; $("d-loeschen").focus(); });
@@ -1790,6 +1817,9 @@ let eintraegeDa = false, geloeschtDa = false, aufgeraeumt = false;
 function aufraeumenStarten() {
   if (aufgeraeumt || !eintraegeDa || !geloeschtDa || !ICH) return;
   aufgeraeumt = true;
+  for (const [id, e] of Object.entries(S.eintraege)) {
+    if (e.status === "erledigt" && loeschtSich(e)) nachErledigtLoeschen(id, true).catch((err) => console.error(err));
+  }
   if (!darfZusatz(ICH, "veranstaltung", "loeschenFremde")) return;
   aufraeumen().catch((err) => console.error(err));
 }
@@ -1893,6 +1923,7 @@ function personenZeichnen() {
   /* Mehrere Personen: die Frage, ob alle die Aufgabe erledigen dürfen */
   $("f-frage").hidden = S.personen.length < 2;
   $("f-alle-erledigen").checked = S.alleErl;
+  $("f-loeschen-nach").checked = !!S.loeschNach;
 }
 function wahlZu() {
   document.querySelectorAll("#ich-wahl .wahl-menue").forEach((m) => { m.hidden = true; });
@@ -1929,6 +1960,9 @@ $("f-personen").addEventListener("click", (e) => {
 });
 $("f-alle-erledigen").addEventListener("change", (e) => {
   S.alleErl = e.target.checked;
+});
+$("f-loeschen-nach").addEventListener("change", (e) => {
+  S.loeschNach = e.target.checked;
 });
 
 /* ---- Verlauf anzeigen ---- */
@@ -2384,6 +2418,7 @@ function sauber(roh) {
       reihe: zahl(e.reihe),
       zeilen,
       alleDuerfenErledigen: e.alleDuerfenErledigen === true,
+      loeschenNachErledigt: e.loeschenNachErledigt === true,
       wdh: wdhLesen(e.wdh),
       ab: abLesen(e.ab),
     };

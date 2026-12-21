@@ -6,6 +6,9 @@
 const MERKER = "hkh-elmer-sprache";
 
 const WOERTER = {
+  "Nach dem Erledigen löschen": "Видалити після виконання",
+  "Wird nach dem Erledigen gelöscht": "Буде видалено після виконання",
+  "Erledigt und gelöscht.": "Виконано й видалено.",
   "+ Bild oder Datei": "+ Фото або файл",
   "+ Textzeile": "+ Рядок тексту",
   "Abbrechen": "Скасувати",
