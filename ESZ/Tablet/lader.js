@@ -16,7 +16,7 @@
        aus dem anderen Bereich (HKH): der ist hier Zuschauer, nur der Arbeitsplan gilt mit seinen eigenen Rechten. */
     var fremd = !s.tablett && !s.istAdmin && s.halle !== "esz";
     var nurAnsehen = s.tablett || (fremd && name !== "Arbeitsplan");
-    var kopf = '<base href="../../"><script>window.HKH_HALLE="esz"<\/script><script src="/Tablet/huelle.js?v=1797832624"><\/script>'
+    var kopf = '<base href="../../"><script>window.HKH_HALLE="esz"<\/script><script src="/Tablet/huelle.js?v=1797847222"><\/script>'
       + (nurAnsehen ? '<script>window.HKH_ALS_TABLETT=true<\/script><script src="/Tablet/schutz.js?v=1797832624"><\/script>' : "");
     html = html.replace(/<head>/i, "<head>" + kopf);
     /* Raspberry Pi: der Hallenplan als fertiges Bild statt als SVG mit über 13.000 Linien. Das zeichnet sich viel schneller. */
