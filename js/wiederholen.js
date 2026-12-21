@@ -7,7 +7,7 @@
 // Für später: gespeichert wird ab = Zeitpunkt. Bis dahin steht die Aufgabe unter „Zukünftige Aufgaben“
 // und nicht auf der Karte. Danach ist sie eine ganz normale offene Aufgabe.
 
-import { TAKTE, WOCHENTAGE, naechsterTag, ersterTagAb } from "./takt.js?v=1797610758";
+import { TAKTE, WOCHENTAGE, naechsterTag, ersterTagAb } from "./takt.js?v=1797832624";
 
 export { TAKTE };
 

@@ -10,7 +10,7 @@
   /* Direkt aufgerufen: in die Tablet-Hülle, damit die Adresse gleich bleibt */
   if (window.top === window) { location.replace("/Tablet/#" + name); return; }
   try {
-    var Z = await import("../js/zugang.js?v=1797610758");
+    var Z = await import("../js/zugang.js?v=1797832624");
     var s = await Z.sitzung();
     if (!s) { location.replace("/Tablet/"); return; }
     var html = await (await fetch("../" + (ELMER ? "Arbeitsplan" : name) + ".html", { cache: "no-cache" })).text();
@@ -18,9 +18,9 @@
        aus dem anderen Bereich (ESZ): der ist hier Zuschauer, nur der Arbeitsplan gilt mit seinen eigenen Rechten. */
     var fremd = !s.tablett && !s.istAdmin && s.halle === "esz";
     var nurAnsehen = !ELMER && (s.tablett || (fremd && name !== "Arbeitsplan"));
-    var kopf = '<base href="../"><script src="/Tablet/huelle.js?v=1797610758"><\/script>'
+    var kopf = '<base href="../"><script src="/Tablet/huelle.js?v=1797832624"><\/script>'
       + (ELMER ? '<script>window.HKH_ELMER=true<\/script>' : "")
-      + (nurAnsehen ? '<script>window.HKH_ALS_TABLETT=true<\/script><script src="/Tablet/schutz.js?v=1797610758"><\/script>' : "");
+      + (nurAnsehen ? '<script>window.HKH_ALS_TABLETT=true<\/script><script src="/Tablet/schutz.js?v=1797832624"><\/script>' : "");
     html = html.replace(/<head>/i, "<head>" + kopf);
     /* Raspberry Pi: der Hallenplan als fertiges Bild statt als SVG mit über 13.000 Linien. Das zeichnet sich viel schneller. */
     html = html.split("hallenplan-ebene-4.svg?v=3").join("hallenplan-ebene-4.webp?v=1");
