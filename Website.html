@@ -18,7 +18,7 @@
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
-  --accent:#17694B; --on-accent:#FFFFFF; --fehler:#B3261E; --erledigt:#6B7770; --weiss:#FFFFFF;
+  --accent:#17694B; --on-accent:#FFFFFF; --fehler:#B3261E; --erledigt:#5E6A63; --weiss:#FFFFFF;
   --display:"Barlow Condensed","Arial Narrow",sans-serif;
   --body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
@@ -196,14 +196,13 @@ details.klapp > summary::-webkit-details-marker{display:none}
 .balken-strich{display:block; height:100%; min-width:3px; border-radius:999px; background:var(--accent)}
 .balken-zahl{text-align:right; font-variant-numeric:tabular-nums}
 .rueckfrage{border:1px solid var(--fehler); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px; font-size:14px}
-/* Am PC: Besucher links, Benutzer und Formular rechts daneben, Sicherungen ganz unten */
+/* Am PC: zwei Spalten. Die Karten laufen in jeder Spalte untereinander, ohne feste Zeilen, also ohne Lücke. */
 @media (min-width:1100px){
   .wrap{max-width:1280px}
-  #panel{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:24px; row-gap:20px; align-items:start}
-  #panel > div:first-child{grid-column:1 / -1}
-  #panel > :first-child{grid-column:1 / -1}
-  /* links Besucher und Sicherungen, rechts Benutzer und das Formular */
-  #panel{grid-auto-flow:row dense}
+  #panel{display:block; columns:2; column-gap:24px}
+  #panel[hidden]{display:none}
+  #panel > *{break-inside:avoid; margin:0 0 20px}
+  #panel > :first-child{column-span:all}
   #spalte-rechts > #formular{position:sticky; top:12px; max-height:calc(100vh - 96px); overflow:auto}
 }
 /* Ab 1600 px etwas mehr Breite; die zwei Spalten bleiben */

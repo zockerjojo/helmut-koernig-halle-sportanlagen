@@ -67,7 +67,7 @@ const WOERTER = {
   "Nichts gelöscht.": "Нічого не видалено.",
   "Noch nichts archiviert. Erledigte Aufgaben kommen nach 30 Tagen hierher.": "В архіві ще нічого немає. Виконані завдання потрапляють сюди через 30 днів.",
   "Noch nichts dabei. Mit „+ Textzeile“ oder „+ Bild oder Datei“ kommt etwas dazu.": "Ще нічого не додано. Натисніть «+ Рядок тексту» або «+ Фото або файл».",
-  "Noch nichts eingetragen. Tippe oben auf „Aufgabe“ und dann auf den Plan.": "Ще нічого немає. Натисніть угорі «Додати завдання», а потім на план.",
+  "Noch nichts eingetragen. Tippe oben auf das Plus im Kreis und dann auf den Plan.": "Ще нічого немає. Натисніть угорі на «плюс» у колі, а потім на план.",
   "Noch nichts erledigt.": "Ще нічого не виконано.",
   "Näher heran": "Ближче",
   "Näher heranzoomen": "Збільшити",

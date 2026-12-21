@@ -51,6 +51,8 @@ const CSS = `
 .hkh-einst .hkh-erinn-min button[aria-pressed="true"]{background:var(--l-akzent); border-color:var(--l-akzent); color:var(--l-auf-akzent)}
 .hkh-leiste :focus-visible{outline:3px solid var(--l-akzent); outline-offset:2px}
 body.hkh-mit-leiste{padding-bottom:calc(var(--hkh-leiste-h, 62px) + 14px + env(safe-area-inset-bottom))}
+/* Wird ein Feld angesprungen (z. B. mit der Tastatur), bleibt es über der Leiste und dem Knopf sichtbar. */
+html{scroll-padding-bottom:calc(var(--hkh-leiste-h, 62px) + 14px + env(safe-area-inset-bottom))}
 /* Schmale Bildschirme: die Leiste wird zweizeilig, damit nichts abgeschnitten ist und nichts gescrollt werden muss. */
 @media (max-width:899px){
   /* zwei Ebenen: oben Name mit Farbe und Einstellungen, unten nur die Symbole */

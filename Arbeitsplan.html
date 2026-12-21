@@ -26,7 +26,7 @@
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
-  --accent:#17694B; --on-accent:#FFFFFF; --fehler:#B3261E; --erledigt:#6B7770;
+  --accent:#17694B; --on-accent:#FFFFFF; --fehler:#B3261E; --erledigt:#5E6A63;
   --plan-track:#DCE3DE; --weiss:#FFFFFF;
   --display:"Barlow Condensed","Arial Narrow",sans-serif;
   --body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -462,7 +462,7 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
       <span class="listen-knoepfe"><button class="knopf klein" id="alle-zeigen" type="button" disabled>Alle anzeigen</button><button class="knopf klein klapp-knopf" type="button" data-klapp="listen-tafel" aria-expanded="true" aria-controls="alle-liste">Einklappen</button></span>
     </div>
     <ul class="verlauf" id="alle-liste" style="max-height:none"></ul>
-    <p class="muted" id="alle-leer" hidden>Noch nichts eingetragen. Tippe oben auf „Aufgabe“ und dann auf den Plan.</p>
+    <p class="muted" id="alle-leer" hidden>Noch nichts eingetragen. Tippe oben auf das Plus im Kreis und dann auf den Plan.</p>
   </section>
   <section class="tafel zu" id="erledigt-tafel">
     <div class="listen-kopf">
@@ -1049,9 +1049,9 @@ const untertitelVon = (e) => {
   const stand = istZukunft(e) ? abText(e.ab) : e.status === "bearbeitung" ? (zeitenVon(e) || "in Bearbeitung") : "offen";
   return wer ? `${wer} · ${stand}` : (ELMER ? stand : `Für alle · ${stand}`);
 };
-const punktFarbe = (e) => (istOffen(e) ? farbeVon(e.person) : stilWert("--erledigt", "#6B7770"));
+const punktFarbe = (e) => (istOffen(e) ? farbeVon(e.person) : stilWert("--erledigt", "#5E6A63"));
 /* Die Karte bleibt immer weiß, auch im Dunkelmodus. Ihre Farben sind darum fest. Die Liste nimmt die Themenfarben. */
-const KARTE_DUNKEL = "#14201B", KARTE_ERLEDIGT = "#6B7770";
+const KARTE_DUNKEL = "#14201B", KARTE_ERLEDIGT = "#5E6A63";
 const kartenFarbe = (e) => (istOffen(e) ? (e.person ? farbeVon(e.person) : KARTE_DUNKEL) : KARTE_ERLEDIGT);
 /* Schrift im Kreis: dunkel auf hellen Farben, hell auf dunklen. */
 const kontrast = (hex) => {
@@ -2146,7 +2146,7 @@ function alleZeichnen() {
   $("alle-leer").hidden = offenSichtbar.length > 0;
   const nochNichts = !alle.length && !Object.keys(S.geloescht).length;
   $("alle-leer").textContent = nochNichts
-    ? "Noch nichts eingetragen. Tippe oben auf „Aufgabe“ und dann auf den Plan."
+    ? "Noch nichts eingetragen. Tippe oben auf das Plus im Kreis und dann auf den Plan."
     : gefiltert ? "Für diese Auswahl gibt es keine offenen Aufgaben." : "Keine offenen Aufgaben.";
   $("erledigt-leer").hidden = erledigtSichtbar.length > 0;
   $("erledigt-zahl").textContent = erledigtSichtbar.length ? `(${erledigtSichtbar.length})` : "";

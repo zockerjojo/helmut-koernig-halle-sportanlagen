@@ -561,7 +561,7 @@ function qrZeichnen(text) {
   const q = qrcode(0, "M");
   q.addData(text);
   q.make();
-  $("qr").innerHTML = q.createSvgTag({ cellSize: 7, margin: 2, alt: "QR-Code zum Anmelden am Tablett", title: "QR-Code zum Anmelden am Tablett" });
+  $("qr").innerHTML = q.createSvgTag({ cellSize: 7, margin: 2, alt: "QR-Code zum Anmelden am Tablet", title: "QR-Code zum Anmelden am Tablet" });
 }
 function tafelOeffnen() {
   if (!geraet) return;
