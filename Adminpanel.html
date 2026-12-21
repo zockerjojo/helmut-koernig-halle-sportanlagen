@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./js/zugang.js?v=1797832624">
-<link rel="modulepreload" href="./js/leiste.js?v=1797832624">
-<link rel="modulepreload" href="./js/feier.js?v=1797832624">
+<link rel="modulepreload" href="./js/zugang.js?v=1797861927">
+<link rel="modulepreload" href="./js/leiste.js?v=1797861927">
+<link rel="modulepreload" href="./js/feier.js?v=1797861927">
 <style>
 :root{
   --bg:#E9EDEA; --panel:#F7F9F7; --ink:#000; --ink-2:#000; --line:#C3CCC6;
@@ -216,7 +216,7 @@ button.stufe-name[aria-expanded="true"] .klapp-pfeil{transform:rotate(90deg)}
 .fein-zahl{font-size:13px; font-weight:500; color:var(--ink-2); white-space:nowrap}
 #f-rechte.admin-an .durch-admin{opacity:.45}
 #f-rechte.admin-an .durch-admin .auge, #f-rechte.admin-an .durch-admin .zahnrad, #f-rechte.admin-an .durch-admin .fein{display:none}
-#f-rechte.admin-an .durch-admin .stufe-name::after{content:" · hat alles durch Admin"; font-weight:400; font-size:13px}
+#f-rechte.admin-an .durch-admin .stufe-name::after{content:" · hat alles durch „Benutzer verwalten“"; font-weight:400; font-size:13px}
 
 .bereich-block + .bereich-block{border-top:1px solid var(--line); padding-top:12px}
 .kreuz input:disabled + .txt{opacity:.55}
@@ -301,7 +301,7 @@ details.klapp > summary::-webkit-details-marker{display:none}
 <div class="wrap">
   <div class="kopf">
     <a class="logo-link hkh-kopf" href="./" aria-label="Zur Startseite">
-    <img src="./bilder/logo.png?v=1797832624" alt="Dortmunder Sportstätten" width="474" height="238">
+    <img src="./bilder/logo.png?v=1797861927" alt="Dortmunder Sportstätten" width="474" height="238">
     <span class="hkh-marke"><span>Helmut-Körnig-Halle</span><span>Personal</span></span>
   </a>
     <div class="kopf-knoepfe">
@@ -443,11 +443,11 @@ details.klapp > summary::-webkit-details-marker{display:none}
 import {
   db, ref, get, set, update, onValue, remove,
   sitzung, anmelden, abmelden, anmeldeFehler, istRechteFehler, darf, BEREICHE, AP_RECHTE, ZUSATZRECHTE,
-} from "./js/zugang.js?v=1797832624";
-import { leisteStarten } from "./js/leiste.js?v=1797832624";
-import { verlaufPaar } from "./js/dienst.js?v=1797832624";
-import { pruefwert, neuesStartpasswort } from "./js/passwort.js?v=1797832624";
-import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1797832624";
+} from "./js/zugang.js?v=1797861927";
+import { leisteStarten } from "./js/leiste.js?v=1797861927";
+import { verlaufPaar } from "./js/dienst.js?v=1797861927";
+import { pruefwert, neuesStartpasswort } from "./js/passwort.js?v=1797861927";
+import { feierBereinigt, feierSpielen, FEIER_MAX_TEXTE, FEIER_MAX_ZEICHEN } from "./js/feier.js?v=1797861927";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -571,7 +571,7 @@ async function pwAbgleichen() {
 }
 
 /* ---- Hallen: HKH und ESZ haben jede ihre eigenen Benutzer ---- */
-import { HALLEN_KURZ } from "./js/halle.js?v=1797832624";
+import { HALLEN_KURZ } from "./js/halle.js?v=1797861927";
 const HALLEN_NAME = Object.fromEntries(HALLEN_KURZ);
 let fHalle = "hkh";
 const halleVon = (b) => (b?.halle === "esz" ? "esz" : "hkh");
@@ -631,7 +631,7 @@ function marken(b) {
     return `<span class="marke-klein ${an ? "an" : "aus"}">${esc(KURZ[f.id] ?? f.name)}</span>`;
   }).join("");
   return bereiche
-    + `<span class="marke-klein ${b.rechte?.bereichWechseln === true || b.rechte?.admin === true ? "an" : "aus"}">Bereich wechseln</span>`
+    + `<span class="marke-klein ${b.rechte?.bereichWechseln === true ? "an" : "aus"}">Bereich wechseln</span>`
     + `<span class="marke-klein ${zeitAn[b.bid] === true ? "an" : "aus"}">Zeiterfassung</span>`;
 }
 /* Die Rechte in der geöffneten Benutzerakte, geordnet: erst was die Person darf
@@ -664,7 +664,7 @@ function rechteAkte(b) {
     if (an) darf.push({ name, unter: f.fuerAlle ? [] : unterNamen(f, tun) });
     else nicht.push(name);
   }
-  if (r.bereichWechseln === true && r.admin !== true) darf.push({ name: "Bereich wechseln", unter: ["Kann zwischen HKH und ESZ wechseln"] });
+  if (r.bereichWechseln === true) darf.push({ name: "Bereich wechseln", unter: ["Kann zwischen HKH und ESZ wechseln"] });
   if (r.adminwechsel === true) darf.push({ name: "Admin-Wechsel", unter: ["Kann in den Einstellungen zum Admin-Account wechseln"] });
   if (zeitAn[b.bid] === true) darf.push({ name: "Zeiterfassung", unter: ["Dienst beginnen und beenden"] }); else nicht.push("Zeiterfassung");
   return `<div class="rechte-akte">
@@ -708,7 +708,6 @@ function zeichneListe() {
         ${selbst ? "" : `<p class="muted pw-stand" style="font-size:14px">${pwStand(b)}</p>`}
         ${rechteAkte(b)}
         <p class="muted" style="font-size:14px">${n === 1 ? "1 Gerät angemeldet" : n + " Geräte angemeldet"}${selbst ? " · Das bist du." : ""}</p>
-        <label class="kreuz zeit-schalter"><input type="checkbox" data-zeit="${esc(b.bid)}"${zeitAn[b.bid] === true ? " checked" : ""}><span class="txt"><strong>Arbeitszeiterfassung</strong></span></label>
         <div class="aktionen">
           <button class="knopf klein sym-knopf" type="button" data-bearbeiten="${esc(b.bid)}" title="Bearbeiten" aria-label="Bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /> <path d="M13.5 6.5l4 4" /></svg></button>
           <button class="knopf klein sym-knopf" type="button" data-pwzurueck="${esc(b.bid)}"${selbst ? " disabled" : ""} title="Passwort zurücksetzen" aria-label="Passwort zurücksetzen: neues Startpasswort vergeben"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z"/><path d="M15 9h.01"/></svg></button>
@@ -894,7 +893,7 @@ const NEU_VORGABE = { arbeitsplan_tun: { erstellen: true, bearbeitenEigene: true
 /* Reihenfolge und Überschriften im Rechte-Formular */
 const FORM_GRUPPEN = [
   ["Arbeitsplan", ["arbeitsplan", "esz_arbeitsplan"]],
-  ["Halle", ["sportanlagen", "reinigung", "veranstaltung", "seminarraum", "pruefungen"]],
+  ["HKH", ["sportanlagen", "reinigung", "veranstaltung", "seminarraum", "pruefungen"]],
   ["Mitarbeiter", ["dienstplan", "arbeitszeit"]],
   ["Admin", ["bereichWechseln", "admin", "adminwechsel"]],
 ];

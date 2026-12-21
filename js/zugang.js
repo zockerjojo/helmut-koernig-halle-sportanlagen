@@ -10,7 +10,7 @@
 // wirklich zu dieser Kennung gehört. Das entscheidet die Datenbank, nicht diese
 // Datei.
 import { initializeApp, getApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { HALLEN_KURZ } from "./halle.js?v=1797832624";
+import { HALLEN_KURZ } from "./halle.js?v=1797861927";
 import { getAuth, onAuthStateChanged, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, get, set, update, onValue, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "./config.js";
@@ -233,8 +233,9 @@ export async function sitzung() {
 const istFuerAlle = (bereich) => BEREICHE.some((f) => f.id === bereich && f.fuerAlle);   // sieht jeder mit Code
 /* „Animation bearbeiten“ öffnet das Admin Panel auch ohne Admin-Rechte. Dort gibt es dann nur die Animation. */
 export function darf(s, bereich) {
-  /* Bereiche (HKH und ESZ): der eigene Bereich ist immer offen, der andere nur mit „Bereich wechseln“. */
-  if (bereich === "hkh" || bereich === "esz") return !!s && (s.istAdmin || !!s.tablett || (s.halle === "esz" ? "esz" : "hkh") === bereich || s.rechte?.bereichWechseln === true);
+  /* Bereiche (HKH und ESZ): der eigene Bereich ist immer offen, der andere nur mit „Bereich wechseln“.
+     Das gilt auch für Personen mit dem Admin-Recht. Nur der Admin-Account selbst (ohne Benutzer) darf immer wechseln. */
+  if (bereich === "hkh" || bereich === "esz") return !!s && ((s.istAdmin && !s.bid) || !!s.tablett || (s.halle === "esz" ? "esz" : "hkh") === bereich || s.rechte?.bereichWechseln === true);
   /* Nur für Admins (Admin-Code, Recht „Admin“ oder umgeschaltet), es gibt dafür kein eigenes Recht */
   if (BEREICHE.find((f) => f.id === bereich)?.nurAdmin) return !!s?.istAdmin;
   if (bereich === "arbeitszeit" && s?.zeitAn === true) return true;
@@ -406,7 +407,7 @@ export async function adminWechseln(an) {
 
 /* ---- Personen-Auswahl nach Halle ----
    Für jede Halle ein eigenes Aufklappmenü „Für wen wird eingetragen?“: links HKH, rechts ESZ. */
-export { HALLEN_KURZ as HALLEN } from "./halle.js?v=1797832624";
+export { HALLEN_KURZ as HALLEN } from "./halle.js?v=1797861927";
 const HALLEN = HALLEN_KURZ;
 /* namen: { bid: { name, farbe, halle?, reihe? } }. Gibt [{ halle, titel, leute: [{ bid, name, farbe }] }] zurück,
    leere Gruppen fallen weg. nurHalle: nur diese Halle; immer: bids, die auf jeden Fall drinbleiben. */

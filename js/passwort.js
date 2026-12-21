@@ -6,7 +6,7 @@
    Damit zwei Leute nie dasselbe Passwort haben (die Anmeldung sucht nur nach dem Passwort),
    gibt es unter passwoerter/<Prüfwert> einen Eintrag pro vergebenem Passwort. Der Prüfwert kommt aus
    pruefwert in zugang.js; das Passwort selbst wird nirgends gespeichert. */
-import { db, ref, get, update, anmelden, abmelden, pruefwert } from "./zugang.js?v=1797832624";
+import { db, ref, get, update, anmelden, abmelden, pruefwert } from "./zugang.js?v=1797861927";
 export { pruefwert };
 
 /* Ein neues Startpasswort aus 8 Ziffern, das es unter den vorhandenen noch nicht gibt. */

@@ -10,7 +10,7 @@
   /* Direkt aufgerufen: in die Tablet-Hülle, damit die Adresse gleich bleibt */
   if (window.top === window) { location.replace("/Tablet/#" + name); return; }
   try {
-    var Z = await import("../js/zugang.js?v=1797832624");
+    var Z = await import("../js/zugang.js?v=1797861927");
     var s = await Z.sitzung();
     if (!s) { location.replace("/Tablet/"); return; }
     var html = await (await fetch("../" + (ELMER ? "Arbeitsplan" : name) + ".html", { cache: "no-cache" })).text();
