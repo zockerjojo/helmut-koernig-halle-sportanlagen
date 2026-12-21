@@ -15,7 +15,7 @@
     "html.tablett body:has(#listen-tafel) { padding:0 !important }",
     /* Aufgaben und Arbeitsplan: nur ansehen, Karte groß, darunter alle Aufgaben */
     "html.tablett #w-aufgabe, html.tablett #w-pfeil, html.tablett #d-bearbeiten, html.tablett #d-erledigt,",
-    "html.tablett #d-loeschen, html.tablett #d-rueckfrage, html.tablett .leiste[aria-label=\"Werkzeug\"], html.tablett .feld:has(#ich-wahl) { display:none !important }",
+    "html.tablett #d-loeschen, html.tablett #d-rueckfrage, html.tablett .leiste[aria-label=\"Werkzeug\"], html.tablett #ich-feld { display:none !important }",
     /* Überschriften auf dem Tablet wie beim Dienstplan ("Dienstplan HKH") */
     "html.tablett #panel:has(#listen-tafel) > h1, html.tablett #app .top h1 { font-family:Barlow, system-ui, -apple-system, 'Segoe UI', sans-serif !important; font-weight:500 !important; font-size:calc(28px + var(--schrift-plus,0px)) !important; line-height:1.15 !important; text-transform:none !important; letter-spacing:0 !important }",
     /* Reinigungsplan: Logo und Hallenname unter der Leiste weg */

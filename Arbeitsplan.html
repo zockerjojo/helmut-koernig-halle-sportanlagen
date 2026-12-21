@@ -113,6 +113,15 @@ textarea{resize:vertical; line-height:1.35}
 .wahl-pfeil{font-size:12px; color:var(--ink-2); margin-left:2px}
 .wahl-menue{position:absolute; top:calc(100% + 6px); left:0; z-index:30; display:flex; flex-direction:column; gap:6px; min-width:min(360px, calc(100vw - 32px)); max-height:min(60vh, 460px); overflow:auto; padding:8px; border:1px solid var(--line); border-radius:12px; background:var(--panel); box-shadow:0 10px 28px rgba(0,0,0,.25)}
 .wahl-menue[hidden]{display:none}
+/* Auswahl „für wen eintragen“ oben in der Kopfzeile: das Menü klappt nach links auf */
+.ich-feld{display:flex; align-items:center; min-width:0}
+.ich-feld .wahl-knopf, .ich-feld > .personen > .person{max-width:min(46vw, 260px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.kopf-knoepfe .wahl-menue{left:auto; right:0}
+.wahl-name{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ich-feld .farbe, .wahl-pfeil{flex:none}
+@media (max-width:600px){ .kopf-knoepfe .wahl-menue{position:fixed; top:76px; left:12px; right:12px; min-width:0; max-width:none} .kopf:has(#ich-wahl .person) .hkh-marke{display:none} .ich-feld .wahl-knopf, .ich-feld > .personen > .person{max-width:36vw} .kopf:has(#ich-wahl .person) .kopf-knoepfe{gap:6px} }
+/* Personen im Formular nach Bereich getrennt, wie im Menü */
+#f-personen > .wahl-spalten{flex:1 1 100%}
 .wahl-menue .person{justify-content:flex-start}
 .wahl-titel{margin:6px 4px 0; font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--ink-2)}
 .wahl-titel:first-child{margin-top:0}
@@ -203,7 +212,7 @@ li.inarbeit .abzeichen{border:2px solid #F2B705}
 .listen-kopf{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px}
 html.tablett #alle-zeigen{display:none !important}
 /* Elmerhaus: ohne Mitarbeiter */
-html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#f-personen), html.elmer #f-frage, html.elmer #f-hinweis, html.elmer #filter-knopf, html.elmer #filter-tafel, html.elmer #z-andere, html.elmer .hkh-leiste{display:none !important}
+html.elmer #alle-zeigen, html.elmer #ich-feld, html.elmer .feld:has(#f-personen), html.elmer #f-frage, html.elmer #f-hinweis, html.elmer #filter-knopf, html.elmer #filter-tafel, html.elmer #z-andere, html.elmer .hkh-leiste{display:none !important}
 @media print{#alle-zeigen{display:none !important}}
 #alle-liste .zeile, #erledigt-liste .zeile, #geloescht-liste .zeile{flex:1 1 auto}
 #erledigt-liste li, #geloescht-liste li{align-items:center}
@@ -290,6 +299,7 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
   </a>
   <div class="kopf-knoepfe">
     <button class="rund-knopf" id="sprache-knopf" type="button" aria-pressed="false" aria-label="Українською / Auf Ukrainisch" title="Українською / Auf Ukrainisch" data-nicht-uebersetzen hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h7" /><path d="M9 3v2c0 4.418 -2.239 8 -5 8" /><path d="M5 9c0 2.144 2.952 3.908 6.7 4" /><path d="M12 20l4 -9l4 9" /><path d="M19.1 18h-6.2" /></svg></button>
+    <div class="ich-feld" id="ich-feld"><span id="ich-text" hidden>Angemeldet als</span><div class="personen" id="ich-wahl"></div></div>
     <button class="rund-knopf" id="filter-knopf" type="button" aria-pressed="false" aria-label="Nach Person filtern" title="Nach Person filtern" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5h18l-7 8.2V21l-4-2.2v-5.6z"/></svg></button>
     <button class="rund-knopf" id="verlauf-knopf" type="button" aria-pressed="false" aria-label="Verlauf anzeigen" title="Verlauf anzeigen" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
   </div>
@@ -317,10 +327,6 @@ html.elmer #alle-zeigen, html.elmer .feld:has(#ich-wahl), html.elmer .feld:has(#
   <h1>Aufgaben und Arbeitsplan</h1>
   <p class="muted" id="live-text"></p>
 
-  <div class="feld">
-    <span id="ich-text">Angemeldet als</span>
-    <div class="personen" id="ich-wahl"></div>
-  </div>
 
   <div class="leiste" role="group" aria-label="Werkzeug">
     <button type="button" id="w-ansehen" aria-pressed="true" title="Ansehen" aria-label="Ansehen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.904 17.563a1.2 1.2 0 0 0 2.228 .308l2.09 -3.093l4.907 4.907a1.067 1.067 0 0 0 1.509 0l1.047 -1.047a1.067 1.067 0 0 0 0 -1.509l-4.907 -4.907l3.113 -2.09a1.2 1.2 0 0 0 -.309 -2.228l-13.582 -3.904l3.904 13.563" /></svg></button>
@@ -1955,14 +1961,20 @@ function personenZeichnen() {
     const auf = !!document.querySelector("#ich-wahl .wahl-menue:not([hidden])");
     const gew = PERSONEN.find((p) => p.n === ALS) ?? { n: ALS, c: ICH.farbe, bid: ICH.bid };
     const gruppen = personenGruppen(NAMEN_ROH, ICH);
-    $("ich-wahl").innerHTML = `<div class="wahl"><button class="person wahl-knopf" type="button" data-wahl="1" aria-haspopup="true" aria-expanded="${auf}"><span class="farbe" style="background:${esc(gew.c)}"></span>${esc(gew.n)}<span class="wahl-pfeil" aria-hidden="true">▾</span></button>
+    $("ich-wahl").innerHTML = `<div class="wahl"><button class="person wahl-knopf" type="button" data-wahl="1" aria-haspopup="true" aria-expanded="${auf}"><span class="farbe" style="background:${esc(gew.c)}"></span><span class="wahl-name">${esc(gew.n)}</span><span class="wahl-pfeil" aria-hidden="true">▾</span></button>
       <div class="wahl-menue" role="menu" aria-label="Für wen wird eingetragen?"${auf ? "" : " hidden"}><div class="wahl-spalten">${gruppen.map((g) =>
         `<div class="wahl-spalte"><p class="wahl-titel">${g.titel}</p>${g.leute.map((p) =>
           `<button class="person" type="button" role="menuitemradio" data-als="${esc(p.name)}" aria-checked="${ALS === p.name}" aria-pressed="${ALS === p.name}"><span class="farbe" style="background:${esc(p.farbe)}"></span>${esc(p.name)}</button>`).join("")}</div>`).join("")}</div></div></div>`;
   }
-  $("f-personen").innerHTML = PERSONEN.map((p) =>
-    `<button class="person" type="button" data-person="${esc(p.n)}" aria-pressed="${S.personen.includes(p.n)}"><span class="farbe" style="background:${p.c}"></span>${esc(p.n)}${S.personen.includes(p.n) ? " ✓" : ""}</button>`
-  ).join("");
+  /* Wie im Menü oben: nach Bereich getrennt (HKH, ESZ), damit man gleich sieht, wer wohin gehört */
+  const pKnopf = (n, c) =>
+    `<button class="person" type="button" data-person="${esc(n)}" aria-pressed="${S.personen.includes(n)}"><span class="farbe" style="background:${esc(c)}"></span>${esc(n)}${S.personen.includes(n) ? " ✓" : ""}</button>`;
+  const fGruppen = personenGruppen(NAMEN_ROH, ICH);
+  const inGruppe = new Set(fGruppen.flatMap((g) => g.leute.map((p) => p.name)));
+  const rest = PERSONEN.filter((p) => !inGruppe.has(p.n));
+  $("f-personen").innerHTML = `<div class="wahl-spalten">${fGruppen.map((g) =>
+    `<div class="wahl-spalte"><p class="wahl-titel">${g.titel}</p>${g.leute.map((p) => pKnopf(p.name, p.farbe)).join("")}</div>`).join("")}${rest.length
+    ? `<div class="wahl-spalte">${rest.map((p) => pKnopf(p.n, p.c)).join("")}</div>` : ""}</div>`;
   /* Mehrere Personen: die Frage, ob alle die Aufgabe erledigen dürfen */
   $("f-frage").hidden = S.personen.length < 2;
   $("f-alle-erledigen").checked = S.alleErl;
