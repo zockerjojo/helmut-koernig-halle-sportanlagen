@@ -52,6 +52,9 @@
     "html.tg [data-datei] { pointer-events:none !important; opacity:.6 }",
     /* Ohne Anmeldung (nur ansehen) braucht es die Knöpfe oben rechts nicht, außer „Veranstaltungen“ zum Ansehen */
     "html.tablett .wrap:has(#listen-tafel) > .kopf .kopf-knoepfe > :not(#vorlagen-knopf) { display:none !important }",
+    /* Am Tablet wird mit dem Finger gewischt, Scrollbalken braucht es nicht */
+    "* { scrollbar-width:none !important }",
+    "*::-webkit-scrollbar { display:none !important; width:0 !important; height:0 !important }",
   ].join("\n");
   (document.head || document.documentElement).appendChild(lay);
 
