@@ -161,6 +161,9 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 .sr-zeile input[type=time]{flex:0 0 110px; min-width:0}
 .sr-lab{flex:0 0 32px; font-weight:600}
 .sr-kopf{display:flex; align-items:center; justify-content:space-between; gap:10px}
+/* Name der Veranstaltung neben dem Titel, kleiner, ohne Datum */
+.sr-va{margin-left:12px; font-size:.5em; font-weight:500; letter-spacing:0; text-transform:none; opacity:.75; vertical-align:middle}
+.sr-va[hidden]{display:none}
 .sr-kundeninfo{font-size:16px}
 .sr-kundeninfo b{font-size:19px}
 .sr-menue{border-top:1px solid var(--line); padding-top:10px}
@@ -251,7 +254,7 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
 </section>
 
 <section id="panel" class="stapel" hidden>
-  <div class="kopfzeile sr-kopf"><h1 id="titel">Seminarraum</h1><button class="knopf" id="hilfe-knopf" type="button" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg>Anleitung</button></div>
+  <div class="kopfzeile sr-kopf"><h1><span id="titel">Seminarraum</span><span class="sr-va" id="sr-va" hidden></span></h1><button class="knopf" id="hilfe-knopf" type="button" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg>Anleitung</button></div>
 
   <div class="sr-karte" id="saal-karte" hidden>
     <svg id="saal" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan des Seminarraums mit Tischen, Stühlen und Türen">
@@ -618,7 +621,8 @@ async function kundeStarten() {
     if (!v) return kundeFehler("Dieser Link ist nicht mehr gültig. Bitte wenden Sie sich an die Helmut-Körnig-Halle.");
     KDATEN = v;
     const gr = [v.maxStuehle ? `${v.maxStuehle} Stühle` : "", v.maxTische ? `${v.maxTische} Tische` : ""].filter(Boolean).join(" und ");
-    $("kunde-info").innerHTML = `<b>${esc(v.name || "Seminarraum")}</b><br>${esc(zeitraumText(v))}${gr ? `<br>Maximal ${esc(gr)}` : ""}`;
+    $("kunde-info").innerHTML = `${esc(zeitraumText(v))}${gr ? `<br>Maximal ${esc(gr)}` : ""}`;
+    vaNameSetzen(v.name);
     ["kunde-info", "werkzeug", "saal-karte", "massstab", "notiz-karte"].forEach((k) => zeige(k, true));
     $("hilfe").hidden = false;
     $("hilfe").textContent = "Knopf außen neben einer Tür antippen: grau = nicht festgelegt, grün = soll offen sein, rot = soll geschlossen sein. Der rote Streifen ist der Fluchtweg und muss frei bleiben.";
@@ -741,18 +745,20 @@ function listeZeichnen() {
   const da = !!AKTIV;
   ["plan-daten", "werkzeug", "saal-karte", "massstab", "hilfe", "plan-loeschen", "link-bereich", "notiz-karte"].forEach((k) => zeige(k, da));
   $("keine-plaene").hidden = da;
-  if (!da) return;
+  if (!da) { vaNameSetzen(""); return; }
   const p = PLAENE[AKTIV];
+  vaNameSetzen(p.name);
   const felder = { "plan-name": p.name || "", "plan-datum": p.datum || "", "plan-bis": p.datumBis || "", "plan-uhr-von": p.uhrVon || "", "plan-uhr-bis": p.uhrBis || "", "plan-max-s": p.maxStuehle || "", "plan-max-t": p.maxTische || "" };
   for (const [k, v] of Object.entries(felder)) if (document.activeElement !== $(k) && !speicherZeit) $(k).value = v;
   if (NUR) {
     $("kunde-info").hidden = false;
-    $("kunde-info").innerHTML = `<span class="muted">${nurFolgt() ? "Zuletzt geplant:" : "Angezeigter Plan:"}</span><br><b>${esc(p.name || "Seminarraum")}</b><br>${esc(zeitraumText(p))}`;
+    $("kunde-info").innerHTML = `<span class="muted">${nurFolgt() ? "Zuletzt geplant:" : "Angezeigter Plan:"}</span><br>${esc(zeitraumText(p))}`;
   }
   zeige("link-machen", !TOKEN); zeige("link-da", !!TOKEN);
   if (TOKEN) $("link-feld").value = kundenLink(TOKEN);
   $("link-text").textContent = TOKEN ? "Schick diesen Link an den Kunden. Er kann damit nur diesen Plan einrichten, auch die Türen. Name, Zeitraum und Höchstzahlen legt ihr fest." : "";
 }
+function vaNameSetzen(n) { $("sr-va").textContent = n || ""; $("sr-va").hidden = !n; }
 const kundenLink = (t) => `${location.origin}${location.pathname}?k=${t}`;
 
 function planWaehlen(id) {

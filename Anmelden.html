@@ -215,6 +215,9 @@ async function start() {
   try {
     if (await istTablettGeraet()) { await handyZuruecksetzen(); si = null; }
   } catch (err) { console.error(err); }
+  /* Nach „Zum Admin werden“ ist das Handy als Admin-Account unterwegs. Das Tablet bekommt dann den eigenen
+     Account der Person (wie vor dem Wechsel), ohne dass der Code noch einmal eingegeben werden muss. */
+  if (si && !si.tablett && !si.bid && si.alsAdmin && si.eigen?.bid) si = { ...si, bid: si.eigen.bid, name: si.eigen.name || si.name };
   if (si && !si.tablett && si.bid) await uebertragen(si);
   else zeige("code");
 }

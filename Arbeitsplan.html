@@ -115,11 +115,12 @@ textarea{resize:vertical; line-height:1.35}
 .wahl-menue[hidden]{display:none}
 /* Auswahl „für wen eintragen“ oben in der Kopfzeile: das Menü klappt nach links auf */
 .ich-feld{display:flex; align-items:center; min-width:0}
+.ich-feld[hidden]{display:none}
 .ich-feld .wahl-knopf, .ich-feld > .personen > .person{max-width:min(46vw, 260px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .kopf-knoepfe .wahl-menue{left:auto; right:0}
 .wahl-name{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .ich-feld .farbe, .wahl-pfeil{flex:none}
-@media (max-width:600px){ .kopf-knoepfe .wahl-menue{position:fixed; top:76px; left:12px; right:12px; min-width:0; max-width:none} .kopf:has(#ich-wahl .person) .hkh-marke{display:none} .ich-feld .wahl-knopf, .ich-feld > .personen > .person{max-width:36vw} .kopf:has(#ich-wahl .person) .kopf-knoepfe{gap:6px} }
+@media (max-width:600px){ .kopf-knoepfe .wahl-menue{position:fixed; top:76px; left:12px; right:12px; min-width:0; max-width:none} .ich-feld .wahl-name{display:none} .ich-feld .wahl-knopf{padding-left:12px; padding-right:10px; gap:6px} .kopf:has(#ich-wahl .person) .kopf-knoepfe{gap:6px} }
 /* Personen im Formular nach Bereich getrennt, wie im Menü */
 #f-personen > .wahl-spalten{flex:1 1 100%}
 .wahl-menue .person{justify-content:flex-start}
@@ -1951,10 +1952,10 @@ async function schreiben(werte) {
 
 /* ---- Personen ---- */
 function personenZeichnen() {
-  if (!ICH) { $("ich-wahl").innerHTML = ""; }
-  else if (!darfVertreten(ICH, RECHT)) {
-    $("ich-wahl").innerHTML = `<span class="person" aria-pressed="true"><span class="farbe" style="background:${esc(ICH.farbe)}"></span>${esc(ICH.name)}</span>`;
-  } else {
+  /* Die Auswahl „für wen eintragen“ gibt es nur mit dem Recht dazu, sonst ist oben nichts. */
+  const mitWahl = !!ICH && darfVertreten(ICH, RECHT);
+  $("ich-feld").hidden = !mitWahl;
+  if (!mitWahl) { $("ich-wahl").innerHTML = ""; } else {
     /* Mit dem Recht "Für andere eintragen" lässt sich umstellen, in wessen Namen
        eingetragen wird. An den eigenen Rechten ändert das nichts. */
     /* Ein Aufklappmenü; darin links die HKH, rechts die ESZ */
