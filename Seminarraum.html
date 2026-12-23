@@ -155,8 +155,9 @@ legend{font-size:14px; color:var(--ink-2); padding:0 0 6px}
 }
 .sr-zoom{position:absolute; right:10px; top:10px; display:flex; flex-direction:column; gap:6px}
 .sr-zoom button{width:44px; height:44px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:22px; font-weight:600; cursor:pointer}
-.sr-auswahl{position:absolute; left:10px; right:64px; bottom:10px; display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
-.sr-auswahl .knopf{min-height:40px; padding:4px 12px}
+.sr-auswahl{display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
+.sr-auswahl .knopf{display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; padding:4px 10px}
+.sr-auswahl .knopf .sr-ic{width:22px; height:22px; margin:0}
 .sr-auswahl span{font-size:14px; font-weight:600; padding:0 4px}
 .sr-zeile input[type=time]{flex:0 0 110px; min-width:0}
 .sr-lab{flex:0 0 32px; font-weight:600}
@@ -298,14 +299,6 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
         <g id="punkte"></g>
       </g>
     </svg>
-    <div class="sr-auswahl" id="auswahl-leiste" hidden>
-      <span id="auswahl-text"></span>
-      <button class="knopf" id="drehen" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5"/></svg>Drehen</button>
-      <button class="knopf" id="kopieren" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg>Kopieren</button>
-      <button class="knopf" id="loesen" type="button" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .463"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/><path d="M20 17h2M2 7h2M7 2v2M17 20v2"/></svg>Gruppe lösen</button>
-      <button class="knopf" id="text-aendern" type="button" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>Text ändern</button>
-      <button class="knopf" id="entfernen" type="button"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg>Entfernen</button>
-    </div>
     <div class="sr-zoom">
       <button type="button" id="rueckgaengig" aria-label="Rückgängig" title="Rückgängig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg></button>
       <button type="button" id="wiederholen" aria-label="Wiederherstellen" title="Wiederherstellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l4 -4l-4 -4"/><path d="M19 10h-11a4 4 0 1 0 0 8h1"/></svg></button>
@@ -318,6 +311,14 @@ html.nur-ansehen #saal{height:min(78vh, 900px)}
       <button type="button" id="drucken-knopf" aria-label="Plan drucken" title="Drucken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2z"/></svg></button>
       <button type="button" id="raster-knopf" title="Gitter" aria-label="Gitter ein- oder ausschalten" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16h-16z"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>
     </div>
+  </div>
+  <div class="sr-auswahl" id="auswahl-leiste" hidden>
+    <span id="auswahl-text"></span>
+    <button class="knopf" id="drehen" type="button" aria-label="Drehen" title="Drehen"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5"/></svg></button>
+    <button class="knopf" id="kopieren" type="button" aria-label="Kopieren" title="Kopieren"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg></button>
+    <button class="knopf" id="loesen" type="button" aria-label="Gruppe lösen" title="Gruppe lösen" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6 -6"/><path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .463"/><path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463"/><path d="M20 17h2M2 7h2M7 2v2M17 20v2"/></svg></button>
+    <button class="knopf" id="text-aendern" type="button" aria-label="Text ändern" title="Text ändern" hidden><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg></button>
+    <button class="knopf" id="entfernen" type="button" aria-label="Entfernen" title="Entfernen"><svg class="sr-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button>
   </div>
   <section class="karte stapel" id="werkzeug" hidden style="gap:10px">
     <div class="sr-leiste">
@@ -645,7 +646,7 @@ const TOUR = [
   { ziel: ["#neu-stuhl", "#neu-tisch", "#neu-bildschirm", "#neu-pult", "#neu-stehtisch", "#neu-kuehlschrank"], titel: "Einzelne Teile", text: "Diese Knöpfe setzen ein einzelnes Teil in die Mitte des Bildes: Stuhl, Tisch, Bildschirm, Rednerpult (80 × 80 cm), runden Stehtisch oder Getränkekühlschrank (60 × 60 cm). Von dort ziehen Sie das Teil an die gewünschte Stelle. Bildschirme lassen sich wie Tische drehen; die helle Kante zeigt die Bildseite." },
   { ziel: ['[data-gruppe="stuhlreihe"]', '[data-gruppe="tischreihe"]', '[data-gruppe="insel"]'], titel: "Reihen und Tischinseln", text: "Hiermit fügen Sie mehrere Teile auf einmal ein: eine Stuhlreihe, eine Tischreihe oder eine Tischinsel aus 2 bis 4 zusammengestellten Tischen. Für einen einzelnen Tisch mit Stühlen wählen Sie „Tischreihe“ mit einem Tisch. Es öffnet sich eine Vorschau. Dort tippen Sie die Stühle an, die nicht gebraucht werden. Diese werden rot und kommen nicht mit. Zum Schluss tippen Sie auf „Einfügen“." },
   { ziel: ["#neu-notiz"], titel: "Notiz", text: "Mit diesem Knopf setzen Sie einen Hinweis an eine bestimmte Stelle im Raum, zum Beispiel „Rednerpult hier“. Der Hinweis erscheint als nummerierte Stecknadel. Den Text sehen Sie, wenn Sie die Nadel antippen oder nah genug heranzoomen." },
-  { ziel: ["#saal"], titel: "Der Raum", text: "Dies ist der Seminarraum von oben. Ein Kästchen entspricht 1 × 1 Meter. Ziehen Sie Tische und Stühle mit dem Finger oder der Maus an ihren Platz. Wenn Sie ein Teil antippen, erscheinen unten die Knöpfe „Drehen“, „Kopieren“ und „Entfernen“. In der Nähe einer schrägen Wand richtet sich ein Teil beim Drehen genau an der Wand aus. Ziehen Sie auf einer freien Fläche, verschiebt sich das ganze Bild. Oben sind auch das Foyer und die Räume daneben eingezeichnet. Im Foyer, im Trainerraum 1, im Besprechungsraum und in der Teeküche können Sie ebenfalls Tische und Stühle stellen, zum Beispiel für einen Empfang. Der rot markierte Streifen ist der Fluchtweg und muss frei bleiben. Schieben Sie ein Teil auf einen belegten Platz oder in den Fluchtweg, wird es rot und springt beim Loslassen an die nächste freie Stelle." },
+  { ziel: ["#saal"], titel: "Der Raum", text: "Dies ist der Seminarraum von oben. Ein Kästchen entspricht 1 × 1 Meter. Ziehen Sie Tische und Stühle mit dem Finger oder der Maus an ihren Platz. Wenn Sie ein Teil antippen, erscheint unten eine Leiste mit Symbolen: ein Pfeil im Kreis zum Drehen, zwei übereinanderliegende Blätter zum Kopieren und ein Mülleimer zum Entfernen. Bei einer Gruppe kommt eine aufgebrochene Kette zum Lösen dazu, bei einer Notiz ein Stift zum Ändern des Textes. In der Nähe einer schrägen Wand richtet sich ein Teil beim Drehen genau an der Wand aus. Ziehen Sie auf einer freien Fläche, verschiebt sich das ganze Bild. Oben sind auch das Foyer und die Räume daneben eingezeichnet. Im Foyer, im Trainerraum 1, im Besprechungsraum und in der Teeküche können Sie ebenfalls Tische und Stühle stellen, zum Beispiel für einen Empfang. Der rot markierte Streifen ist der Fluchtweg und muss frei bleiben. Schieben Sie ein Teil auf einen belegten Platz oder in den Fluchtweg, wird es rot und springt beim Loslassen an die nächste freie Stelle." },
   { ziel: ["#saal"], titel: "Türen", text: "Die Türen zum Foyer, zur Tribüne und nach draußen sind am Rand des Raums eingezeichnet. Tippen Sie auf den kleinen Knopf außen neben einer Tür, um festzulegen, ob sie während der Veranstaltung offen oder geschlossen sein soll. Jedes Antippen wechselt: grau = nicht festgelegt, grün = auf, rot = zu." },
   { ziel: ["#rueckgaengig", "#wiederholen"], titel: "Rückgängig und Wiederherstellen", text: "Mit dem oberen Pfeil machen Sie den letzten Schritt rückgängig, zum Beispiel wenn versehentlich etwas verschoben oder gelöscht wurde. Mit dem Pfeil darunter stellen Sie ihn wieder her." },
   { ziel: ["#zoom-rein", "#zoom-raus", "#zoom-ganz"], titel: "Vergrößern und verkleinern", text: "Mit „+“ und „−“ vergrößern oder verkleinern Sie das Bild. Auf dem Handy geht das auch mit zwei Fingern. Der dritte Knopf zeigt wieder den ganzen Raum." },
@@ -1496,7 +1497,7 @@ svg.addEventListener("pointerdown", (e) => {
   const np = e.target.closest("g[data-p]");
   if (np && ZEIGE_PUNKTE) {
     const i = +np.dataset.p; PWAHL = i; WAHL = null;
-    zug = { art: "punkt", i, dx: PUNKTE[i].x - p.x, dy: PUNKTE[i].y - p.y, bewegt: false };
+    zug = { art: "punkt", i, dx: PUNKTE[i].x - p.x, dy: PUNKTE[i].y - p.y, bewegt: false, cx: e.clientX, cy: e.clientY };
     zeichnen(); return;
   }
   const tuer = e.target.closest("g[data-tuer]");
@@ -1509,7 +1510,7 @@ svg.addEventListener("pointerdown", (e) => {
   if (g) {
     const i = +g.dataset.i; WAHL = i; PWAHL = null;
     const ids = auswahlVon(i);
-    zug = { art: "teil", i, ids, ohne: new Set(ids), start: ids.map((j) => [MOEBEL[j][1], MOEBEL[j][2], MOEBEL[j][3]]), px: p.x, py: p.y, bewegt: false, platz: null, grund: null };
+    zug = { art: "teil", i, ids, ohne: new Set(ids), start: ids.map((j) => [MOEBEL[j][1], MOEBEL[j][2], MOEBEL[j][3]]), px: p.x, py: p.y, bewegt: false, platz: null, grund: null, cx: e.clientX, cy: e.clientY };
     zeichnen();
   } else {
     zug = { art: "flaeche", sx: e.clientX, sy: e.clientY, ax: ansicht.x, ay: ansicht.y, bewegt: false };
@@ -1553,6 +1554,13 @@ svg.addEventListener("pointermove", (e) => {
     ansichtSetzen();
   }
 });
+/* Auf dem Handy: nach dem Antippen die Box unter dem Plan ins Bild scrollen. Am Computer bleibt die Seite stehen. */
+function zeigeAuswahlImBild() {
+  const box = $("auswahl-leiste");
+  if (box.hidden || !window.matchMedia("(pointer: coarse)").matches) return;
+  const r = box.getBoundingClientRect();
+  if (r.top < 0 || r.bottom > window.innerHeight) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 function loslassen(e) {
   finger.delete(e.pointerId);
   if (finger.size < 2) pinch = null;
@@ -1580,6 +1588,7 @@ function loslassen(e) {
   }
   if (zug.bewegt && zug.art !== "flaeche") merken();
   if (zug.art === "flaeche" && !zug.bewegt && (WAHL !== null || PWAHL !== null)) { WAHL = null; PWAHL = null; zeichnen(); }
+  if (zug.art !== "flaeche" && Math.hypot(e.clientX - zug.cx, e.clientY - zug.cy) < 12) zeigeAuswahlImBild();
   zug = null;
 }
 svg.addEventListener("pointerup", loslassen);
